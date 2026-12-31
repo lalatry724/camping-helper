@@ -7,7 +7,7 @@ const item = (p, t) => p.$$('.cl-item').find(b => b.textContent.includes(t));
 
 test('打勾、新增、刪除、復原，重開都還在', async () => {
   let p = await openPage();
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   const total = p.$$('.cl-item').length;
   assert.ok(total > 40);
   item(p, '睡袋').click();
@@ -25,7 +25,7 @@ test('打勾、新增、刪除、復原，重開都還在', async () => {
   p.$('[aria-label="刪除 相機"]').click();
 
   p = await openPage({ storage: p.storage() });
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   assert.equal(p.$$('.cl-item').length, total + 1);
   assert.equal(item(p, '睡袋').getAttribute('aria-checked'), 'true');
   assert.ok(item(p, '三腳架'));
@@ -36,14 +36,14 @@ test('打勾、新增、刪除、復原，重開都還在', async () => {
 
 test('換成新版網頁：打勾、自訂、刪除都保留，新的預設項目會補進來', async () => {
   let p = await openPage();
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   item(p, '帳篷').click();
   p.$('#cl-new').value = '滑板車';
   p.button('＋ 新增').click();
   p.$('[aria-label="刪除 營繩"]').click();
   const html = read('index.html').replace("['tarp', '天幕']", "['tarp', '天幕'], ['newthing', '新版才有的東西']");
   p = await openPage({ html, storage: p.storage() });
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   assert.equal(item(p, '帳篷').getAttribute('aria-checked'), 'true');
   assert.ok(item(p, '滑板車'));
   assert.ok(item(p, '新版才有的東西'));
@@ -52,7 +52,7 @@ test('換成新版網頁：打勾、自訂、刪除都保留，新的預設項�
 
 test('輸入內容不會變成網頁程式碼', async () => {
   const p = await openPage();
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   p.$('#cl-new').value = '<img src=x onerror=alert(1)>"\'';
   p.button('＋ 新增').click();
   assert.equal(p.$('#app-main img'), null);
@@ -61,7 +61,7 @@ test('輸入內容不會變成網頁程式碼', async () => {
 
 test('只看還沒好的、全部取消打勾、恢復預設', async () => {
   const p = await openPage();
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   const total = p.$$('.cl-item').length;
   item(p, '杯子').click();
   p.button('只看還沒好的').click();
@@ -79,7 +79,7 @@ test('只看還沒好的、全部取消打勾、恢復預設', async () => {
 test('壞掉的存檔不會讓網頁打不開', async () => {
   for (const bad of ['{', 'null', '[]', '{"items":[1,null,{"id":"x"}]}']) {
     const p = await openPage({ storage: { camping_helper_checklist_v1: bad } });
-    p.w.goTab('checklist');
+    p.w.go('checklist');
     assert.ok(p.$$('.cl-item').length > 40, bad);
     assert.deepEqual(p.errors, []);
   }
@@ -87,7 +87,7 @@ test('壞掉的存檔不會讓網頁打不開', async () => {
 
 test('手機存不了資料時會提醒', async () => {
   const p = await openPage();
-  p.w.goTab('checklist');
+  p.w.go('checklist');
   p.w.Storage.prototype.setItem = () => { throw new Error('quota'); };
   p.$$('.cl-item')[0].click();
   assert.match(p.text(), /存不了資料/);

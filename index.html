@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>露營幫手</title>
+  <title>露營桌遊助手</title>
   <meta name="camping-helper-page" content="1" />
-  <meta name="description" content="露營資訊、個人清單和團康遊戲，沒有訊號也能用。" />
+  <meta name="description" content="露營團康遊戲、名單抽籤和個人清單，沒有訊號也能用。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="露營幫手" />
+  <meta name="apple-mobile-web-app-title" content="露營桌遊助手" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -686,20 +686,19 @@ canvas.game-canvas {
 .cl-del { width: 2.75rem; height: 2.75rem; flex-shrink: 0; color: var(--text-muted); font-size: 0.95rem; }
 .cl-bar { height: 0.45rem; border-radius: 999px; background: rgba(2, 6, 23, 0.6); overflow: hidden; }
 .cl-bar > div { height: 100%; border-radius: 999px; background: var(--emerald); }
-/* 分頁列、工具、遊戲列表 */
-.tab-bar { position: sticky; bottom: 0; z-index: 40; display: flex; background: rgba(15, 23, 42, 0.97); border-top: 1px solid #1e293b; padding-bottom: env(safe-area-inset-bottom); }
-.tab { flex: 1; min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
-.tab.active { color: var(--amber-light); box-shadow: inset 0 2px 0 var(--amber); }
-.tool-btn { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 1rem; padding: 0.7rem 0.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; min-width: 0; }
-.tool-btn:active, .link-row:active { background: var(--bg-card-hover); }
-.game-row { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 0.8rem; width: 100%; }
+/* 主頁工具、連結、玩法 */
+.quick { gap: 0.2rem; padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.78rem; white-space: nowrap; }
+select.pill { -webkit-appearance: none; appearance: none; font-family: inherit; flex-shrink: 0; outline: none; max-width: 9rem; }
+.pill { flex-shrink: 0; }
+.name-input { background: transparent; border: none; border-bottom: 1px dashed #475569; color: var(--text-main); font-weight: 700; font-size: 1rem; min-width: 0; width: 100%; padding: 0.25rem 0; outline: none; border-radius: 0; }
+.name-input:focus { border-bottom-color: var(--amber); }
+.link-row:active { background: var(--bg-card-hover); }
 .link-row { color: inherit; text-decoration: none; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1rem; font-size: 0.875rem; }
 .facts dt { color: var(--text-muted); white-space: nowrap; }
 .facts dd { font-weight: 600; }
-.play-bar { position: sticky; bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appearance: none; color-scheme: dark; }
-.cl-undo { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 4.25rem); z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-size: 0.875rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.cl-undo { position: sticky; bottom: max(env(safe-area-inset-bottom), 0.75rem); z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-size: 0.875rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .update-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 1rem; background: var(--emerald-bg); border-bottom: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.875rem; }
 
   </style>
@@ -711,11 +710,11 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
   <div class="app-shell">
     <header class="app-header safe-top">
       <div class="header-left">
-        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="goBack()" aria-label="返回">
+        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="go('lobby')" aria-label="返回">
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
-          <div id="header-title" class="header-title">🏕️ 露營幫手</div>
+          <div id="header-title" class="header-title">🏕️ 露營桌遊助手</div>
           <div id="header-sub" class="header-sub"></div>
         </div>
       </div>
@@ -723,6 +722,7 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
         <button class="icon-btn" style="width:auto;padding:0 0.65rem;gap:0.25rem;font-size:0.78rem;font-weight:700;" onclick="openRosterModal()" aria-label="管理玩家名單">
           <span>👥</span><span id="header-player-count">6人</span>
         </button>
+        <button id="btn-rules" class="icon-btn hidden" onclick="showRules(AppState.currentView)" aria-label="玩法說明">📖</button>
         <button id="btn-mute" class="icon-btn" onclick="AudioEngine.toggleMute()" aria-label="音效開關">🔊</button>
       </div>
     </header>
@@ -735,14 +735,13 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
         <div class="mt-2">電腦請用 Chrome、Edge 或 Safari 打開這個檔案。</div>
       </div>
     </main>
-    <nav id="tab-bar" class="tab-bar hidden" aria-label="主要分頁"></nav>
   </div>
 
   <script>
 // ============================================================
 // 遊戲清單（要加新遊戲，改這裡就好）
 // ============================================================
-// 一款遊戲一筆，複製一筆來改即可。沒有搭配的手機功能時不用寫 play，會只顯示玩法。
+// 一款遊戲一筆，複製一筆來改即可。沒有搭配的手機功能時不用寫 play，點進去會直接顯示玩法。
 //   id       英文代號，不要重複
 //   name / emoji / desc   名稱、圖示、一句話介紹
 //   type     類型：推理、合作、吹牛、反應、運氣、互動
@@ -759,6 +758,7 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
 //   rules    玩法步驟，一步一句
 //   tips     小撇步（可不寫）
 //   play     搭配的手機功能，['功能代號', '子項目']（可不寫）
+// 玩法和基本資料會顯示在遊戲右上角的 📖 裡；主頁的篩選也是用這份資料。
 const GAME_LIST = [
   { id: 'spyfall', name: '間諜危機', emoji: '🕵️', desc: '找出唯一不知道地點的間諜', type: '推理',
     people: [4, 10], minutes: [10, 15], props: [], kids: false, age: 10, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '不用', level: '普通',
@@ -816,10 +816,6 @@ const GAME_LIST = [
   { id: 'single_bluff', name: '單牌吹牛', emoji: '🃏', desc: '只有一張牌，敢不敢往上喊？', type: '吹牛',
     people: [3, 8], minutes: [5, 10], props: ['撲克牌'], kids: true, age: 8, phone: '可不用，要計分再打開', place: '圍坐', quiet: true, host: '不用', level: '簡單', play: ['poker_kit', 'single_bluff'] }
 ];
-const TOOL_LIST = {
-  wheel: { name: '轉盤', emoji: '🎡' },
-  poker_kit: { name: '撲克牌遊戲', emoji: '🃏' }
-};
 
 // ============================================================
 // 露營資訊的外部連結（要加連結，改這裡就好）
@@ -972,9 +968,6 @@ const STORAGE_KEY_PLAYERS = 'camping_assistant_players_v2';
 
 const AppState = {
   currentView: 'lobby',
-  currentArg: null,
-  backTo: 'lobby',
-  lastGame: null,
   lobbyScroll: 0,
   activeTimers: new Set(),
   activeRafs: new Set(),
@@ -1109,13 +1102,6 @@ const Modal = {
     const root = document.getElementById('modal-root');
     root.innerHTML = '';
     root.classList.add('hidden');
-  },
-  rules(title, items) {
-    AudioEngine.play('click');
-    const html = '<div class="flex flex-col gap-2 text-sm text-sub">' +
-      items.map((x, i) => `<div class="list-row items-start"><span class="badge badge-amber shrink-0">${i + 1}</span><div class="flex-1">${esc(x)}</div></div>`).join('') +
-      '</div>';
-    this.open('📖 ' + title + ' — 玩法說明', html, '<button class="btn btn-primary btn-sm" onclick="Modal.close()">我知道了</button>');
   }
 };
 
@@ -1130,7 +1116,7 @@ function renderRosterModalBody() {
     <div class="list-row">
       <div class="flex items-center gap-2 min-w-0">
         <span class="badge badge-slate">${idx + 1}</span>
-        <span class="font-bold text-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p)}</span>
+        <input class="name-input" type="text" maxlength="20" value="${esc(p)}" aria-label="第 ${idx + 1} 位的名字" onchange="rosterRename(${idx}, this.value)" />
       </div>
       <div class="flex items-center gap-1">
         <button class="btn btn-ghost btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterMove(${idx},-1)">▲</button>
@@ -1143,7 +1129,7 @@ function renderRosterModalBody() {
   const body = `
     <div class="text-xs text-muted mb-2">名單只存在這支手機，遊戲、抽籤和轉盤都用這一份。</div>
     <div class="flex gap-2 mb-3">
-      <input id="roster-new-input" class="input flex-1" type="text" placeholder="輸入玩家名字或暱稱..." onkeydown="if(event.key==='Enter')rosterAdd()" />
+      <input id="roster-new-input" class="input flex-1" type="text" placeholder="輸入名字，用「、」可一次加多個" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)rosterAdd()" />
       <button class="btn btn-primary btn-sm shrink-0" onclick="rosterAdd()">＋ 新增</button>
     </div>
     <div class="flex flex-wrap gap-1 mb-3">
@@ -1154,8 +1140,12 @@ function renderRosterModalBody() {
       <button class="btn btn-ghost btn-sm" onclick="rosterReset()">恢復預設</button>
     </div>
     <div class="flex flex-col gap-2">${listHtml}</div>
+    <div class="grid-2 mt-3">
+      <label class="text-xs text-muted">露營開始<input id="trip-start" class="input mt-1" type="date" value="${esc(Trip.start)}" onchange="Trip.setDate('start', this.value)" /></label>
+      <label class="text-xs text-muted">結束<input id="trip-end" class="input mt-1" type="date" value="${esc(Trip.end)}" onchange="Trip.setDate('end', this.value)" /></label>
+    </div>
   `;
-  Modal.open(`👥 跨遊戲玩家名單（目前 ${AppState.players.length} 人）`, body,
+  Modal.open(`👥 本次露營名單（${AppState.players.length} 人）`, body,
     '<button class="btn btn-emerald btn-sm w-full" onclick="rosterDone()">✓ 完成並套用</button>');
 }
 
@@ -1166,10 +1156,25 @@ function rosterAdd() {
   if (!val) return;
   // 支援逗號/頓號/空白一次批次新增
   const parts = val.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
-  parts.forEach(p => { if (AppState.players.length < MAX_PLAYERS) AppState.players.push(p); });
+  parts.forEach(p => {
+    // 先填進還沒取名的「玩家 N」，人數才不會越加越多
+    const blank = AppState.players.findIndex(isBlankName);
+    if (blank >= 0) AppState.players[blank] = p.slice(0, 20);
+    else if (AppState.players.length < MAX_PLAYERS) AppState.players.push(p.slice(0, 20));
+  });
   AppState.savePlayers();
   AudioEngine.play('click');
   renderRosterModalBody();
+}
+
+function isBlankName(name) {
+  return /^玩家 ?\d+$/.test(name);
+}
+
+function rosterRename(idx, val) {
+  const name = val.trim().slice(0, 20);
+  if (name) AppState.players[idx] = name;
+  AppState.savePlayers();
 }
 
 function rosterRemove(idx) {
@@ -1193,7 +1198,9 @@ function rosterMove(idx, dir) {
 }
 
 function rosterQuickSet(n) {
-  AppState.players = Array.from({ length: n }, (_, i) => `玩家 ${i + 1}`);
+  // 已經取好的名字留著，只補足或減少到 n 人
+  const named = AppState.players.filter(p => !isBlankName(p)).slice(0, n);
+  AppState.players = Array.from({ length: n }, (_, i) => named[i] || `玩家 ${i + 1}`);
   AppState.savePlayers();
   AudioEngine.play('click');
   renderRosterModalBody();
@@ -1212,7 +1219,7 @@ function rosterDone() {
   if (typeof window._rosterOnChanged === 'function') {
     window._rosterOnChanged();
   } else {
-    navigateTo(AppState.currentView, AppState.currentArg);
+    navigateTo(AppState.currentView);
   }
 }
 
@@ -1224,7 +1231,7 @@ function renderRosterBarHtml(minPlayers = 2) {
     <div class="card-sm">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="text-xs font-bold ${ok ? 'text-sub' : 'text-rose'}">
-          👥 目前玩家名單（${AppState.players.length} 人）${ok ? '' : `— 至少需 ${minPlayers} 人`}
+          👥 目前玩家名單（${AppState.players.length} 人）${Trip.dateText() ? '・' + Trip.dateText() : ''}${ok ? '' : `— 至少需 ${minPlayers} 人`}
         </div>
         <button class="btn btn-ghost btn-sm" onclick="openRosterModal()">✏️ 編輯名單</button>
       </div>
@@ -1289,94 +1296,64 @@ const PassReveal = {
 };
 
 // ============================================================
-// 5. 分頁和導覽
+// 5. 導覽：主頁是名單加遊戲清單，其他頁都從主頁進去
 // ============================================================
-const TABS = [
-  { id: 'info', name: '資訊', emoji: '🧭', title: '🧭 露營資訊', sub: '查營區和天氣' },
-  { id: 'checklist', name: '清單', emoji: '📋', title: '📋 露營清單', sub: '打勾只存在這支手機' },
-  { id: 'lobby', name: '遊戲', emoji: '🎲', title: '🎲 團康遊戲', sub: '遊戲、抽籤和轉盤' }
-];
-const TAB_KEY = 'camping_helper_tab_v1';
+const PAGES = {
+  checklist: { title: '📋 露營清單', sub: '打勾只存在這支手機', render: () => Checklist.open() },
+  info: { title: '🧭 營區和天氣', sub: '外部網站的連結', render: () => renderInfo() },
+  draw: { title: '🎫 人名抽籤', sub: '用同一份名單', render: () => Draw.render() },
+  wheel: { title: '🎡 萬用營地轉盤', sub: '用同一份名單，也能自訂', render: main => GAMES.wheel(main) }
+};
 
 function gameById(id) {
   return GAME_LIST.find(g => g.id === id);
 }
 
-function goTab(id) {
+function go(viewId) {
   AudioEngine.play('click');
-  navigateTo(id);
+  navigateTo(viewId);
 }
 
-function goBack() {
-  AudioEngine.play('click');
-  if (AppState.backTo === 'game') navigateTo('game', AppState.lastGame);
-  else navigateTo('lobby');
-}
-
-// viewId：info、checklist、lobby、trip、draw、game（arg 是遊戲 id）、或 GAMES 裡的功能代號
-function navigateTo(viewId, arg = null) {
+// viewId：lobby（主頁）、PAGES 裡的頁面，或 GAME_LIST 裡的遊戲 id
+function navigateTo(viewId) {
   AppState.clearAllActive();
   Modal.close();
-  const fromList = AppState.currentView === 'lobby';
-  if (fromList) AppState.lobbyScroll = window.scrollY || 0;
+  if (AppState.currentView === 'lobby') AppState.lobbyScroll = window.scrollY || 0;
   AppState.currentView = viewId;
-  AppState.currentArg = arg;
   const main = document.getElementById('app-main');
-  const tab = TABS.find(t => t.id === viewId);
-  let title, sub;
-
-  if (tab) {
-    title = tab.title;
-    sub = tab.sub;
-    try { localStorage.setItem(TAB_KEY, viewId); } catch (e) {}
-    if (viewId === 'lobby') renderLobby();
-    else if (viewId === 'checklist') Checklist.open();
-    else renderInfo();
-  } else if (viewId === 'trip') {
-    AppState.backTo = 'lobby';
-    title = '🏕️ 本次露營';
-    sub = '只存在這支手機';
-    Trip.render();
-  } else if (viewId === 'draw') {
-    AppState.backTo = 'lobby';
-    title = '🎫 人名抽籤';
-    sub = `從 ${AppState.players.length} 人裡抽`;
-    Draw.render();
-  } else if (viewId === 'game') {
-    const g = gameById(arg);
-    AppState.backTo = 'lobby';
-    AppState.lastGame = arg;
-    title = `${g.emoji} ${g.name}`;
-    sub = gameSummary(g);
-    renderGamePage(g);
+  const isLobby = viewId === 'lobby';
+  const page = PAGES[viewId];
+  const game = gameById(viewId);
+  let title = '🏕️ 露營桌遊助手';
+  let sub = `${GAME_LIST.length} 款遊戲・沒訊號也能玩`;
+  if (isLobby) {
+    renderLobby();
+  } else if (page) {
+    title = page.title;
+    sub = page.sub;
+    page.render(main);
   } else {
-    const g = GAME_LIST.find(x => x.play && x.play[0] === viewId && (!arg || x.play[1] === arg));
-    const tool = TOOL_LIST[viewId];
-    const last = gameById(AppState.lastGame);
-    const from = last && last.play && last.play[0] === viewId ? last : null;
-    title = tool ? `${tool.emoji} ${tool.name}` : `${g.emoji} ${g.name}`;
-    sub = tool ? '' : gameSummary(g);
-    AppState.backTo = 'lobby';
-    if (from) AppState.backTo = 'game';
-    GAMES[viewId](main, arg);
+    if (game.play) GAMES[game.play[0]](main, game.play[1]);
+    else main.innerHTML = `<div class="fade-in flex flex-col gap-3">${gameInfoHtml(game)}</div>`;
   }
+  if (game) setGameHeader(game);
+  else setHeader(title, sub);
+  document.getElementById('btn-back').classList.toggle('hidden', isLobby);
+  document.getElementById('btn-rules').classList.toggle('hidden', !(game && game.play));
+  window.scrollTo({ top: isLobby ? AppState.lobbyScroll : 0, behavior: 'instant' });
+}
+
+function setHeader(title, sub) {
   document.getElementById('header-title').textContent = title;
   document.getElementById('header-sub').textContent = sub;
-  document.getElementById('btn-back').classList.toggle('hidden', !!tab);
-  renderTabBar(tab ? viewId : null);
-  window.scrollTo({ top: viewId === 'lobby' ? (AppState.lobbyScroll || 0) : 0, behavior: 'instant' });
 }
 
-function renderTabBar(activeId) {
-  const bar = document.getElementById('tab-bar');
-  bar.classList.toggle('hidden', !activeId);
-  bar.innerHTML = TABS.map(t => `
-    <button class="tab ${t.id === activeId ? 'active' : ''}" ${t.id === activeId ? 'aria-current="page"' : ''} onclick="goTab('${t.id}')">
-      <span style="font-size:1.25rem;line-height:1;">${t.emoji}</span><span>${t.name}</span>
-    </button>`).join('');
+function setGameHeader(g) {
+  AppState.currentView = g.id;
+  setHeader(`${g.emoji} ${g.name}`, `${g.type}・${gameSummary(g)}`);
 }
 
-// ---------- 露營資訊 ----------
+// ---------- 營區和天氣 ----------
 function renderInfo() {
   document.getElementById('app-main').innerHTML = `
     <div class="fade-in flex flex-col gap-3">
@@ -1397,7 +1374,7 @@ function renderInfo() {
     </div>`;
 }
 
-// ---------- 遊戲列表 ----------
+// ---------- 主頁：名單、工具、遊戲清單 ----------
 function rangeText([min, max]) {
   return min === max ? String(min) : `${min}–${max}`;
 }
@@ -1405,14 +1382,14 @@ function propsText(g) {
   return g.props.length ? g.props.join('、') : '不用道具';
 }
 function gameSummary(g) {
-  return `${rangeText(g.people)} 人・${rangeText(g.minutes)} 分鐘`;
+  return `${rangeText(g.people)} 人・${rangeText(g.minutes)} 分`;
 }
 function gameFits(g, n) {
   return n >= g.people[0] && n <= g.people[1];
 }
 
 const GameFilter = {
-  people: '',     // ''、'trip'（本次人數）或數字
+  people: '',     // ''、'trip'（目前名單的人數）或數字
   minutes: '',    // 一局最多幾分鐘
   kids: false,
   noProps: false,
@@ -1438,7 +1415,10 @@ const GameFilter = {
   set(key, value) {
     this[key] = value;
     AudioEngine.play('click');
+    const bar = document.getElementById('filter-bar');
+    const left = bar ? bar.scrollLeft : 0;
     renderLobby();
+    document.getElementById('filter-bar').scrollLeft = left;
   },
   clear() {
     Object.assign(this, { people: '', minutes: '', kids: false, noProps: false, quiet: false, search: '' });
@@ -1454,29 +1434,28 @@ function setLobbySearch(val) {
 
 function renderLobby() {
   const f = GameFilter;
-  const n = AppState.players.length;
   const opt = (value, label, cur) => `<option value="${value}" ${String(cur) === String(value) ? 'selected' : ''}>${label}</option>`;
   const toggle = (key, label) => `<button class="pill ${f[key] ? 'active' : ''}" aria-pressed="${f[key]}" onclick="GameFilter.set('${key}', ${!f[key]})">${label}</button>`;
   document.getElementById('app-main').innerHTML = `
     <div class="flex flex-col gap-3">
-      <div class="grid-3">
-        <button class="tool-btn" onclick="AudioEngine.play('click');navigateTo('trip')"><span class="game-emoji">🏕️</span><span class="font-bold text-sm">本次露營</span><span class="text-xs text-amber">${esc(Trip.summary())}</span></button>
-        <button class="tool-btn" onclick="AudioEngine.play('click');navigateTo('draw')"><span class="game-emoji">🎫</span><span class="font-bold text-sm">人名抽籤</span><span class="text-xs text-muted">抽一位或多位</span></button>
-        <button class="tool-btn" onclick="AudioEngine.play('click');AppState.lastGame=null;navigateTo('wheel')"><span class="game-emoji">🎡</span><span class="font-bold text-sm">轉盤</span><span class="text-xs text-muted">名單或自訂</span></button>
+      ${renderRosterBarHtml(2)}
+      <div class="grid-4">
+        <button class="btn btn-secondary btn-sm quick" onclick="go('draw')">🎫 抽籤</button>
+        <button class="btn btn-secondary btn-sm quick" onclick="go('wheel')">🎡 轉盤</button>
+        <button class="btn btn-ghost btn-sm quick" onclick="go('checklist')">📋 清單</button>
+        <button class="btn btn-ghost btn-sm quick" onclick="go('info')">🧭 營區天氣</button>
       </div>
-      <input class="input" type="search" placeholder="🔍 搜尋遊戲，例如：臥底、合作" value="${esc(f.search)}" oninput="setLobbySearch(this.value)" />
-      <div class="flex gap-2">
-        <select class="select flex-1 min-w-0" aria-label="人數" onchange="GameFilter.set('people', this.value)">
-          ${opt('', '人數不限', f.people)}${opt('trip', `本次 ${n} 人`, f.people)}${[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16].map(x => opt(x, x + ' 人', f.people)).join('')}
+      <input class="input" type="search" placeholder="🔍 搜尋遊戲名稱（例：臥底、阿瓦隆、接龍）" value="${esc(f.search)}" oninput="setLobbySearch(this.value)" />
+      <div id="filter-bar" class="pill-bar">
+        <select class="pill ${f.people ? 'active' : ''}" aria-label="人數" onchange="GameFilter.set('people', this.value)">
+          ${opt('', '👥 人數', f.people)}${opt('trip', `目前 ${AppState.players.length} 人`, f.people)}${[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16].map(x => opt(x, x + ' 人', f.people)).join('')}
         </select>
-        <select class="select flex-1 min-w-0" aria-label="一局時間" onchange="GameFilter.set('minutes', this.value)">
-          ${opt('', '時間不限', f.minutes)}${[10, 15, 20, 30].map(x => opt(x, x + ' 分鐘內', f.minutes)).join('')}
+        <select class="pill ${f.minutes ? 'active' : ''}" aria-label="一局時間" onchange="GameFilter.set('minutes', this.value)">
+          ${opt('', '⏱️ 時間', f.minutes)}${[10, 15, 20, 30].map(x => opt(x, x + ' 分鐘內', f.minutes)).join('')}
         </select>
+        ${toggle('kids', '🧸 親子友善')}${toggle('noProps', '🎒 不用道具')}${toggle('quiet', '🤫 安靜可玩')}
       </div>
-      <div class="flex flex-wrap gap-2">
-        ${toggle('kids', '👨‍👩‍👧 親子友善')}${toggle('noProps', '🎒 不用道具')}${toggle('quiet', '🤫 安靜可玩')}
-      </div>
-      <div id="lobby-grid" class="flex flex-col gap-2"></div>
+      <div id="lobby-grid" class="grid-2"></div>
       <div id="offline-status" class="card-dark text-center text-xs text-sub mt-2">${Offline.statusHtml()}</div>
     </div>`;
   renderLobbyGrid();
@@ -1486,36 +1465,33 @@ function renderLobbyGrid() {
   const grid = document.getElementById('lobby-grid');
   if (!grid) return;
   const list = GAME_LIST.filter(g => GameFilter.match(g));
-  grid.innerHTML = `
-    <div class="flex items-center justify-between text-xs text-muted" style="min-height:1.6rem;">
-      <span>${list.length === GAME_LIST.length ? `共 ${list.length} 款遊戲` : `找到 ${list.length} 款，共 ${GAME_LIST.length} 款`}</span>
-      ${GameFilter.active() ? '<button class="text-amber font-bold" style="padding:0.3rem;" onclick="GameFilter.clear()">清除篩選</button>' : ''}
-    </div>
-    ${list.map(g => `
-      <button class="game-card game-row" onclick="AudioEngine.play('click');navigateTo('game','${g.id}')">
+  const badgeClass = { 推理: 'badge-sky', 合作: 'badge-emerald', 吹牛: 'badge-violet', 反應: 'badge-rose', 運氣: 'badge-amber', 互動: 'badge-amber' };
+  const head = GameFilter.active() ? `
+    <div class="flex items-center justify-between text-xs text-muted" style="grid-column:1/-1;">
+      <span>找到 ${list.length} 款，共 ${GAME_LIST.length} 款</span>
+      <button class="text-amber font-bold" style="padding:0.3rem;" onclick="GameFilter.clear()">清除篩選</button>
+    </div>` : '';
+  grid.innerHTML = head + list.map(g => `
+    <button class="game-card" onclick="go('${g.id}')">
+      <div class="flex items-start justify-between gap-1">
         <span class="game-emoji">${g.emoji}</span>
-        <span class="flex-1 min-w-0">
-          <span class="flex items-center justify-between gap-2"><span class="font-extrabold text-base">${esc(g.name)}</span><span class="badge badge-slate shrink-0">${esc(g.type)}</span></span>
-          <span class="text-xs text-sub" style="display:block;">${esc(g.desc)}</span>
-          <span class="flex flex-wrap gap-1 mt-2">
-            <span class="badge badge-sky">${rangeText(g.people)} 人</span>
-            <span class="badge badge-sky">${rangeText(g.minutes)} 分鐘</span>
-            <span class="badge ${g.props.length ? 'badge-amber' : 'badge-slate'}">${esc(propsText(g))}</span>
-            ${g.kids ? '<span class="badge badge-emerald">親子友善</span>' : ''}
-            ${g.quiet ? '<span class="badge badge-violet">安靜可玩</span>' : ''}
-          </span>
-        </span>
-      </button>`).join('')}
-    ${list.length ? '' : '<div class="card text-center text-sm text-muted">沒有符合的遊戲，試試放寬人數或時間。</div>'}`;
+        <span class="badge ${badgeClass[g.type] || 'badge-slate'}">${esc(g.type)}</span>
+      </div>
+      <div>
+        <div class="font-extrabold text-sm text-main">${esc(g.name)}</div>
+        <div class="text-xs text-muted mt-1" style="line-height:1.35;">${esc(g.desc)}</div>
+      </div>
+      <div class="text-xs text-amber font-semibold">${gameSummary(g)}${g.props.length ? `<br>要${esc(propsText(g))}` : ''}</div>
+    </button>`).join('') + (list.length ? '' : '<div class="card text-center text-sm text-muted" style="grid-column:1/-1;">沒有符合的遊戲，試試放寬人數或時間。</div>');
 }
 
-// ---------- 單一遊戲的介紹頁 ----------
+// ---------- 遊戲的玩法和基本資料 ----------
 function gameRules(g) {
   const kit = g.play && g.play[0] === 'poker_kit' ? DATA.pokerKit.find(k => k.id === g.play[1]) : null;
   return { rules: g.rules || (kit ? kit.rules : []), tips: g.tips || (kit ? kit.tips : '') };
 }
 
-function renderGamePage(g) {
+function gameInfoHtml(g) {
   const { rules, tips } = gameRules(g);
   const n = AppState.players.length;
   const facts = [
@@ -1529,30 +1505,22 @@ function renderGamePage(g) {
     ['主持人', g.host],
     ['類型和難度', `${g.type}・${g.level}`]
   ];
-  document.getElementById('app-main').innerHTML = `
-    <div class="fade-in flex flex-col gap-3">
-      <div class="text-base text-sub">${esc(g.desc)}</div>
-      ${gameFits(g, n) ? '' : `<div class="card-amber text-sm">本次露營有 ${n} 人，這款適合 ${rangeText(g.people)} 人。<button class="text-amber font-bold" style="text-decoration:underline;" onclick="navigateTo('trip')">改名單</button></div>`}
-      <div class="card">
-        <div class="font-bold text-base mb-2">玩法</div>
-        <ol class="flex flex-col gap-2">
-          ${rules.map((r, i) => `<li class="flex gap-2 items-start text-sm"><span class="badge badge-amber shrink-0">${i + 1}</span><span class="flex-1">${esc(r)}</span></li>`).join('')}
-        </ol>
-        ${tips ? `<div class="card-dark text-sm text-sub mt-3">💡 ${esc(tips)}</div>` : ''}
-      </div>
-      <dl class="card facts">
-        ${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
-      </dl>
-      ${g.play ? `<div class="play-bar"><button class="btn btn-primary btn-lg w-full" onclick="AudioEngine.play('click');navigateTo('${g.play[0]}'${g.play[1] ? `,'${g.play[1]}'` : ''})">▶ 開始玩</button></div>` : ''}
-    </div>`;
+  return `
+    ${gameFits(g, n) ? '' : `<div class="card-amber text-sm mb-3">目前名單有 ${n} 人，這款適合 ${rangeText(g.people)} 人。</div>`}
+    <ol class="flex flex-col gap-2 mb-3">
+      ${rules.map((r, i) => `<li class="flex gap-2 items-start text-sm"><span class="badge badge-amber shrink-0">${i + 1}</span><span class="flex-1">${esc(r)}</span></li>`).join('')}
+    </ol>
+    ${tips ? `<div class="card-dark text-sm text-sub mb-3">💡 ${esc(tips)}</div>` : ''}
+    <dl class="card-dark facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
 function showRules(id) {
   const g = gameById(id);
-  Modal.rules(g.name, gameRules(g).rules);
+  AudioEngine.play('click');
+  Modal.open(`📖 ${g.name}的玩法`, gameInfoHtml(g), '<button class="btn btn-primary btn-sm" onclick="Modal.close()">我知道了</button>');
 }
 
-// ---------- 本次露營：日期、人數、名單 ----------
+// ---------- 本次露營的日期（名單和人數在 AppState.players） ----------
 const Trip = {
   KEY: 'camping_helper_trip_v1',
   start: '',
@@ -1573,109 +1541,16 @@ const Trip = {
     if (!this.start) return '';
     return this.end && this.end !== this.start ? `${f(this.start)}–${f(this.end)}` : f(this.start);
   },
-  summary() {
-    return [this.dateText(), `${AppState.players.length} 人`].filter(Boolean).join('・');
-  },
   setDate(which, v) {
     this[which] = v;
     if (this.start && this.end && this.end < this.start) {
       if (which === 'start') this.end = this.start; else this.start = this.end;
     }
     this.save();
-    this.render();
-  },
-  isBlankName(name) {
-    return /^玩家 ?\d+$/.test(name);
-  },
-  add() {
-    const inp = document.getElementById('trip-new');
-    const names = inp.value.split(/[,，、\n\s]+/).map(s => s.trim().slice(0, 20)).filter(Boolean);
-    if (!names.length) return;
-    names.forEach(name => {
-      // 先填進還沒取名的位置，人數才不會越加越多
-      const blank = AppState.players.findIndex(p => this.isBlankName(p));
-      if (blank >= 0) AppState.players[blank] = name;
-      else if (AppState.players.length < MAX_PLAYERS) AppState.players.push(name);
+    ['start', 'end'].forEach(k => {
+      const el = document.getElementById('trip-' + k);
+      if (el) el.value = this[k];
     });
-    this.changed();
-    const again = document.getElementById('trip-new');
-    if (again) again.focus();
-  },
-  rename(i, v) {
-    const name = v.trim().slice(0, 20);
-    if (name) AppState.players[i] = name;
-    AppState.savePlayers();
-    this.render();
-  },
-  remove(i) {
-    if (AppState.players.length <= 2) { AudioEngine.play('warn'); return; }
-    AppState.players.splice(i, 1);
-    this.changed();
-  },
-  setCount(d) {
-    const ps = AppState.players;
-    if (d > 0) {
-      if (ps.length >= MAX_PLAYERS) { AudioEngine.play('warn'); return; }
-      let k = ps.length + 1;
-      while (ps.includes(`玩家 ${k}`)) k++;
-      ps.push(`玩家 ${k}`);
-    } else {
-      let i = ps.length - 1;
-      while (i >= 0 && !this.isBlankName(ps[i])) i--;
-      if (ps.length <= 2) { AudioEngine.play('warn'); return; }
-      if (i < 0) {
-        Modal.open('要減少誰？', '<div class="text-sm text-sub">名單上都是有名字的人，請在名單裡按 ✕ 拿掉沒來的人。</div>', '<button class="btn btn-primary btn-sm" onclick="Modal.close()">知道了</button>');
-        return;
-      }
-      ps.splice(i, 1);
-    }
-    this.changed();
-  },
-  changed() {
-    AppState.savePlayers();
-    AudioEngine.play('click');
-    this.render();
-  },
-  render() {
-    const ps = AppState.players;
-    document.getElementById('app-main').innerHTML = `
-      <div class="flex flex-col gap-3">
-        <div class="card">
-          <div class="font-bold text-base mb-2">日期</div>
-          <div class="grid-2">
-            <label class="text-xs text-muted">開始<input class="input mt-1" type="date" value="${esc(this.start)}" onchange="Trip.setDate('start', this.value)" /></label>
-            <label class="text-xs text-muted">結束<input class="input mt-1" type="date" value="${esc(this.end)}" onchange="Trip.setDate('end', this.value)" /></label>
-          </div>
-        </div>
-        <div class="card flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <div class="font-bold text-base">人數</div>
-            <div class="stepper">
-              <button onclick="Trip.setCount(-1)" aria-label="減少一人">−</button><span>${ps.length}</span><button onclick="Trip.setCount(1)" aria-label="增加一人">＋</button>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <input id="trip-new" class="input flex-1 min-w-0" type="text" placeholder="輸入名字，用「、」可一次加多個"
-              onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Trip.add()" />
-            <button class="btn btn-primary btn-sm shrink-0" onclick="Trip.add()">＋ 加入</button>
-          </div>
-          <div class="flex flex-col gap-1">
-            ${ps.map((p, i) => `
-              <div class="flex items-center gap-2">
-                <span class="badge badge-slate shrink-0" style="min-width:1.8rem;justify-content:center;">${i + 1}</span>
-                <input class="input flex-1 min-w-0" type="text" maxlength="20" value="${esc(p)}" aria-label="第 ${i + 1} 位的名字" onchange="Trip.rename(${i}, this.value)" />
-                <button class="cl-del" onclick="Trip.remove(${i})" aria-label="拿掉 ${esc(p)}">✕</button>
-              </div>`).join('')}
-          </div>
-        </div>
-        <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="AudioEngine.play('click');navigateTo('draw')">🎫 人名抽籤</button>
-          <button class="btn btn-secondary flex-1" onclick="AudioEngine.play('click');AppState.lastGame=null;navigateTo('wheel')">🎡 轉盤</button>
-        </div>
-        <div class="text-xs text-muted text-center">遊戲、抽籤和轉盤都用這份名單。名單只存在這支手機，不會傳出去。</div>
-      </div>`;
-    const badge = document.getElementById('header-player-count');
-    if (badge) badge.textContent = ps.length + '人';
   }
 };
 
@@ -1776,7 +1651,7 @@ const Draw = {
             <div class="flex items-center justify-between mb-2"><span class="font-bold text-sm">抽過的人，還剩 ${pool.length} 位</span><button class="btn btn-ghost btn-sm" onclick="Draw.reset()">重新開始</button></div>
             <div class="flex flex-wrap gap-1">${this.drawn.map((p, i) => `<span class="chip">${i + 1}. ${esc(p)}</span>`).join('')}</div>
           </div>` : ''}
-        <button class="btn btn-ghost" onclick="AudioEngine.play('click');navigateTo('trip')">✏️ 改名單（${AppState.players.length} 人）</button>
+        <button class="btn btn-ghost" onclick="openRosterModal()">✏️ 編輯名單（${AppState.players.length} 人）</button>
       </div>`;
   }
 };
@@ -3959,7 +3834,7 @@ GAMES.poker_kit = function(root, startId) {
   }
 
   window._g = {
-    sel(id) { AudioEngine.play('click'); st.activeId = id; render(); },
+    sel(id) { AudioEngine.play('click'); st.activeId = id; setGameHeader(gameById(id)); render(); },
     setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = s; AudioEngine.play('click'); render(); },
     toggleTimer() {
       AudioEngine.play('click');
@@ -4427,7 +4302,7 @@ const Offline = {
         <div class="font-bold text-sm">📥 帶去沒有訊號的地方</div>
         <div class="text-xs text-sub mt-2"><strong class="text-main">iPhone：</strong>用 Safari 打開這個網址，按「分享」→「加入主畫面」，有網路時從主畫面打開一次，看到 ✅ 就能離線用。</div>
         <div class="text-xs text-sub mt-1"><strong class="text-main">電腦：</strong>下載一個網頁檔，點兩下就能打開，清單、遊戲、抽籤和轉盤都在裡面。</div>
-        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營幫手.html">⬇️ 下載離線版</a>
+        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營桌遊助手.html">⬇️ 下載離線版</a>
         <div class="text-xs text-muted mt-1">iPhone 的「檔案」只能預覽下載的網頁，按鈕不會動，所以 iPhone 請用加入主畫面。</div>
       </div>`;
   },
@@ -4493,9 +4368,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Checklist.save();
   Trip.load();
   Draw.load();
-  let tab = null;
-  try { tab = localStorage.getItem(TAB_KEY); } catch (e) {}
-  navigateTo(TABS.some(t => t.id === tab) ? tab : 'lobby');
+  navigateTo('lobby');
   Offline.init();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') Modal.close();

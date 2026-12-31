@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage, read } = require('./helper');
 
-const names = p => p.$$('#lobby-grid .game-card .text-base').map(e => e.textContent);
+const names = p => p.$$('#lobby-grid .game-card .font-extrabold').map(e => e.textContent);
 function change(p, el, v) {
   el.value = v;
   el.dispatchEvent(new p.w.Event('change'));
@@ -11,23 +11,26 @@ function change(p, el, v) {
 const setSelect = (p, label, v) => change(p, p.$(`select[aria-label="${label}"]`), v);
 const players = p => [...p.w.eval('AppState.players')];
 
-test('三個分頁都打得開，重新打開會回到上次的分頁', async () => {
+test('一打開就是主頁：上面是名單，下面是遊戲；其他頁按返回都回到主頁', async () => {
   let p = await openPage();
-  assert.equal(p.$$('.tab').length, 3);
-  for (const [id, title] of [['info', '露營資訊'], ['checklist', '露營清單'], ['lobby', '團康遊戲']]) {
-    p.$$('.tab').find(t => t.getAttribute('onclick').includes(id)).click();
+  const main = p.$('#app-main').textContent;
+  assert.ok(main.indexOf('目前玩家名單') < main.indexOf('間諜危機'));
+  for (const [label, title] of [['抽籤', '人名抽籤'], ['轉盤', '轉盤'], ['清單', '露營清單'], ['營區天氣', '營區和天氣']]) {
+    p.$$('.quick').find(b => b.textContent.includes(label)).click();
     assert.ok(p.$('#header-title').textContent.includes(title));
+    p.$('#btn-back').click();
+    assert.match(p.$('#header-title').textContent, /露營桌遊助手/);
     assert.ok(p.$('#btn-back').classList.contains('hidden'));
   }
-  p.w.goTab('info');
+  p.w.go('checklist');
   p = await openPage({ storage: p.storage() });
-  assert.match(p.$('#header-title').textContent, /露營資訊/);
+  assert.equal(p.$$('.game-card').length, 20, '重新打開一律回到主頁');
   assert.deepEqual(p.errors, []);
 });
 
 test('資訊頁都是 https 外部連結，另開視窗', async () => {
   const p = await openPage();
-  p.w.goTab('info');
+  p.w.go('info');
   const links = p.$$('.link-row');
   assert.equal(links.length, 6);
   links.forEach(a => {
@@ -47,17 +50,16 @@ test('每款遊戲的格式都填齊，介紹頁和開始玩都正常', async ()
     for (const k of ['kids', 'quiet']) assert.equal(typeof g[k], 'boolean', g.id + k);
     assert.ok(['推理', '合作', '吹牛', '反應', '運氣', '互動'].includes(g.type), g.id);
     assert.ok(['簡單', '普通', '進階'].includes(g.level), g.id);
-    p.w.navigateTo('lobby');
-    p.w.navigateTo('game', g.id);
-    const n = p.$$('ol li').length;
-    assert.ok(n >= 3 && n <= 4, `${g.id} 有 ${n} 步`);
-    for (const t of ['可參與人數', '一局時間', '需要道具', '親子友善']) assert.ok(p.text().includes(t));
-    p.button('開始玩').click();
+    p.$$('.game-card').find(b => b.querySelector('.font-extrabold').textContent === g.name).click();
+    assert.ok(p.$('#header-title').textContent.includes(g.name), g.id);
     if (g.play[1]) assert.ok(p.$('.card-amber .text-lg').textContent.includes(g.name.split('（')[0]), g.id);
+    p.$('#btn-rules').click();
+    const n = p.$$('#modal-root ol li').length;
+    assert.ok(n >= 3 && n <= 4, `${g.id} 有 ${n} 步`);
+    for (const k of ['可參與人數', '一局時間', '需要道具', '親子友善']) assert.ok(p.$('#modal-root').textContent.includes(k));
+    p.w.eval('Modal.close()');
     p.$('#btn-back').click();
-    assert.ok(p.$('#header-title').textContent.includes(g.name), g.id + ' 返回要回介紹頁');
-    p.$('#btn-back').click();
-    assert.match(p.$('#header-title').textContent, /團康遊戲/);
+    assert.equal(p.$$('.game-card').length, 20);
   }
   assert.deepEqual(p.errors, []);
 });
@@ -69,7 +71,7 @@ test('沒有搭配手機功能的遊戲，只寫玩法也能加進清單', async
   const p = await openPage({ html: read('index.html').replace('const GAME_LIST = [', demo) });
   assert.ok(names(p).includes('測試遊戲'));
   p.button('測試遊戲').click();
-  assert.equal(p.button('開始玩'), undefined);
+  assert.ok(p.$('#btn-rules').classList.contains('hidden'));
   assert.match(p.text(), /約 5 分鐘/);
   assert.deepEqual(p.errors, []);
 });
@@ -88,7 +90,6 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   p.button('清除篩選').click();
   assert.equal(names(p).length, 20);
   p.button('親子友善').click();
-  // 遊戲卡片上也有「親子友善」，篩選鈕在前面，所以按到的是篩選鈕
   expect(g => g.kids);
   p.$$('.pill').find(b => b.textContent.includes('不用道具')).click();
   expect(g => g.kids && !g.props.length);
@@ -102,7 +103,7 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   expect(g => g.props.includes('撲克牌'));
   p.button('清除篩選').click();
   p.w.eval('rosterQuickSet(14); Modal.close();');
-  p.w.goTab('lobby');
+  p.w.navigateTo('lobby');
   setSelect(p, '人數', 'trip');
   assert.deepEqual(names(p), ['兩房一彈極速版']);
   p.button('兩房一彈').click();
@@ -110,35 +111,34 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   assert.equal(names(p).length, 1, '看完介紹回來，篩選還在');
 });
 
-test('本次露營：日期、名單、人數會存下來，遊戲和轉盤都用同一份', async () => {
+test('名單、人數、日期會存下來，遊戲和轉盤都用同一份', async () => {
   let p = await openPage();
-  p.button('本次露營').click();
-  change(p, p.$$('input[type=date]')[0], '2030-05-04');
-  change(p, p.$$('input[type=date]')[1], '2030-05-05');
-  p.$('#trip-new').value = '甲、乙，丙 丁';
-  p.button('＋ 加入').click();
+  p.button('編輯名單').click();
+  change(p, p.$('#trip-start'), '2030-05-04');
+  change(p, p.$('#trip-end'), '2030-05-05');
+  p.$('#roster-new-input').value = '甲、乙，丙 丁';
+  p.button('＋ 新增').click();
   assert.deepEqual(players(p), ['甲', '乙', '丙', '丁', '玩家 5', '玩家 6']);
-  p.$('[aria-label="減少一人"]').click();
-  p.$('[aria-label="減少一人"]').click();
-  assert.equal(players(p).length, 4);
-  p.$('[aria-label="減少一人"]').click();
-  assert.match(p.$('#modal-root').textContent, /要減少誰/);
-  p.w.eval('Modal.close()');
+  p.button('快速 4 人').click();
+  assert.deepEqual(players(p), ['甲', '乙', '丙', '丁'], '改人數時名字要留著');
+  p.button('快速 6 人').click();
+  p.$$('#modal-root .btn-rose')[5].click();
   change(p, p.$('[aria-label="第 3 位的名字"]'), '戊');
-  p.$('[aria-label="增加一人"]').click();
+  assert.equal(p.$('#trip-start').value, '2030-05-04');
+  p.button('完成並套用').click();
   p = await openPage({ storage: p.storage() });
-  assert.match(p.button('本次露營').textContent, /5\/4–5\/5・5 人/);
+  assert.match(p.text(), /目前玩家名單（5 人）・5\/4–5\/5/);
   assert.deepEqual(players(p), ['甲', '乙', '戊', '丁', '玩家 5']);
   p.button('轉盤').click();
   assert.deepEqual(p.$$('.chip').map(c => c.textContent.replace('✕', '').trim()), ['甲', '乙', '戊', '丁', '玩家 5']);
   p.w.navigateTo('undercover');
-  assert.match(p.text(), /目前玩家名單（5 人）/);
+  assert.match(p.$('#app-main').textContent, /目前玩家名單（5 人）/);
   assert.deepEqual(p.errors, []);
 });
 
 test('結束日期不會早於開始日期', async () => {
   const p = await openPage();
-  p.w.navigateTo('trip');
+  p.button('編輯名單').click();
   p.w.eval("Trip.setDate('start','2030-05-04'); Trip.setDate('end','2030-05-01')");
   assert.equal(p.w.eval('Trip.start <= Trip.end'), true);
 });
@@ -163,13 +163,13 @@ test('抽籤：抽過的不再抽，抽完可以重來，同名的人各算一�
     while (tick) tick();
   };
   let p = await open({ camping_assistant_players_v2: JSON.stringify(['A', 'B', 'B', 'C', 'D']) });
-  p.button('人名抽籤').click();
+  p.button('抽籤').click();
   p.$('[aria-label="多抽一位"]').click();
   roll(p);
   roll(p);
   assert.equal(p.$$('.chip').length, 4);
   p = await open(p.storage());
-  p.button('人名抽籤').click();
+  p.button('抽籤').click();
   assert.match(p.text(), /還剩 1 位/);
   p.$('[aria-label="多抽一位"]').click();
   assert.equal(drawButton(p).textContent, '抽 1 位');

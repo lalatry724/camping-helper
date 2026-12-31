@@ -44,7 +44,7 @@ for (const id of IDS.filter((_, i) => i % 4 === part)) {
       // 人數包含比建議少很多和多很多的情況
       const people = [6, 10, 2, 14, 7, 30][seed - 1];
       p.w.eval('rosterQuickSet(' + people + '); Modal.close();');
-      p.w.navigateTo(id);
+      p.w.navigateTo(id === 'poker_kit' ? 'neighbor' : id);
       for (let i = 0; i < 250; i++) {
         const modal = p.$('#modal-root:not(.hidden)');
         const list = [...(modal || p.$('#app-main')).querySelectorAll('button:not([disabled]), canvas, input[type=checkbox]')];
