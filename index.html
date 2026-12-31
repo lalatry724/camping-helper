@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>露營桌遊助手（純離線單檔版）</title>
+  <title>露營桌遊助手</title>
+  <meta name="camping-helper-page" content="1" />
+  <meta name="description" content="露營清單和團康遊戲，沒有訊號也能用。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="露營桌遊助手" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFbElEQVR42u3dSXLTQBQG4LeloJDjJCYOnMCn4A5sOBNLDsApOBUrNmyBcoGgo3RLrZ7e9C/eLrHU+r8eLGug6c2FOtQvVJdqnhUCdw4CwTuHgOCdQ0DwziEgfOcIEL5zBAjeOQQAAACE7xkBwneOAOE7RwAAAIDwPSMAAABA+J4RAAAAIHzPCAAAAAAAAHAgXAMw39BDUD++vFyt8G89HBuyHPae4NcgWEZBlkMvCT4XwgEA5IbeIvg9EA4AwB/8zcP/ah3+XOE2rEAgzcGHgfQOP4ZgDQMAGAveKgTSHPzxb40Of655+5ohkIbwU8Fzhr9EkAMBABoGf3vmD3+u675ohUAawl8GLyn8EMEaBKkICOH7RkCSwt8KXnL4SwS5EFwD2Ao/PJh3CsKf6+58iUKQiICkh38XlCYAc0lHQBrCv3/UE/5c133WgIAkhH80Fn4OgqMQBCQ1/OvB0xx+iGCGIBEBSRz254N2MgDg9HhZRcA9HRDC942AuId+6+HvRWAOQEn4b97aA3Btk0QEhPB9IxgCYDnvx77qWQ8/hiD2FTG2HlAJYKv3L8P3BiCGgGMUoFG93/PQ32IqUAUg1fvXwn9wBODa1i0Eo0YBGt37Y/O+p94fjgKp9cDIUYA89v6f3z9Fy+MoQNy9f2T4qeC5IDwIGAWIo/efGADkhj8SQQjgxDQKEHfvP7+7iAt/FIJr27lHgaEAOOb+0vBHIVhbC6gCsGf4H9X7a8MfgSA1CoyaBsjq8N8q/N4IuKeBrgC4en/r8LkQrI0CogBIGv57hd8TAec00AUA1/DfO/xeCPZMA6IBrK3+w+/+Wnt/71EgdU6g5zqArMz/o8IfPQr0XgcAAAD0WwCOmv9Hh98DQc46oMdCkDgWgNp7f69RgGMhSKNP/1rp/b1GgdGnhWnUNwBrw//IaQAAhIbfGgEAAAAAAAAAqAq/JQIAAAAfAL59fFVd0gC0aBMAAIBdAOGJIGvht0LA8Ytg91PBsQtBASBeuReIiv4tIOfHIADIA6Dyx6Ccn4MBIB/ArXQAEwCwAVB3SRgAlAFQeUlYz4WgRQBcdwixXRYOAPzzP+uNIQDAP/8PvTWs5TRgDQDnDaLdbg49OhsFevb+o6abQ/c8HAIA/hTnQyLYHxDhHYDJB0TsfUSMdgQtwjfxiBivo4DW3s/6mDgro4Dm3j8UwNYooBFBTfglvV8FgK1R4PP710+q1dVCWsJfXvWzPB6mHhUbAlg2dK2kIyjdvz3HQDWAJYI9Da9F0BNCzT6VHAPVj4ufEgC+fnjxrHogaAmhdj9S7ds6FmbeGLLV6FS1grAXRKvt1bTZBICpEsCyWgXTu2rauAQwWQNQi0AyhNp2xdYAZt4buLXg0QiiZdgc4Q9/dezeVXBtjyqF0nq7Jat/8y+PLvla1AsGV9Cjv/KJf328JhQ1++r29fFLAKnXyEtHUBt8KnwXACaj00CL4X+yDkBS2BzbyC2TAKQELREfJwLiCl9i2NJQmATAHfT8xs5UccPgAECSAdQEch/caBFehrZVy/8biWIwABIFoPQg356fXnMYq/vHfZX6nHBbPVCYB1BbNw/xcwfhhac5IHIr9pnL7Yb71LKtZgCUIjisnDhag7AGoqRSnx/bl9g+C/4q+A8AK4K9Zw9LMGzhyP2/3NAPHY9Hq/CHA2h9GnkNQgmKnLBbBC+kngEgJTuePPC5IEpra7uTsvDVAtiDoRRF7udOOisJgCa9jcoOrbYm3UVmAfRAMdmrTQA02Ww4KpJ1CgAQOAh/CwAQGA8fAABgEwAgGA1+LwAgMBj+XgBAYCz8EgCAYCT4WgCAoDz4VgAAQWnwrQEAhJLAl/UbFUNFstl5cmsAAAAASUVORK5CYII=" />
-  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFbElEQVR42u3dSXLTQBQG4LeloJDjJCYOnMCn4A5sOBNLDsApOBUrNmyBcoGgo3RLrZ7e9C/eLrHU+r8eLGug6c2FOtQvVJdqnhUCdw4CwTuHgOCdQ0DwziEgfOcIEL5zBAjeOQQAAACE7xkBwneOAOE7RwAAAIDwPSMAAABA+J4RAAAAIHzPCAAAAAAAAHAgXAMw39BDUD++vFyt8G89HBuyHPae4NcgWEZBlkMvCT4XwgEA5IbeIvg9EA4AwB/8zcP/ah3+XOE2rEAgzcGHgfQOP4ZgDQMAGAveKgTSHPzxb40Of655+5ohkIbwU8Fzhr9EkAMBABoGf3vmD3+u675ohUAawl8GLyn8EMEaBKkICOH7RkCSwt8KXnL4SwS5EFwD2Ao/PJh3CsKf6+58iUKQiICkh38XlCYAc0lHQBrCv3/UE/5c133WgIAkhH80Fn4OgqMQBCQ1/OvB0xx+iGCGIBEBSRz254N2MgDg9HhZRcA9HRDC942AuId+6+HvRWAOQEn4b97aA3Btk0QEhPB9IxgCYDnvx77qWQ8/hiD2FTG2HlAJYKv3L8P3BiCGgGMUoFG93/PQ32IqUAUg1fvXwn9wBODa1i0Eo0YBGt37Y/O+p94fjgKp9cDIUYA89v6f3z9Fy+MoQNy9f2T4qeC5IDwIGAWIo/efGADkhj8SQQjgxDQKEHfvP7+7iAt/FIJr27lHgaEAOOb+0vBHIVhbC6gCsGf4H9X7a8MfgSA1CoyaBsjq8N8q/N4IuKeBrgC4en/r8LkQrI0CogBIGv57hd8TAec00AUA1/DfO/xeCPZMA6IBrK3+w+/+Wnt/71EgdU6g5zqArMz/o8IfPQr0XgcAAAD0WwCOmv9Hh98DQc46oMdCkDgWgNp7f69RgGMhSKNP/1rp/b1GgdGnhWnUNwBrw//IaQAAhIbfGgEAAAAAAAAAqAq/JQIAAAAfAL59fFVd0gC0aBMAAIBdAOGJIGvht0LA8Ytg91PBsQtBASBeuReIiv4tIOfHIADIA6Dyx6Ccn4MBIB/ArXQAEwCwAVB3SRgAlAFQeUlYz4WgRQBcdwixXRYOAPzzP+uNIQDAP/8PvTWs5TRgDQDnDaLdbg49OhsFevb+o6abQ/c8HAIA/hTnQyLYHxDhHYDJB0TsfUSMdgQtwjfxiBivo4DW3s/6mDgro4Dm3j8UwNYooBFBTfglvV8FgK1R4PP710+q1dVCWsJfXvWzPB6mHhUbAlg2dK2kIyjdvz3HQDWAJYI9Da9F0BNCzT6VHAPVj4ufEgC+fnjxrHogaAmhdj9S7ds6FmbeGLLV6FS1grAXRKvt1bTZBICpEsCyWgXTu2rauAQwWQNQi0AyhNp2xdYAZt4buLXg0QiiZdgc4Q9/dezeVXBtjyqF0nq7Jat/8y+PLvla1AsGV9Cjv/KJf328JhQ1++r29fFLAKnXyEtHUBt8KnwXACaj00CL4X+yDkBS2BzbyC2TAKQELREfJwLiCl9i2NJQmATAHfT8xs5UccPgAECSAdQEch/caBFehrZVy/8biWIwABIFoPQg356fXnMYq/vHfZX6nHBbPVCYB1BbNw/xcwfhhac5IHIr9pnL7Yb71LKtZgCUIjisnDhag7AGoqRSnx/bl9g+C/4q+A8AK4K9Zw9LMGzhyP2/3NAPHY9Hq/CHA2h9GnkNQgmKnLBbBC+kngEgJTuePPC5IEpra7uTsvDVAtiDoRRF7udOOisJgCa9jcoOrbYm3UVmAfRAMdmrTQA02Ww4KpJ1CgAQOAh/CwAQGA8fAABgEwAgGA1+LwAgMBj+XgBAYCz8EgCAYCT4WgCAoDz4VgAAQWnwrQEAhJLAl/UbFUNFstl5cmsAAAAASUVORK5CYII=" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
 
 :root {
@@ -674,6 +677,18 @@ canvas.game-canvas {
   padding: 1.5rem 1rem;
 }
 
+/* 露營清單 */
+.cl-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; text-align: left; font-size: 0.95rem; }
+.cl-box { width: 1.5rem; height: 1.5rem; flex-shrink: 0; border-radius: 0.45rem; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; color: #022c22; }
+.cl-text { min-width: 0; overflow-wrap: anywhere; }
+.cl-done .cl-box { background: var(--emerald); border-color: var(--emerald); }
+.cl-done .cl-text { color: var(--text-muted); text-decoration: line-through; }
+.cl-del { width: 2.75rem; height: 2.75rem; flex-shrink: 0; color: var(--text-muted); font-size: 0.95rem; }
+.cl-bar { height: 0.45rem; border-radius: 999px; background: rgba(2, 6, 23, 0.6); overflow: hidden; }
+.cl-bar > div { height: 100%; border-radius: 999px; background: var(--emerald); }
+.cl-undo { position: sticky; bottom: max(env(safe-area-inset-bottom), 0.75rem); z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-size: 0.875rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.update-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 1rem; background: var(--emerald-bg); border-bottom: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.875rem; }
+
   </style>
 </head>
 <body>
@@ -688,7 +703,7 @@ canvas.game-canvas {
         </button>
         <div class="min-w-0">
           <div id="header-title" class="header-title">🏕️ 露營桌遊助手</div>
-          <div id="header-sub" class="header-sub">100% 純離線單檔・16 合 1</div>
+          <div id="header-sub" class="header-sub">露營清單・16 合 1</div>
         </div>
       </div>
       <div class="header-right">
@@ -699,7 +714,14 @@ canvas.game-canvas {
       </div>
     </header>
 
-    <main id="app-main" class="app-main safe-bottom"></main>
+    <main id="app-main" class="app-main safe-bottom">
+      <!-- 正常打開時，下面這段會立刻被程式換掉；看得到就代表程式沒有執行 -->
+      <div class="card-amber text-sm">
+        <div class="font-bold text-base mb-2">這裡是預覽，按鈕不會動</div>
+        <div>iPhone 請用 Safari 打開線上版網址，按「分享」→「加入主畫面」，再從主畫面打開。</div>
+        <div class="mt-2">電腦請用 Chrome、Edge 或 Safari 打開這個檔案。</div>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -1186,8 +1208,13 @@ function navigateTo(viewId) {
   if (viewId === 'lobby') {
     btnBack.classList.add('hidden');
     titleEl.textContent = '🏕️ 露營桌遊助手';
-    subEl.textContent = '100% 純離線單檔・16 合 1';
+    subEl.textContent = '露營清單・16 合 1';
     renderLobby();
+  } else if (viewId === 'checklist') {
+    btnBack.classList.remove('hidden');
+    titleEl.textContent = '📋 露營清單';
+    subEl.textContent = '打勾會存在這支手機';
+    Checklist.open();
   } else {
     const meta = GAME_CATALOG.find(g => g.id === viewId);
     btnBack.classList.remove('hidden');
@@ -1221,6 +1248,7 @@ function renderLobby() {
   ];
   main.innerHTML = `
     <div class="fade-in flex flex-col gap-3">
+      ${Checklist.lobbyCardHtml()}
       ${renderRosterBarHtml(2)}
       <div class="flex gap-2">
         <input class="input flex-1" type="search" placeholder="🔍 搜尋遊戲名稱（例：臥底、阿瓦隆、接龍）"
@@ -1230,9 +1258,8 @@ function renderLobby() {
         ${filters.map(f => `<button class="pill ${AppState.lobbyFilter === f.id ? 'active' : ''}" onclick="setLobbyFilter('${f.id}')">${f.label}</button>`).join('')}
       </div>
       <div id="lobby-grid" class="grid-2"></div>
-      <div class="card-dark text-center text-xs text-muted mt-2">
-        🌲 深山完全斷網可用・零外部資源・Web Audio 合成音效
-      </div>
+      <div id="offline-status" class="card-dark text-center text-xs text-sub mt-2">${Offline.statusHtml()}</div>
+      ${Offline.downloadHtml()}
     </div>
   `;
   renderLobbyGrid();
@@ -2139,7 +2166,7 @@ GAMES.masquerade = function(root) {
           </div>
           <div class="flex gap-1">
             <button class="btn btn-secondary btn-sm" onclick="window._g.chgCourt(1)">+1罰金</button>
-            <button class="btn btn-ghost btn-sm" onclick="window._g.chgCourt(-st.court)">清空</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.chgCourt(${-st.court})">清空</button>
           </div>
         </div>
         <div class="card">
@@ -3688,13 +3715,306 @@ GAMES.wheel = function(root) {
 };
 
 // ============================================================
-// 6. 啟動初始化
+// 6. 露營清單（打勾、新增、刪除，存在手機本機）
+// ============================================================
+// 想改預設清單就改這裡。每一項的 id 不要重複，也不要改舊的 id：
+// 手機靠 id 認出「這項看過了」，新增的項目會自動補進清單，已打勾和已刪除的不受影響。
+const CHECKLIST_DEFAULTS = [
+  { cat: '🏕️ 帳篷和睡覺', items: [['tent', '帳篷（含營柱、外帳）'], ['tarp', '天幕'], ['groundsheet', '地布、防潮墊'], ['pegs', '營釘和營槌'], ['ropes', '營繩'], ['mat', '睡墊或充氣床'], ['pump', '充氣幫浦'], ['sleepingbag', '睡袋'], ['pillow', '枕頭']] },
+  { cat: '🪑 桌椅和電', items: [['chairs', '露營椅'], ['table', '折疊桌'], ['lantern', '露營燈'], ['headlamp', '頭燈或手電筒'], ['batteries', '備用電池'], ['extension', '延長線'], ['powerbank', '行動電源'], ['charger', '手機充電線']] },
+  { cat: '🍳 煮飯和吃飯', items: [['stove', '卡式爐'], ['gas', '瓦斯罐'], ['lighter', '打火機'], ['pots', '鍋子'], ['utensils', '鍋鏟、湯勺和夾子'], ['knife', '刀和砧板'], ['tableware', '碗盤和餐具'], ['cups', '杯子'], ['cooler', '冰桶和冰塊'], ['water', '飲用水'], ['food', '食材和零食'], ['seasoning', '油和調味料'], ['dishsoap', '洗碗精和菜瓜布'], ['papertowel', '廚房紙巾'], ['trashbag', '垃圾袋']] },
+  { cat: '🧥 衣服和盥洗', items: [['clothes', '換洗衣物'], ['jacket', '保暖外套'], ['warmhat', '毛帽和厚襪子'], ['raincoat', '雨衣或雨傘'], ['slippers', '拖鞋'], ['kidclothes', '小朋友的備用衣物'], ['towel', '毛巾'], ['toothbrush', '牙刷和牙膏'], ['tissue', '衛生紙和濕紙巾'], ['wetbag', '裝濕衣服的袋子']] },
+  { cat: '🩹 安全和醫藥', items: [['firstaid', '急救包'], ['medicine', '個人藥品'], ['repellent', '防蚊液'], ['sunscreen', '防曬乳'], ['idcard', '證件和健保卡'], ['coalarm', '一氧化碳警報器']] },
+  { cat: '🎲 玩樂', items: [['cards', '撲克牌一副（有 7 款遊戲會用到）'], ['paperpen', '紙和筆']] },
+  { cat: '🚗 出發前', items: [['booking', '確認營地訂位和入場時間'], ['weather', '看天氣預報和路況'], ['offlinemap', '下載離線地圖'], ['openapp', '有網路時，從主畫面打開這個網頁一次'], ['fuel', '車子加油或充電']] },
+  { cat: '🧹 離開營地前', items: [['firecheck', '營火和爐火都熄了'], ['pegcount', '營釘數量點一次'], ['trash', '垃圾分類帶走'], ['leftover', '繞一圈看有沒有東西沒拿'], ['drytent', '帳篷擦乾，回家再晾一次']] }
+];
+const CHECKLIST_OTHER = '📦 其他';
+
+const Checklist = {
+  KEY: 'camping_helper_checklist_v1',
+  items: [],       // { id, cat, text, done }
+  seen: [],        // 看過的預設項目 id，刪掉的才不會又跑回來
+  onlyTodo: false,
+  addCat: CHECKLIST_OTHER,
+  removed: null,   // 剛刪掉的那一項，給「復原」用
+  saveFailed: false,
+
+  defaults() {
+    return CHECKLIST_DEFAULTS.flatMap(g => g.items.map(([id, text]) => ({ id, cat: g.cat, text, done: false })));
+  },
+  cats() {
+    const names = CHECKLIST_DEFAULTS.map(g => g.cat);
+    this.items.forEach(it => { if (!names.includes(it.cat) && it.cat !== CHECKLIST_OTHER) names.push(it.cat); });
+    return [...names, CHECKLIST_OTHER];
+  },
+  load() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    if (data && Array.isArray(data.items)) {
+      this.items = data.items
+        .filter(it => it && typeof it.id === 'string' && typeof it.text === 'string')
+        .map(it => ({ id: it.id, cat: String(it.cat || CHECKLIST_OTHER), text: it.text, done: !!it.done }));
+      this.seen = Array.isArray(data.seen) ? data.seen.map(String) : [];
+    } else {
+      this.items = [];
+      this.seen = [];
+    }
+    // 補上新版網頁多出來的預設項目
+    const have = new Set([...this.seen, ...this.items.map(it => it.id)]);
+    this.defaults().forEach(d => { if (!have.has(d.id)) this.items.push(d); });
+    this.seen = [...new Set([...this.seen, ...this.defaults().map(d => d.id)])];
+  },
+  save() {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify({ items: this.items, seen: this.seen }));
+      this.saveFailed = false;
+    } catch (e) {
+      this.saveFailed = true;
+    }
+  },
+  count() {
+    return { done: this.items.filter(it => it.done).length, total: this.items.length };
+  },
+  toggle(id) {
+    const it = this.items.find(x => x.id === id);
+    if (!it) return;
+    it.done = !it.done;
+    this.save();
+    const c = this.count();
+    AudioEngine.play(it.done && c.done === c.total ? 'fanfare' : 'click');
+    this.render();
+  },
+  add() {
+    const inp = document.getElementById('cl-new');
+    const sel = document.getElementById('cl-cat');
+    if (!inp) return;
+    if (sel) this.addCat = sel.value;
+    const texts = inp.value.split(/[,，、\n]+/).map(s => s.trim()).filter(Boolean);
+    if (!texts.length) return;
+    texts.forEach((text, i) => {
+      const id = 'my-' + Date.now().toString(36) + '-' + i + Math.random().toString(36).slice(2, 6);
+      this.items.push({ id, cat: this.addCat, text: text.slice(0, 60), done: false });
+    });
+    this.save();
+    AudioEngine.play('click');
+    this.render();
+    const again = document.getElementById('cl-new');
+    if (again) again.focus();
+  },
+  remove(id) {
+    const idx = this.items.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    this.removed = { item: this.items[idx], idx };
+    this.items.splice(idx, 1);
+    this.save();
+    AudioEngine.play('click');
+    this.render();
+  },
+  undo() {
+    if (!this.removed) return;
+    this.items.splice(this.removed.idx, 0, this.removed.item);
+    this.removed = null;
+    this.save();
+    AudioEngine.play('click');
+    this.render();
+  },
+  setOnlyTodo(v) {
+    this.onlyTodo = v;
+    AudioEngine.play('click');
+    this.render();
+  },
+  askUncheck() {
+    AudioEngine.play('click');
+    Modal.open('全部取消打勾', '<div class="text-sm text-sub">清單項目會留著，只把打勾清掉，下次露營可以從頭檢查。</div>',
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">先不要</button><button class="btn btn-primary btn-sm" onclick="Checklist.uncheckAll()">取消打勾</button>');
+  },
+  uncheckAll() {
+    this.items.forEach(it => { it.done = false; });
+    this.save();
+    Modal.close();
+    this.render();
+  },
+  askReset() {
+    AudioEngine.play('click');
+    Modal.open('恢復預設清單', '<div class="text-sm text-sub">你自己新增的項目和所有打勾都會不見，刪掉的預設項目會回來。</div>',
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">先不要</button><button class="btn btn-rose btn-sm" onclick="Checklist.reset()">恢復預設</button>');
+  },
+  reset() {
+    this.items = this.defaults();
+    this.removed = null;
+    this.save();
+    Modal.close();
+    this.render();
+  },
+  render() {
+    const root = document.getElementById('app-main');
+    const draft = document.getElementById('cl-new')?.value && document.activeElement?.id !== 'cl-new'
+      ? document.getElementById('cl-new').value : '';
+    const c = this.count();
+    const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    const groups = this.cats().map(cat => {
+      const all = this.items.filter(it => it.cat === cat);
+      const shown = this.onlyTodo ? all.filter(it => !it.done) : all;
+      if (!shown.length) return '';
+      return `
+        <div class="card-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-bold text-sm">${esc(cat)}</div>
+            <span class="badge ${all.every(it => it.done) ? 'badge-emerald' : 'badge-slate'}">${all.filter(it => it.done).length} / ${all.length}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            ${shown.map(it => `
+              <div class="list-row" style="padding:0.2rem 0.3rem 0.2rem 0.7rem;">
+                <button class="cl-item ${it.done ? 'cl-done' : ''}" role="checkbox" aria-checked="${it.done}" onclick="Checklist.toggle('${esc(it.id)}')">
+                  <span class="cl-box">${it.done ? '✓' : ''}</span><span class="cl-text">${esc(it.text)}</span>
+                </button>
+                <button class="cl-del" onclick="Checklist.remove('${esc(it.id)}')" aria-label="刪除 ${esc(it.text)}">✕</button>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="card-amber">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-lg">${c.total && c.done === c.total ? '🎉 全部準備好了！' : `還有 ${c.total - c.done} 項`}</div>
+            <div class="font-mono font-bold text-amber">${c.done} / ${c.total}</div>
+          </div>
+          <div class="cl-bar mt-2"><div style="width:${pct}%"></div></div>
+        </div>
+        ${this.saveFailed ? '<div class="card-rose text-sm">這支手機現在存不了資料，關掉網頁後打勾會不見。請確認沒有開啟無痕瀏覽，手機也還有空間。</div>' : ''}
+        <div class="card-sm flex flex-col gap-2">
+          <div class="flex gap-2">
+            <input id="cl-new" class="input flex-1 min-w-0" type="text" maxlength="200" placeholder="新增項目，用「、」可一次加多個" value="${esc(draft)}"
+              onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Checklist.add()" />
+            <button class="btn btn-primary btn-sm shrink-0" onclick="Checklist.add()">＋ 新增</button>
+          </div>
+          <select id="cl-cat" class="select" aria-label="新增到哪一類" onchange="Checklist.addCat=this.value">
+            ${this.cats().map(cat => `<option value="${esc(cat)}" ${cat === this.addCat ? 'selected' : ''}>加到：${esc(cat)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="pill-bar">
+          <button class="pill ${this.onlyTodo ? '' : 'active'}" onclick="Checklist.setOnlyTodo(false)">全部</button>
+          <button class="pill ${this.onlyTodo ? 'active' : ''}" onclick="Checklist.setOnlyTodo(true)">只看還沒好的</button>
+        </div>
+        ${groups || `<div class="card text-center text-sm text-muted">${c.total ? '都打勾了，沒有剩下的項目。' : '清單是空的，在上面新增一項吧。'}</div>`}
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm flex-1" onclick="Checklist.askUncheck()">全部取消打勾</button>
+          <button class="btn btn-ghost btn-sm flex-1" onclick="Checklist.askReset()">恢復預設清單</button>
+        </div>
+        ${this.removed ? `
+          <div class="cl-undo">
+            <span class="flex-1 min-w-0">已刪除「${esc(this.removed.item.text)}」</span>
+            <button class="btn btn-primary btn-sm shrink-0" onclick="Checklist.undo()">復原</button>
+          </div>` : ''}
+      </div>`;
+  },
+  open() {
+    this.removed = null;
+    this.render();
+  },
+  lobbyCardHtml() {
+    const c = this.count();
+    const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    return `
+      <button class="card-emerald text-left w-full" onclick="AudioEngine.play('click');navigateTo('checklist')">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-lg">📋 露營清單</div>
+          <span class="badge badge-emerald">${c.done} / ${c.total}</span>
+        </div>
+        <div class="text-xs text-sub mt-1">${c.total && c.done === c.total ? '全部準備好了！' : `還有 ${c.total - c.done} 項要準備，點這裡打勾`}</div>
+        <div class="cl-bar mt-2"><div style="width:${pct}%"></div></div>
+      </button>`;
+  }
+};
+
+// ============================================================
+// 7. 離線使用和更新（搭配 sw.js）
+// ============================================================
+const Offline = {
+  status: 'saving',   // saving | ready | file | unsupported
+  isInstalled() {
+    return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  },
+  // 下載版就是同一個 index.html，用檔案打開時網址是 file:
+  isFile() {
+    return location.protocol === 'file:';
+  },
+  downloadHtml() {
+    if (this.isFile()) return '';
+    return `
+      <div class="card-sm">
+        <div class="font-bold text-sm">📥 帶去沒有訊號的地方</div>
+        <div class="text-xs text-sub mt-2"><strong class="text-main">iPhone：</strong>用 Safari 打開這個網址，按「分享」→「加入主畫面」，有網路時從主畫面打開一次，看到下面的 ✅ 就能離線用。</div>
+        <div class="text-xs text-sub mt-1"><strong class="text-main">電腦：</strong>下載一個網頁檔，點兩下就能打開，清單和遊戲都在裡面。</div>
+        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營桌遊助手.html">⬇️ 下載離線版</a>
+        <div class="text-xs text-muted mt-1">iPhone 的「檔案」只能預覽下載的網頁，按鈕不會動，所以 iPhone 請用加入主畫面。</div>
+      </div>`;
+  },
+  statusHtml() {
+    if (this.status === 'file') return '✅ 這是下載版，不用網路就能用。想要新版本，請到線上版重新下載';
+    if (this.status === 'unsupported') return '⚠️ 這個瀏覽器現在存不了離線版，iPhone 請用 Safari 打開，並關掉無痕瀏覽';
+    if (this.status === 'saving') return '⏳ 正在存到手機，看到打勾前請先不要關掉網路';
+    return this.isInstalled()
+      ? '✅ 已經存在這支手機，沒有訊號也打得開'
+      : '✅ 這個瀏覽器已經存好<br>iPhone 請按「分享」→「加入主畫面」，再從主畫面打開一次，也要看到這個打勾';
+  },
+  setStatus(s) {
+    this.status = s;
+    const el = document.getElementById('offline-status');
+    if (el) el.innerHTML = this.statusHtml();
+  },
+  showUpdateBar() {
+    if (document.getElementById('update-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'update-bar';
+    bar.className = 'update-bar';
+    bar.innerHTML = '<span class="flex-1">有新版本，玩完這局再更新也可以</span><button class="btn btn-primary btn-sm shrink-0" onclick="location.reload()">更新</button>';
+    document.querySelector('.app-header').insertAdjacentElement('afterend', bar);
+  },
+  async init() {
+    if (this.isFile()) {
+      this.setStatus('file');
+      return;
+    }
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+      this.setStatus('unsupported');
+      return;
+    }
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data && e.data.type === 'new-version') this.showUpdateBar();
+    });
+    document.addEventListener('visibilitychange', () => {
+      const sw = navigator.serviceWorker.controller;
+      if (document.visibilityState === 'visible' && sw) sw.postMessage({ type: 'check-update' });
+    });
+    try {
+      await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    } catch (e) {
+      // 離線時註冊會失敗，但之前存過的話照樣能用，所以看下面有沒有啟用中的版本
+      if (!navigator.serviceWorker.controller) { this.setStatus('unsupported'); return; }
+    }
+    await navigator.serviceWorker.ready;
+    this.setStatus('ready');
+    if (this.isInstalled() && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+};
+
+// ============================================================
+// 8. 啟動初始化
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
   AudioEngine.init();
   AppState.init();
   AppState.savePlayers();
+  Checklist.load();
+  Checklist.save();
   navigateTo('lobby');
+  Offline.init();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') Modal.close();
   });
