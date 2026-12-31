@@ -15,13 +15,14 @@ test('一打開就是主頁：上面是名單，下面是遊戲；其他頁按�
   let p = await openPage();
   const main = p.$('#app-main').textContent;
   assert.ok(main.indexOf('目前玩家名單') < main.indexOf('間諜危機'));
-  for (const [label, title] of [['抽籤', '人名抽籤'], ['轉盤', '轉盤'], ['清單', '露營清單'], ['營區天氣', '營區和天氣']]) {
+  for (const [label, title] of [['抽籤', '人名抽籤'], ['清單', '露營清單'], ['營區天氣', '營區和天氣']]) {
     p.$$('.quick').find(b => b.textContent.includes(label)).click();
     assert.ok(p.$('#header-title').textContent.includes(title));
     p.$('#btn-back').click();
     assert.match(p.$('#header-title').textContent, /露營桌遊助手/);
     assert.ok(p.$('#btn-back').classList.contains('hidden'));
   }
+  assert.ok(main.indexOf('轉盤') < main.indexOf('間諜危機'));
   p.w.go('checklist');
   p = await openPage({ storage: p.storage() });
   assert.equal(p.$$('.game-card').length, 20, '重新打開一律回到主頁');
@@ -130,7 +131,7 @@ test('名單、人數、日期會存下來，遊戲和轉盤都用同一份', as
   assert.match(p.text(), /目前玩家名單（5 人）・5\/4–5\/5/);
   assert.deepEqual(players(p), ['甲', '乙', '戊', '丁', '玩家 5']);
   p.button('轉盤').click();
-  assert.deepEqual(p.$$('.chip').map(c => c.textContent.replace('✕', '').trim()), ['甲', '乙', '戊', '丁', '玩家 5']);
+  assert.deepEqual(p.$$('.wh-name').map(c => c.textContent), ['甲', '乙', '戊', '丁', '玩家 5']);
   p.w.navigateTo('undercover');
   assert.match(p.$('#app-main').textContent, /目前玩家名單（5 人）/);
   assert.deepEqual(p.errors, []);
