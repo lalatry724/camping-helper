@@ -4117,6 +4117,7 @@ GAMES.wheel = function(root) {
       st.result = null;
       document.getElementById('wh-result').textContent = '';
       document.getElementById('wh-spin-btn').disabled = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });   // 選項多時會往下捲，轉的時候要看得到指針
 
       const startAngle = st.angle;
       const totalRot = (6 + Math.random() * 4) * Math.PI * 2 + Math.random() * Math.PI * 2;
