@@ -706,6 +706,28 @@ canvas.game-canvas {
 .ord-btn { width: 2.6rem; height: 2.5rem; border-radius: 0.65rem; background: var(--bg-elev); font-size: 0.8rem; }
 .ord-btn:disabled { opacity: 0.3; }
 .ord-grip { align-self: stretch; width: 2.6rem; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--text-muted); cursor: grab; touch-action: none; -webkit-touch-callout: none; }
+.timer-card { text-align: center; padding: 1.25rem 1rem; border-radius: 1rem; border: 2px solid var(--border); background: var(--bg-card); }
+.timer-big { font-size: min(6rem, 25vw); font-weight: 800; line-height: 1.15; }
+.timer-track { height: 0.6rem; margin-top: 0.5rem; border-radius: 999px; background: var(--bg-main); overflow: hidden; }
+.timer-track > div { height: 100%; background: var(--emerald); }
+.timer-warn { border-color: var(--amber); background: #78350f; }
+.timer-warn .timer-track > div { background: var(--amber); }
+.timer-last, .timer-end { border-color: var(--rose); background: #9f1239; }
+.timer-last .timer-track > div { background: var(--rose); }
+.timer-last .timer-big, .timer-end .timer-big { animation: timer-beat 1s infinite; }
+@keyframes timer-beat { 0% { transform: scale(1.12); } 40%, 100% { transform: scale(1); } }
+.clock-warn { color: var(--amber-light); }
+.clock-last { color: var(--rose-light); }
+.flash-warn { animation: flash-warn 0.6s ease-out 3; }
+@keyframes flash-warn { 0% { background-color: rgba(245, 158, 11, 0.6); } 100% { background-color: transparent; } }
+.flash-last { animation: flash-last 0.9s ease-out; }
+@keyframes flash-last { 0% { box-shadow: inset 0 0 0 0.9rem rgba(244, 63, 94, 0.95); } 100% { box-shadow: inset 0 0 0 0.9rem transparent; } }
+#alert-note { position: fixed; z-index: 101; top: max(env(safe-area-inset-top), 1rem); left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 0.9rem 1.5rem; border-radius: 1rem; background: var(--amber); color: #0f172a; font-size: 1.5rem; font-weight: 800; pointer-events: none; }
+.timer-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: max(env(safe-area-inset-bottom), 0.75rem); width: min(27rem, calc(100vw - 1.5rem)); display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.6rem 0.6rem 1rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-weight: 800; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.timer-bar.clock-warn { background: #78350f; border-color: var(--amber); }
+.timer-bar.clock-last { background: #9f1239; border-color: var(--rose); color: #fff; }
+.has-timer .app-main { padding-bottom: 6rem; }
+.has-timer .cl-undo { bottom: 5rem; }
 .quick { gap: 0.2rem; padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.78rem; white-space: nowrap; }
 select.pill { -webkit-appearance: none; appearance: none; font-family: inherit; flex-shrink: 0; outline: none; max-width: 9rem; }
 .pill { flex-shrink: 0; }
@@ -724,6 +746,8 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
 </head>
 <body>
   <div id="flash-overlay" class="hidden"></div>
+  <div id="alert-note" class="hidden" role="alert"></div>
+  <div id="timer-bar" class="timer-bar hidden"></div>
   <div id="modal-root" class="hidden"></div>
 
   <div class="app-shell">
@@ -866,21 +890,40 @@ const AudioEngine = {
       this.muted = localStorage.getItem('camping_assistant_muted') === '1';
     } catch (e) {}
     const unlock = () => {
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
-      }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      this.context();
     };
     ['touchstart', 'pointerdown', 'click'].forEach(ev => {
       document.addEventListener(ev, unlock, { passive: true });
     });
     this.updateMuteIcon();
   },
+  // 不管有沒有靜音都拿得到。iPhone 接完電話會是 interrupted，也要叫它繼續
+  context() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { try { this.ctx = new AC(); } catch (e) {} }
+    }
+    if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  // 計時的音樂和鈴聲都從這裡出去，靜音時一起關掉
+  output() {
+    if (!this.out) {
+      this.out = this.ctx.createGain();
+      this.out.gain.value = this.muted ? 0 : 1;
+      this.out.connect(this.ctx.destination);
+    }
+    return this.out;
+  },
+  // iPhone 回到畫面時，有時顯示正常但沒有聲音，關掉再打開就會好
+  kick() {
+    this.ctx.suspend().then(() => this.ctx.resume()).catch(() => {});
+  },
   toggleMute() {
     this.muted = !this.muted;
+    if (this.out) this.out.gain.value = this.muted ? 0 : 1;
+    Clock.device();
+    Timer.show();
     try { localStorage.setItem('camping_assistant_muted', this.muted ? '1' : '0'); } catch (e) {}
     this.updateMuteIcon();
     if (!this.muted) this.play('click');
@@ -895,13 +938,7 @@ const AudioEngine = {
   },
   ensureCtx() {
     if (this.muted) return null;
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      this.ctx = new AC();
-    }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-    return this.ctx;
+    return this.context();
   },
   tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
     const ctx = this.ensureCtx();
@@ -1033,7 +1070,8 @@ const AppState = {
   },
   clearTimer(entry) {
     if (!entry) return;
-    if (entry.type === 'interval') clearInterval(entry.id);
+    if (entry.type === 'clock') entry.clock.stop();
+    else if (entry.type === 'interval') clearInterval(entry.id);
     else clearTimeout(entry.id);
     this.activeTimers.delete(entry);
   },
@@ -1047,7 +1085,8 @@ const AppState = {
   },
   clearAllActive() {
     this.activeTimers.forEach(t => {
-      if (t.type === 'interval') clearInterval(t.id);
+      if (t.type === 'clock') t.clock.stop();
+      else if (t.type === 'interval') clearInterval(t.id);
       else clearTimeout(t.id);
     });
     this.activeTimers.clear();
@@ -1089,7 +1128,7 @@ function flashBoom() {
   }
   const ov = document.getElementById('flash-overlay');
   if (!ov) return;
-  ov.classList.remove('hidden', 'flash-boom');
+  ov.classList.remove('hidden', 'flash-boom', 'flash-warn', 'flash-last');
   void ov.offsetWidth;
   ov.classList.add('flash-boom');
   AppState.addTimeout(() => {
@@ -1323,6 +1362,7 @@ const PAGES = {
   info: { title: '🧭 營區和天氣', sub: '外部網站的連結', render: () => renderInfo() },
   draw: { title: '🎫 人名抽籤', sub: '用同一份名單', render: () => Draw.render() },
   edit: { title: '✏️ 編輯遊戲', sub: '順序只存在這支手機', render: () => GameOrder.render() },
+  timer: { title: '⏱️ 計時器', sub: '有音樂，快到時會提醒', render: () => Timer.render() },
   wheel: { title: '🎡 轉盤', sub: '點選項就能決定誰要轉', render: main => GAMES.wheel(main) }
 };
 
@@ -1359,6 +1399,7 @@ function navigateTo(viewId) {
   }
   if (game) setGameHeader(game);
   else setHeader(title, sub);
+  Timer.bar();
   document.getElementById('btn-back').classList.toggle('hidden', isLobby);
   document.getElementById('btn-rules').classList.toggle('hidden', !(game && game.play));
   window.scrollTo({ top: isLobby ? AppState.lobbyScroll : 0, behavior: 'instant' });
@@ -1460,7 +1501,10 @@ function renderLobby() {
   document.getElementById('app-main').innerHTML = `
     <div class="flex flex-col gap-3">
       ${renderRosterBarHtml(2)}
-      <button class="btn btn-primary w-full quick-wheel" onclick="go('wheel')">🎡 轉盤</button>
+      <div class="grid-2">
+        <button class="btn btn-primary quick-wheel" onclick="go('wheel')">🎡 轉盤</button>
+        <button class="btn btn-emerald quick-wheel" onclick="go('timer')">⏱️ 計時器</button>
+      </div>
       <div class="grid-3">
         <button class="btn btn-ghost btn-sm quick" onclick="go('draw')">🎫 抽籤</button>
         <button class="btn btn-ghost btn-sm quick" onclick="go('checklist')">📋 清單</button>
@@ -1716,6 +1760,529 @@ const Trip = {
   }
 };
 
+// ============================================================
+// 計時：背景音樂、快到時的提醒、時間到的鈴聲（計時器和遊戲共用）
+// ============================================================
+// 音樂是手機當場演奏的原創小曲，沒有音樂檔。每首 8 小節，一小節 8 步：
+//   chords 每小節的和弦（MIDI 音高），lead 每一步的旋律音高，0 是不彈
+const SONGS = {
+  camp: { name: '營火', bpm: 100, wave: 'triangle', drums: false,
+    chords: [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48], [48, 52, 55], [40, 43, 47], [41, 45, 48], [43, 47, 50]],
+    lead: [76, 0, 0, 74, 72, 0, 67, 0, 71, 0, 74, 0, 79, 0, 0, 0, 76, 0, 0, 72, 69, 0, 72, 0, 77, 0, 76, 0, 74, 0, 72, 0,
+      79, 0, 0, 76, 72, 0, 76, 0, 79, 0, 76, 0, 71, 0, 0, 0, 69, 0, 72, 0, 77, 0, 76, 0, 74, 0, 0, 0, 71, 0, 74, 0] },
+  go: { name: '冒險', bpm: 132, wave: 'square', drums: true,
+    chords: [[45, 48, 52], [45, 48, 52], [50, 53, 57], [41, 45, 48], [45, 48, 52], [48, 52, 55], [40, 44, 47], [40, 44, 47]],
+    lead: [69, 72, 0, 76, 0, 72, 74, 0, 72, 0, 69, 0, 64, 0, 0, 0, 74, 77, 0, 81, 0, 77, 76, 0, 77, 0, 76, 0, 72, 0, 0, 0,
+      76, 0, 72, 76, 81, 0, 79, 0, 79, 0, 76, 0, 72, 0, 74, 0, 71, 0, 74, 0, 76, 0, 80, 0, 83, 0, 80, 0, 76, 0, 0, 0] },
+  star: { name: '星空', bpm: 76, wave: 'sine', drums: false,
+    chords: [[50, 54, 57], [47, 50, 54], [43, 47, 50], [45, 49, 52], [50, 54, 57], [42, 45, 49], [43, 47, 50], [45, 49, 52]],
+    lead: [78, 0, 0, 0, 81, 0, 0, 0, 83, 0, 81, 0, 78, 0, 0, 0, 79, 0, 0, 0, 78, 0, 74, 0, 76, 0, 0, 0, 0, 0, 0, 0,
+      81, 0, 0, 0, 78, 0, 74, 0, 73, 0, 76, 0, 81, 0, 0, 0, 83, 0, 0, 0, 79, 0, 78, 0, 76, 0, 0, 0, 73, 0, 0, 0] }
+};
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+// 計時中不讓螢幕自己關掉。需要 https，iPhone 主畫面版要 iOS 18.4 以上
+const Wake = {
+  lock: null,
+  failed: false,
+  pending: false,
+  async sync() {
+    const want = Clock.live.size > 0;
+    if (!want) {
+      const l = this.lock;
+      this.lock = null;
+      if (l) l.release().catch(() => {});
+      return;
+    }
+    if (this.lock || this.pending || document.visibilityState !== 'visible') return;
+    if (!navigator.wakeLock) { this.failed = true; return; }
+    this.pending = true;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      this.failed = false;
+      l.addEventListener('release', () => { if (this.lock === l) this.lock = null; });
+      this.lock = l;
+    } catch (e) {
+      this.failed = true;
+    }
+    this.pending = false;
+    if (!Clock.live.size) this.sync();
+  }
+};
+
+// 一個倒數。時間用手機的時鐘算，切到別的畫面也不會變慢。
+//   sec / full   剩幾秒 / 這次總共幾秒
+//   warn / last  剩幾秒時提醒 / 最後幾秒每秒嗶一聲
+//   alarm        時間到後鈴聲響幾次
+//   secret       不提醒、不洩漏剩多少時間（傳炸彈用）
+//   el           顯示時間的元素 id，會自動更新和變色
+//   onTick(剩幾秒) / onEnd(晚了幾秒才發現)
+class Clock {
+  constructor(o) {
+    const auto = Clock.autoWarn(o.full || o.sec);
+    Object.assign(this, { warn: auto[0], last: auto[1], alarm: 3, music: true, step: 0, nodes: [], phase: 'run' }, o);
+    this.endAt = o.endAt || Date.now() + o.sec * 1000;
+    this.left = Math.ceil((this.endAt - Date.now()) / 1000);
+    this.phase = this.phaseOf(this.left);
+  }
+  static autoWarn(total) {
+    return total >= 120 ? [30, 10] : total >= 60 ? [15, 5] : [0, 5];
+  }
+  start() {
+    Clock.live.add(this);
+    Clock.live.forEach(c => c.build());   // 音樂只留最新的這一個，其他的只留提醒
+    this.timer = setInterval(() => this.tick(), 200);
+    Clock.device();
+    return this;
+  }
+  // 停下來並安靜，回傳還剩幾毫秒
+  stop() {
+    clearInterval(this.timer);
+    clearTimeout(this.quiet);
+    this.silence();
+    Clock.live.delete(this);
+    Clock.ringing.delete(this);
+    Clock.device();
+    return Math.max(0, this.endAt - Date.now());
+  }
+  add(sec) {
+    this.endAt += sec * 1000;
+    this.left = Math.ceil((this.endAt - Date.now()) / 1000);
+    this.phase = this.phaseOf(this.left);
+    this.build();
+    this.paint();
+  }
+  phaseOf(left) {
+    if (this.secret || left <= 0) return 'run';
+    return left <= this.last ? 'last' : left <= this.warn ? 'warn' : 'run';
+  }
+  tick() {
+    const rem = this.endAt - Date.now();
+    const left = Math.ceil(rem / 1000);
+    if (left !== this.left) {
+      this.left = Math.max(0, left);
+      if (left <= 0) return this.finish(-rem / 1000);
+      const before = this.phase;
+      this.phase = this.phaseOf(left);
+      if (this.phase === 'warn' && before === 'run') screenAlert(`⏰ 剩下 ${left} 秒`, 'flash-warn', [200, 100, 200, 100, 200]);
+      if (this.phase === 'last') screenAlert('', 'flash-last', left <= 3 ? [120] : [50]);
+      if (this.onTick) this.onTick(left);
+    }
+    this.paint();
+    this.follow();
+    this.pump();
+  }
+  paint() {
+    const el = this.el && document.getElementById(this.el);
+    if (!el) return;
+    if (!this.secret) el.textContent = fmtTime(this.left);
+    el.classList.toggle('clock-warn', this.phase === 'warn');
+    el.classList.toggle('clock-last', this.phase === 'last');
+  }
+  finish(late) {
+    clearInterval(this.timer);
+    Clock.live.delete(this);
+    this.follow();
+    if (this.alarm) {
+      Clock.ringing.add(this);
+      this.quiet = setTimeout(() => this.stop(), this.alarm * 1000 + 300);
+    } else {
+      this.silence();
+    }
+    Clock.device();
+    if (this.onEnd) this.onEnd(late);
+  }
+
+  // ---- 聲音 ----
+  // 提醒和鈴聲一開始就全部排進手機的音訊時間表，就算網頁被放慢也會準時響
+  build() {
+    this.silence();
+    const ctx = AudioEngine.context();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const rem = (this.endAt - Date.now()) / 1000;
+    this.end = now + rem;
+    this.built = Date.now();
+    this.bus = ctx.createGain();
+    this.bus.connect(AudioEngine.output());
+    this.warnAt = this.end - this.warn;
+    this.lastAt = this.secret ? this.end : this.end - this.last;
+    this.next = now + 0.06;
+    if (!this.secret) {
+      if (this.warn > this.last && rem > this.warn) this.chime(this.warnAt);
+      for (let s = this.last; s >= 1; s--) if (rem > s) this.beep(this.end - s, s <= 3);
+    }
+    for (let i = 0; i < this.alarm; i++) this.ring(Math.max(this.end, now + 0.03) + i);
+    this.pump();
+  }
+  silence() {
+    this.nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+    this.nodes = [];
+    if (this.bus) { try { this.bus.disconnect(); } catch (e) {} }
+    this.bus = null;
+  }
+  // hold：整段維持一樣大聲（提醒用）；不然像撥弦一樣越來越小
+  note(hz, at, dur, wave, vol, hold) {
+    const ctx = AudioEngine.ctx;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(hz, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+    if (hold) g.gain.setValueAtTime(vol, at + dur - 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(g);
+    g.connect(this.bus);
+    osc.start(at);
+    osc.stop(at + dur + 0.03);
+    this.nodes.push(osc);
+    osc.onended = () => { const i = this.nodes.indexOf(osc); if (i >= 0) this.nodes.splice(i, 1); };
+  }
+  // 快到了：連續三次「叮咚」，這時音樂會停下來
+  chime(at) {
+    for (let i = 0; i < 3; i++) {
+      this.note(1319, at + i * 0.6, 0.19, 'square', 0.5, true);
+      this.note(1760, at + i * 0.6 + 0.2, 0.32, 'square', 0.5, true);
+    }
+  }
+  beep(at, hard) {
+    this.note(hard ? 1568 : 1047, at, 0.16, 'square', 0.5, true);
+    if (hard) this.note(1568, at + 0.25, 0.16, 'square', 0.5, true);
+  }
+  ring(at) {
+    for (let i = 0; i < 4; i++) this.note(i % 2 ? 1661 : 2093, at + i * 0.13, 0.13, 'square', 0.8, true);
+  }
+  // 音樂只先排好接下來 3 秒
+  pump() {
+    const song = this.music && [...Clock.live].pop() === this && SONGS[Music.id];
+    if (!song || !this.bus || AudioEngine.ctx.state !== 'running') return;
+    const now = AudioEngine.ctx.currentTime;
+    const rest = 2.1;   // 提醒響的時候讓開
+    if (this.next < now) this.next = now + 0.05;
+    while (this.next < now + 3 && this.next < this.lastAt - 0.1) {
+      const warned = !this.secret && this.warn > this.last && this.next >= this.warnAt - 0.1;
+      if (warned && this.next < this.warnAt + rest) { this.next = this.warnAt + rest; continue; }
+      const beat = 60 / song.bpm / 2 / (warned ? 1.4 : 1);
+      this.playStep(song, this.next, beat, warned ? 2 : 0);
+      this.next += beat;
+      this.step = (this.step + 1) % song.lead.length;
+    }
+  }
+  playStep(song, at, beat, up) {
+    const i = this.step;
+    const [a, b, c] = song.chords[Math.floor(i / 8)];
+    const arp = [a, c, b + 12, c, a + 12, c, b + 12, c][i % 8] + 12 + up;
+    this.note(midiHz(arp), at, beat * 1.8, 'triangle', 0.13);
+    if (i % 4 === 0) this.note(midiHz(a + up), at, beat * 3.5, 'triangle', 0.22);
+    if (song.lead[i]) this.note(midiHz(song.lead[i] + up), at, beat * 2.6, song.wave, song.wave === 'square' ? 0.06 : 0.18);
+    if (song.drums && i % 2 === 1) this.note(6500, at, 0.03, 'square', 0.035);
+  }
+  // 聲音被中斷過（來電、鎖定螢幕、切到別的 App），回來後重新對準時間
+  follow() {
+    const ctx = AudioEngine.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.bus) return this.build();
+    const drift = Math.abs((this.end - ctx.currentTime) - (this.endAt - Date.now()) / 1000);
+    if (drift < 0.3 || Date.now() - this.built < 1500) return;
+    AudioEngine.kick();
+    this.build();
+  }
+
+  // 計時中或鈴聲響著時，請 iPhone 把聲音當成播放音樂，靜音時也出得來（iOS 17 以上）
+  static device() {
+    const on = Clock.live.size + Clock.ringing.size > 0 && !AudioEngine.muted;
+    try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
+    Wake.sync();
+  }
+  static refresh() {
+    Clock.live.forEach(c => { c.tick(); });
+    Clock.device();
+  }
+}
+Clock.live = new Set();
+Clock.ringing = new Set();
+
+// 遊戲裡的倒數：離開遊戲或重開一局會自動停
+function gameClock(opts) {
+  const entry = { type: 'clock', clock: new Clock(opts) };
+  AppState.activeTimers.add(entry);
+  entry.clock.start();
+  return entry;
+}
+
+// 螢幕閃一下，並在上方顯示一句話
+let screenAlertTimer = 0;
+function screenAlert(text, cls, vibrate) {
+  if (navigator.vibrate) { try { navigator.vibrate(vibrate); } catch (e) {} }
+  const ov = document.getElementById('flash-overlay');
+  ov.classList.remove('hidden', 'flash-boom', 'flash-warn', 'flash-last');
+  void ov.offsetWidth;
+  ov.classList.add(cls);
+  const note = document.getElementById('alert-note');
+  if (text) {
+    note.textContent = text;
+    note.classList.remove('hidden');
+    clearTimeout(screenAlertTimer);
+    screenAlertTimer = setTimeout(() => note.classList.add('hidden'), 3000);
+  }
+}
+
+// 選哪一首，計時器和遊戲共用
+const Music = {
+  KEY: 'camping_helper_music_v1',
+  id: 'camp',
+  load() {
+    try {
+      const v = localStorage.getItem(this.KEY);
+      if (v === 'off' || Object.hasOwn(SONGS, v)) this.id = v;
+    } catch (e) {}
+  },
+  set(id) {
+    this.id = id;
+    try { localStorage.setItem(this.KEY, id); } catch (e) {}
+    Clock.live.forEach(c => { c.step = 0; c.build(); });
+  },
+  label() {
+    return this.id === 'off' ? '🎵 關' : '🎵 ' + SONGS[this.id].name;
+  },
+  next() {
+    const ids = [...Object.keys(SONGS), 'off'];
+    this.set(ids[(ids.indexOf(this.id) + 1) % ids.length]);
+    document.querySelectorAll('.music-btn').forEach(b => { b.textContent = this.label(); });
+  },
+  button() {
+    return `<button class="btn btn-ghost btn-sm music-btn" onclick="Music.next()" aria-label="換計時音樂">${this.label()}</button>`;
+  }
+};
+
+// ---------- 計時器頁 ----------
+const Timer = {
+  KEY: 'camping_helper_timer_v1',
+  sec: 300,         // 設定的時間
+  warn: 30,         // 剩幾秒提醒
+  full: 0,          // 這次總共幾秒（按過 +1 分鐘會變長）
+  clock: null,      // 正在倒數
+  left: null,       // 暫停時剩幾毫秒
+  ended: 0,         // 時間到的時刻
+  preview: null,
+  load() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) {}
+    const num = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
+    if (num(d.sec, 10, 5999)) this.sec = Math.round(d.sec);
+    if ([10, 30, 60].includes(d.warn)) this.warn = d.warn;
+    if (!num(d.full, 1, 1e5)) return;
+    this.full = d.full;
+    // 計時中關掉網頁或手機把它收掉，回來會接著算
+    if (num(d.left, 1, 1e8)) this.left = d.left;
+    else if (d.endAt > Date.now() && d.endAt < Date.now() + 1e8) this.run(d.endAt);
+    else if (d.endAt > Date.now() - 600000 && d.endAt <= Date.now()) this.ended = d.endAt;
+    this.bar();
+  },
+  save() {
+    const run = this.clock ? { full: this.full, endAt: this.clock.endAt }
+      : this.left ? { full: this.full, left: this.left }
+        : this.ended ? { full: this.full, endAt: this.ended } : {};
+    try { localStorage.setItem(this.KEY, JSON.stringify({ sec: this.sec, warn: this.warn, ...run })); } catch (e) {}
+  },
+  run(endAt) {
+    this.stopPreview();
+    this.left = null;
+    this.ended = 0;
+    this.clock = new Clock({
+      sec: 0, endAt, full: this.full, warn: this.warn < this.full ? this.warn : 0, last: this.full > 30 ? 10 : 5, alarm: 30, el: 'timer-clock',
+      onTick: () => this.paint(),
+      onEnd: () => {
+        this.ended = this.clock.endAt;
+        this.ringer = this.clock;
+        this.clock = null;
+        this.save();
+        screenAlert('⏰ 時間到！', 'flash-boom', [500, 200, 500, 200, 500, 200, 800]);
+        this.show();
+      }
+    }).start();
+  },
+  start() {
+    this.full = this.sec;
+    this.run(Date.now() + this.sec * 1000);
+    this.save();
+    this.show();
+  },
+  pause() {
+    if (!this.clock) return;
+    this.left = Math.max(1, this.clock.stop());
+    this.clock = null;
+    AudioEngine.play('click');
+    this.save();
+    this.show();
+  },
+  resume() {
+    if (!this.left) return;
+    this.run(Date.now() + this.left);
+    this.save();
+    this.show();
+  },
+  addMinute() {
+    this.full += 60;
+    if (this.clock) this.clock.add(60);
+    else if (this.left) this.left += 60000;
+    AudioEngine.play('click');
+    this.save();
+    this.show();
+  },
+  // 結束或關掉鈴聲，回到設定
+  reset() {
+    if (this.clock) this.clock.stop();
+    if (this.ringer) this.ringer.stop();
+    this.clock = this.ringer = this.left = null;
+    this.ended = 0;
+    AudioEngine.play('click');
+    this.save();
+    this.show();
+  },
+  set(sec) {
+    this.sec = Math.max(10, Math.min(5999, sec));
+    AudioEngine.play('click');
+    this.save();
+    this.show();
+  },
+  setWarn(sec) {
+    this.warn = sec;
+    AudioEngine.play('click');
+    this.save();
+    this.show();
+  },
+  setMusic(id) {
+    AudioEngine.play('click');
+    Music.set(id);
+    this.show();
+    if (id !== 'off' && !this.clock) this.tryMusic();
+  },
+  stopPreview() {
+    if (this.preview) AppState.clearTimer(this.preview);
+    this.preview = null;
+  },
+  tryMusic() {
+    this.stopPreview();
+    this.preview = gameClock({ sec: 8, secret: true, alarm: 0 });
+  },
+  tryAlert() {
+    this.stopPreview();
+    this.preview = gameClock({ sec: 6.1, warn: 6, last: 3, alarm: 2, music: false });
+  },
+  show() {
+    if (AppState.currentView === 'timer') this.render();
+    this.bar();
+  },
+  secLeft() {
+    return this.clock ? this.clock.left : this.left ? Math.ceil(this.left / 1000) : 0;
+  },
+  // 在別的頁面時，下面留一條顯示剩多少時間
+  bar() {
+    const el = document.getElementById('timer-bar');
+    const on = !!(this.clock || this.left || this.ended) && AppState.currentView !== 'timer';
+    el.classList.toggle('hidden', !on);
+    document.body.classList.toggle('has-timer', on);
+    if (!on) return;
+    el.className = 'timer-bar' + (this.ended ? ' clock-last' : this.clock && this.clock.phase !== 'run' ? ' clock-' + this.clock.phase : '');
+    el.innerHTML = this.ended
+      ? '<span class="flex-1">⏰ 計時器時間到！</span><button class="btn btn-primary btn-sm" onclick="Timer.reset()">知道了</button>'
+      : `<span class="flex-1">${this.clock ? '⏱️' : '⏸'} <span class="font-mono">${fmtTime(this.secLeft())}</span></span><button class="btn btn-secondary btn-sm" onclick="go('timer')">回計時器</button>`;
+  },
+  paint() {
+    if (AppState.currentView !== 'timer') return this.bar();
+    const phase = this.clock ? this.clock.phase : 'run';
+    const card = document.getElementById('timer-card');
+    if (!card) return;
+    card.className = 'timer-card timer-' + phase;
+    document.getElementById('timer-clock').textContent = fmtTime(this.secLeft());
+    document.getElementById('timer-fill').style.width = Math.min(100, this.secLeft() / this.full * 100) + '%';
+    document.getElementById('timer-text').textContent = phase === 'last' ? '快到了！' : phase === 'warn' ? `剩下不到 ${this.warn === 60 ? '1 分鐘' : this.warn + ' 秒'}`
+      : this.clock ? '計時中' : '暫停中';
+    document.getElementById('timer-sound').textContent = this.soundNote();
+  },
+  soundNote() {
+    if (AudioEngine.muted) return '🔇 音效關著，時間到不會有聲音。按右上角的喇叭打開。';
+    if (this.clock && AudioEngine.ctx && AudioEngine.ctx.state !== 'running') return '👆 聲音停了，點一下畫面就會恢復。';
+    if (this.clock && !AudioEngine.ctx) return '👆 點一下畫面，聲音才會出來。';
+    if (this.clock && Wake.failed) return '這支手機不能讓螢幕一直亮著。請偶爾點一下，螢幕關掉後可能沒有聲音。';
+    return '';
+  },
+  render() {
+    const root = document.getElementById('app-main');
+    const pick = (label, on, code) => `<button class="pill ${on ? 'active' : ''}" aria-pressed="${on}" onclick="${code}">${label}</button>`;
+    const music = `
+      <div>
+        <div class="text-xs text-muted mb-1">計時時的音樂（點一下試聽）</div>
+        <div class="flex flex-wrap gap-2">
+          ${Object.entries(SONGS).map(([id, s]) => pick('🎵 ' + s.name, Music.id === id, `Timer.setMusic('${id}')`)).join('')}${pick('不要音樂', Music.id === 'off', "Timer.setMusic('off')")}
+        </div>
+      </div>`;
+    if (this.ended) {
+      const late = Math.floor((Date.now() - this.ended) / 1000);
+      root.innerHTML = `
+        <div class="flex flex-col gap-3">
+          <div class="timer-card timer-end">
+            <div class="timer-big">⏰</div>
+            <div class="text-4xl font-extrabold">時間到！</div>
+            ${late >= 5 ? `<div class="text-sm mt-2">已經過了 ${fmtTime(late)}</div>` : ''}
+          </div>
+          <button class="btn btn-primary btn-lg w-full" onclick="Timer.reset()">知道了</button>
+        </div>`;
+      return;
+    }
+    if (this.clock || this.left) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-3">
+          <div id="timer-card" class="timer-card">
+            <div id="timer-text" class="font-bold"></div>
+            <div id="timer-clock" class="timer-big font-mono"></div>
+            <div class="timer-track"><div id="timer-fill"></div></div>
+          </div>
+          <div id="timer-sound" class="text-sm text-amber text-center"></div>
+          <button class="btn ${this.clock ? 'btn-secondary' : 'btn-emerald'} btn-lg w-full" onclick="Timer.${this.clock ? 'pause' : 'resume'}()">${this.clock ? '⏸ 暫停' : '▶ 繼續'}</button>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost flex-1" onclick="Timer.addMinute()">＋1 分鐘</button>
+            <button class="btn btn-ghost flex-1" onclick="Timer.reset()">⏹ 結束</button>
+          </div>
+          <div class="card">${music}</div>
+          <div class="text-xs text-muted text-center">可以先去看別的頁面，計時不會停。手機請不要鎖定螢幕。</div>
+        </div>`;
+      this.paint();
+      return;
+    }
+    const m = Math.floor(this.sec / 60);
+    root.innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="timer-card">
+          <div class="timer-big font-mono">${fmtTime(this.sec)}</div>
+          <div class="flex justify-center gap-4 mt-2">
+            <div class="stepper"><button onclick="Timer.set(${this.sec - 60})" ${m ? '' : 'disabled'} aria-label="少 1 分鐘">−</button><span>分</span><button onclick="Timer.set(${this.sec + 60})" aria-label="多 1 分鐘">＋</button></div>
+            <div class="stepper"><button onclick="Timer.set(${this.sec - 10})" aria-label="少 10 秒">−</button><span>秒</span><button onclick="Timer.set(${this.sec + 10})" aria-label="多 10 秒">＋</button></div>
+          </div>
+        </div>
+        <div class="grid-4">
+          ${[30, 60, 120, 180, 300, 600, 900, 1800].map(s => `<button class="btn ${this.sec === s ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="Timer.set(${s})">${s < 60 ? s + ' 秒' : s / 60 + ' 分'}</button>`).join('')}
+        </div>
+        <button class="btn btn-emerald btn-lg w-full" onclick="Timer.start()">▶ 開始計時</button>
+        <div id="timer-sound" class="text-sm text-amber text-center">${this.soundNote()}</div>
+        <div class="card flex flex-col gap-3">
+          <div>
+            <div class="text-xs text-muted mb-1">剩多少時間提醒</div>
+            <div class="flex flex-wrap gap-2">${[[10, '10 秒'], [30, '30 秒'], [60, '1 分鐘']].map(([s, t]) => pick(t, this.warn === s, `Timer.setWarn(${s})`)).join('')}</div>
+          </div>
+          ${music}
+          <button class="btn btn-secondary btn-sm" onclick="Timer.tryAlert()">🔔 試聽提醒和鈴聲</button>
+        </div>
+        <div class="card-dark text-xs text-sub">
+          <div>時間快到時音樂會停下來響鈴，再換成比較快的節奏，最後幾秒每秒嗶一聲，畫面也會閃。</div>
+          <div class="mt-1">開始前請先試聽，把手機音量調大。計時時請讓螢幕開著，手機正在播的其他音樂會停下來。</div>
+        </div>
+      </div>`;
+  }
+};
+
 // ---------- 人名抽籤 ----------
 const Draw = {
   KEY: 'camping_helper_draw_v1',
@@ -1870,6 +2437,7 @@ GAMES.spyfall = function(root) {
           <div class="flex gap-2 justify-center">
             <button id="sf-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始計時'}</button>
             <button class="btn btn-secondary btn-sm" onclick="window._g.addMin()">+1 分鐘</button>
+            ${Music.button()}
           </div>
         </div>
         <div class="card">
@@ -1951,19 +2519,17 @@ GAMES.spyfall = function(root) {
         st.running = false;
       } else {
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.timeLeft--;
-          const el = document.getElementById('sf-clock');
-          if (el) el.textContent = fmtTime(st.timeLeft);
-          if (st.timeLeft <= 10 && st.timeLeft > 0) AudioEngine.play('urgent');
-          if (st.timeLeft <= 0) {
-            AppState.clearTimer(st.timer);
+        st.timer = gameClock({
+          sec: st.timeLeft, full: st.minutes * 60, el: 'sf-clock',
+          onTick: left => { st.timeLeft = left; },
+          onEnd: () => {
+            st.timeLeft = 0;
             st.running = false;
             flashBoom();
             const btn = document.getElementById('sf-toggle');
             if (btn) btn.textContent = '⏰ 時間到';
           }
-        }, 1000);
+        });
       }
       const btn = document.getElementById('sf-toggle');
       if (btn) btn.textContent = st.running ? '⏸ 暫停' : '▶ 繼續計時';
@@ -1971,6 +2537,7 @@ GAMES.spyfall = function(root) {
     addMin() {
       AudioEngine.play('click');
       st.timeLeft += 60;
+      if (st.running) st.timer.clock.add(60);
       const el = document.getElementById('sf-clock');
       if (el) el.textContent = fmtTime(st.timeLeft);
     },
@@ -2036,6 +2603,7 @@ GAMES.insider = function(root) {
           <div id="in-clock" class="text-5xl font-extrabold font-mono my-2">${fmtTime(st.leftSec)}</div>
           <div class="flex gap-2 justify-center">
             <button id="in-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始倒數'}</button>
+            ${Music.button()}
             ${isP1 ? `<button class="btn btn-emerald btn-sm" onclick="window._g.toPhase2()">🎉 猜中了！抓內鬼</button>` : ''}
           </div>
           ${!isP1 ? `<div class="text-xs text-muted mt-2">階段一耗時 ${fmtTime(st.elapsed)}，本階段限時相同！</div>` : ''}
@@ -2077,7 +2645,7 @@ GAMES.insider = function(root) {
       st.insider = AppState.players[insiderIdx];
       st.phase = 1;
       st.totalSec = st.minutes * 60;
-      st.leftSec = st.totalSec;
+      st.leftSec = st.fullSec = st.totalSec;
       st.elapsed = 0;
       st.running = false;
       st.revealed = false;
@@ -2100,18 +2668,19 @@ GAMES.insider = function(root) {
         st.running = false;
       } else {
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.leftSec--;
-          if (st.phase === 1) st.elapsed++;
-          const el = document.getElementById('in-clock');
-          if (el) el.textContent = fmtTime(st.leftSec);
-          if (st.leftSec <= 10 && st.leftSec > 0) AudioEngine.play('urgent');
-          if (st.leftSec <= 0) {
-            AppState.clearTimer(st.timer);
+        st.timer = gameClock({
+          sec: st.leftSec, full: st.fullSec, el: 'in-clock',
+          onTick: left => {
+            if (st.phase === 1) st.elapsed += st.leftSec - left;
+            st.leftSec = left;
+          },
+          onEnd: () => {
+            if (st.phase === 1) st.elapsed += st.leftSec;
+            st.leftSec = 0;
             st.running = false;
             flashBoom();
           }
-        }, 1000);
+        });
       }
       const btn = document.getElementById('in-toggle');
       if (btn) btn.textContent = st.running ? '⏸ 暫停' : '▶ 繼續倒數';
@@ -2121,7 +2690,7 @@ GAMES.insider = function(root) {
       AppState.clearTimer(st.timer);
       st.running = false;
       st.phase = 2;
-      st.leftSec = Math.max(30, st.elapsed || 90);
+      st.leftSec = st.fullSec = Math.max(30, st.elapsed || 90);
       renderPlay();
     },
     reveal() {
@@ -2184,6 +2753,7 @@ GAMES.bluffer = function(root) {
           <div class="flex gap-2 justify-center mt-2">
             <button class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始 60 秒盤問'}</button>
             <button class="btn btn-ghost btn-sm" onclick="window._g.resetTimer()">↺ 重置</button>
+            ${Music.button()}
             <button class="btn btn-ghost btn-sm" onclick="showRules('bluffer')">📖 規則</button>
           </div>
         </div>
@@ -2201,13 +2771,11 @@ GAMES.bluffer = function(root) {
       else {
         if (st.sec <= 0) st.sec = 60;
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.sec--;
-          const el = document.getElementById('bf-clock');
-          if (el) el.textContent = fmtTime(st.sec);
-          if (st.sec <= 5 && st.sec > 0) AudioEngine.play('urgent');
-          if (st.sec <= 0) { AppState.clearTimer(st.timer); st.running = false; AudioEngine.play('bell'); render(); }
-        }, 1000);
+        st.timer = gameClock({
+          sec: st.sec, full: 60, el: 'bf-clock',
+          onTick: left => { st.sec = left; },
+          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); render(); }
+        });
       }
       render();
     },
@@ -2409,6 +2977,7 @@ GAMES.two_rooms = function(root) {
           <div class="flex gap-2 justify-center">
             <button id="tr-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始本回合'}</button>
             <button class="btn btn-secondary btn-sm" onclick="window._g.nextRound()">${st.round < 3 ? '➡ 下一回合' : '💥 結束揭曉'}</button>
+            ${Music.button()}
           </div>
         </div>
         <div class="card text-xs text-sub flex flex-col gap-1">
@@ -2476,18 +3045,11 @@ GAMES.two_rooms = function(root) {
       if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
       else {
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.sec--;
-          const el = document.getElementById('tr-clock');
-          if (el) el.textContent = fmtTime(st.sec);
-          if (st.sec <= 10 && st.sec > 0) AudioEngine.play('urgent');
-          if (st.sec <= 0) {
-            AppState.clearTimer(st.timer);
-            st.running = false;
-            flashBoom();
-            renderPlay();
-          }
-        }, 1000);
+        st.timer = gameClock({
+          sec: st.sec, full: st.roundTimes[st.round - 1], el: 'tr-clock',
+          onTick: left => { st.sec = left; },
+          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); renderPlay(); }
+        });
       }
       renderPlay();
     },
@@ -3494,12 +4056,11 @@ GAMES.undercover = function(root) {
       st.timerSec = 30;
       AudioEngine.play('click');
       renderPlay();
-      st.timer = AppState.addInterval(() => {
-        st.timerSec--;
-        if (st.timerSec <= 5 && st.timerSec > 0) AudioEngine.play('urgent');
-        if (st.timerSec <= 0) { AppState.clearTimer(st.timer); AudioEngine.play('bell'); }
-        renderPlay();
-      }, 1000);
+      st.timer = gameClock({
+        sec: 30,
+        onTick: left => { st.timerSec = left; renderPlay(); },
+        onEnd: () => { st.timerSec = 0; screenAlert('⏰ 時間到，換下一位', 'flash-warn', [300]); renderPlay(); }
+      });
     },
     revealAll() {
       AudioEngine.play('fanfare');
@@ -3657,13 +4218,7 @@ GAMES.pass_bomb = function(root) {
   function scheduleTick() {
     if (!st.running) return;
     const rem = st.endTime - Date.now();
-    if (rem <= 0) {
-      st.running = false;
-      st.exploded = true;
-      flashBoom();
-      render();
-      return;
-    }
+    if (rem <= 0) return;   // 爆炸由 ignite 裡的倒數處理
     const ratio = rem / st.totalMs;
     const bombEl = document.getElementById('pb-bomb');
     if (bombEl) {
@@ -3700,6 +4255,7 @@ GAMES.pass_bomb = function(root) {
           <div class="flex gap-2">
             <button class="btn btn-secondary flex-1" onclick="window._g.rollTopic()">🎲 換一個接龍主題</button>
             <button class="btn btn-ghost flex-1" onclick="showRules('pass_bomb')">📖 規則</button>
+            ${Music.button()}
           </div>
         ` : `
           <button class="btn btn-secondary btn-lg w-full" onclick="window._g.stop()">⏹ 緊急拆彈停止</button>
@@ -3719,6 +4275,10 @@ GAMES.pass_bomb = function(root) {
       st.endTime = Date.now() + st.totalMs;
       st.running = true;
       st.exploded = false;
+      gameClock({
+        endAt: st.endTime, secret: true, alarm: 0,
+        onEnd: () => { st.running = false; st.exploded = true; flashBoom(); render(); }
+      });
       render();
       scheduleTick();
     },
@@ -3821,6 +4381,7 @@ GAMES.team_chain = function(root) {
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.openEdit()">✏️ 自訂 AB 詞組</button>
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.reshuffle()">🎲 重抽 10 詞開新局</button>
           <button class="btn btn-ghost btn-sm" onclick="showRules('team_chain')">📖 規則</button>
+          ${Music.button()}
         </div>
       </div>
     `;
@@ -3835,29 +4396,30 @@ GAMES.team_chain = function(root) {
       } else {
         if (st.finished) return;
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.globalSec--;
-          st.turnSec--;
-          const gEl = document.getElementById('tc-global');
-          const tEl = document.getElementById('tc-turn');
-          if (gEl) gEl.textContent = fmtTime(st.globalSec);
-          if (tEl) tEl.textContent = st.turnSec + 's';
-          if (st.turnSec <= 5 && st.turnSec > 0) AudioEngine.play('urgent');
-          if (st.turnSec <= 0) {
-            AudioEngine.play('warn');
-            st.turnSec = 20;
-            st.wordsThisPlayer = 0;
-            st.activeTeam = st.activeTeam === 'A' ? 'B' : 'A';
-            render();
-          }
-          if (st.globalSec <= 0) {
-            AppState.clearTimer(st.timer);
+        st.timer = gameClock({
+          sec: st.globalSec, full: 300, el: 'tc-global',
+          onTick: left => {
+            st.turnSec -= st.globalSec - left;
+            st.globalSec = left;
+            const tEl = document.getElementById('tc-turn');
+            if (tEl) tEl.textContent = st.turnSec + 's';
+            if (st.turnSec <= 5 && st.turnSec > 0) AudioEngine.play('urgent');
+            if (st.turnSec <= 0) {
+              AudioEngine.play('warn');
+              st.turnSec = 20;
+              st.wordsThisPlayer = 0;
+              st.activeTeam = st.activeTeam === 'A' ? 'B' : 'A';
+              render();
+            }
+          },
+          onEnd: () => {
+            st.globalSec = 0;
             st.running = false;
             st.finished = true;
             flashBoom();
             render();
           }
-        }, 1000);
+        });
       }
       render();
     },
@@ -3962,7 +4524,8 @@ GAMES.poker_kit = function(root, startId) {
 
         <div class="card flex items-center justify-between">
           <div>
-            <div class="text-xs text-muted">⏱️ 主持輔助計時器</div>
+            <div class="text-xs text-muted mb-1">⏱️ 主持輔助計時器</div>
+            ${Music.button()}
             <div id="pk-clock" class="text-3xl font-extrabold font-mono text-amber">${fmtTime(st.sec)}</div>
           </div>
           <div class="flex gap-1">
@@ -3997,20 +4560,19 @@ GAMES.poker_kit = function(root, startId) {
 
   window._g = {
     sel(id) { AudioEngine.play('click'); st.activeId = id; setGameHeader(gameById(id)); render(); },
-    setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = s; AudioEngine.play('click'); render(); },
+    setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = st.full = s; AudioEngine.play('click'); render(); },
     toggleTimer() {
       AudioEngine.play('click');
       if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
       else {
         if (st.sec <= 0) st.sec = 90;
+        st.full = Math.max(st.full || 0, st.sec);
         st.running = true;
-        st.timer = AppState.addInterval(() => {
-          st.sec--;
-          const el = document.getElementById('pk-clock');
-          if (el) el.textContent = fmtTime(st.sec);
-          if (st.sec <= 5 && st.sec > 0) AudioEngine.play('urgent');
-          if (st.sec <= 0) { AppState.clearTimer(st.timer); st.running = false; AudioEngine.play('bell'); render(); }
-        }, 1000);
+        st.timer = gameClock({
+          sec: st.sec, full: st.full, el: 'pk-clock',
+          onTick: left => { st.sec = left; },
+          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); render(); }
+        });
       }
       render();
     },
@@ -4600,7 +5162,10 @@ document.addEventListener('DOMContentLoaded', () => {
   Trip.load();
   Draw.load();
   GameOrder.load();
+  Music.load();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Clock.refresh(); });
   navigateTo('lobby');
+  Timer.load();
   Offline.init();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') Modal.close();

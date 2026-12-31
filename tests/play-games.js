@@ -27,6 +27,7 @@ for (const id of IDS.filter((_, i) => i % 4 === part)) {
           w.requestAnimationFrame = fn => { timers.set(nextId, { fn: () => fn(now), at: now + 16 }); return nextId++; };
           w.cancelAnimationFrame = i => timers.delete(i);
           w.performance.now = () => now;
+          w.Date.now = () => 1.8e12 + now;
         }
       });
       const advance = ms => {
