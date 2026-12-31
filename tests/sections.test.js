@@ -9,6 +9,7 @@ function change(p, el, v) {
   el.dispatchEvent(new p.w.Event('change'));
 }
 const setSelect = (p, label, v) => change(p, p.$(`select[aria-label="${label}"]`), v);
+const ticked = p => [...p.w.eval('Roster.ticked()')];
 const players = p => [...p.w.eval('AppState.players')];
 
 test('一打開就是主頁：上面是名單，下面是遊戲；其他頁按返回都回到主頁', async () => {
@@ -103,7 +104,7 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   s.dispatchEvent(new p.w.Event('input'));
   expect(g => g.props.includes('撲克牌'));
   p.button('清除篩選').click();
-  p.w.eval('rosterQuickSet(14); Modal.close();');
+  p.w.eval('Roster.open(); Roster.quickSet(14); Modal.close();');
   p.w.navigateTo('lobby');
   setSelect(p, '人數', 'trip');
   assert.deepEqual(names(p), ['兩房一彈極速版']);
@@ -119,14 +120,14 @@ test('名單、人數、日期會存下來，遊戲和轉盤都用同一份', as
   change(p, p.$('#trip-end'), '2030-05-05');
   p.$('#roster-new-input').value = '甲、乙，丙 丁';
   p.button('＋ 新增').click();
-  assert.deepEqual(players(p), ['甲', '乙', '丙', '丁', '玩家 5', '玩家 6']);
+  assert.deepEqual(ticked(p), ['甲', '乙', '丙', '丁', '玩家 5', '玩家 6']);
   p.button('快速 4 人').click();
-  assert.deepEqual(players(p), ['甲', '乙', '丙', '丁'], '改人數時名字要留著');
+  assert.deepEqual(ticked(p), ['甲', '乙', '丙', '丁'], '改人數時名字要留著');
   p.button('快速 6 人').click();
   p.$$('#modal-root .btn-rose')[5].click();
   change(p, p.$('[aria-label="第 3 位的名字"]'), '戊');
   assert.equal(p.$('#trip-start').value, '2030-05-04');
-  p.button('完成並套用').click();
+  p.button('完成，這一局 5 人').click();
   p = await openPage({ storage: p.storage() });
   assert.match(p.text(), /目前玩家名單（5 人）・5\/4–5\/5/);
   assert.deepEqual(players(p), ['甲', '乙', '戊', '丁', '玩家 5']);

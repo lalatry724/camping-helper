@@ -68,7 +68,7 @@ test('可以一次新增多個選項，只有自己加的能刪；離開再回�
   assert.deepEqual(options(p), ['✓A', '✓B', '✓B', '·C', '✓鄰居']);
   assert.deepEqual([...p.w.eval('AppState.players')], ['A', 'B', 'B', 'C']);
   // 名單多了一個人，轉盤跟著多，原本沒勾的還是沒勾
-  p.w.eval("AppState.players.push('D'); AppState.savePlayers()");
+  p.w.eval("Roster.open(); Roster.members.push({ name: 'D', on: true }); Modal.close()");
   p.w.go('wheel');
   assert.deepEqual(options(p), ['✓A', '✓B', '✓B', '·C', '✓D', '✓鄰居']);
 });

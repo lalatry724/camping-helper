@@ -696,6 +696,11 @@ canvas.game-canvas {
 .wh-name { min-width: 0; overflow-wrap: anywhere; }
 .wh-dot { width: 1.35rem; height: 1.35rem; flex-shrink: 0; border-radius: 50%; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #0f172a; }
 .wh-opt.on .wh-dot { border-color: transparent; }
+.ros-row { padding: 0.25rem 0.4rem 0.25rem 0.1rem; gap: 0.3rem; border: 1px solid transparent; }
+.ros-row.on { border-color: #64748b; }
+.ros-row:not(.on) .name-input { color: var(--text-muted); }
+.ros-tick { width: 2.6rem; height: 2.6rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ros-row.on .wh-dot { background: var(--emerald-light); border-color: transparent; }
 .wh-del { min-width: 2.2rem; min-height: 2.5rem; margin-left: -0.5rem; color: var(--text-muted); font-size: 0.8rem; }
 .ord-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.2rem 0.6rem 0.6rem; border-radius: 0.85rem; background: var(--bg-card); border: 1px solid var(--border-soft); }
 .ord-row.moved { border-color: var(--amber); }
@@ -718,6 +723,7 @@ canvas.game-canvas {
 @keyframes timer-beat { 0% { transform: scale(1.12); } 40%, 100% { transform: scale(1); } }
 .clock-warn { color: var(--amber-light); }
 .clock-last { color: var(--rose-light); }
+#timer-clock { color: #fff; }
 .flash-warn { animation: flash-warn 0.6s ease-out 3; }
 @keyframes flash-warn { 0% { background-color: rgba(245, 158, 11, 0.6); } 100% { background-color: transparent; } }
 .flash-last { animation: flash-last 0.9s ease-out; }
@@ -1142,6 +1148,7 @@ function flashBoom() {
 // ============================================================
 const Modal = {
   open(title, bodyHtml, footerHtml = '') {
+    this.onClose = null;
     const root = document.getElementById('modal-root');
     root.innerHTML = `
       <div class="modal-backdrop" onclick="if(event.target===this)Modal.close()">
@@ -1157,129 +1164,170 @@ const Modal = {
     `;
     root.classList.remove('hidden');
   },
-  close() {
+  onClose: null,      // 關掉時要做的事，只做一次。refresh 是要不要更新下面的頁面
+  close(refresh = true) {
     const root = document.getElementById('modal-root');
     root.innerHTML = '';
     root.classList.add('hidden');
+    const done = this.onClose;
+    this.onClose = null;
+    if (done) done(refresh);
   }
 };
 
-function openRosterModal(onChanged) {
-  AudioEngine.play('click');
-  window._rosterOnChanged = onChanged || null;
-  renderRosterModalBody();
-}
-
-function renderRosterModalBody() {
-  const listHtml = AppState.players.map((p, idx) => `
-    <div class="list-row">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="badge badge-slate">${idx + 1}</span>
-        <input class="name-input" type="text" maxlength="20" value="${esc(p)}" aria-label="第 ${idx + 1} 位的名字" onchange="rosterRename(${idx}, this.value)" />
+// 名單放所有成員，打勾的才是這一局要玩的人（AppState.players）
+const Roster = {
+  KEY: 'camping_helper_members_v1',
+  members: [],        // { name, on }
+  before: null,       // 打開名單時每個人有沒有勾
+  resetArmed: false,
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY));
+      if (Array.isArray(d)) {
+        this.members = d.filter(m => m && typeof m.name === 'string' && m.name.trim())
+          .map(m => ({ name: m.name.trim().slice(0, 20), on: m.on !== false }));
+      }
+    } catch (e) {}
+    // 舊版只存了玩家名字，全部當成有勾
+    if (this.members.length < 2) this.members = AppState.players.map(name => ({ name, on: true }));
+    if (this.ticked().length < 2) this.members.forEach(m => { m.on = true; });
+    AppState.players = this.ticked();
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.members)); } catch (e) {}
+  },
+  ticked() {
+    return this.members.filter(m => m.on).map(m => m.name);
+  },
+  open() {
+    AudioEngine.play('click');
+    this.before = new Map(this.members.map(m => [m, m.on]));
+    this.resetArmed = false;
+    this.render();
+  },
+  // 關掉視窗才套用，玩到一半打開來看不會影響遊戲。勾不到 2 個人就當作沒改勾選
+  commit(refresh) {
+    if (this.ticked().length < 2) this.members.forEach(m => { m.on = this.before.get(m) !== false; });
+    if (this.ticked().length < 2) this.members.forEach(m => { m.on = true; });
+    const next = this.ticked();
+    const changed = next.join('\n') !== AppState.players.join('\n');
+    this.save();
+    AppState.players = next;
+    AppState.savePlayers();
+    if (refresh && (changed || !gameById(AppState.currentView))) navigateTo(AppState.currentView);
+  },
+  change(sound = 'click') {
+    this.save();
+    AudioEngine.play(sound);
+    this.render();
+  },
+  toggle(i) {
+    this.members[i].on = !this.members[i].on;
+    this.change();
+  },
+  setAll(on) {
+    this.members.forEach(m => { m.on = on; });
+    this.change();
+  },
+  add() {
+    const inp = document.getElementById('roster-new-input');
+    const names = inp.value.split(/[,，、\s]+/).map(s => s.trim().slice(0, 20)).filter(Boolean);
+    inp.value = '';
+    if (!names.length) return;
+    names.forEach(name => {
+      // 先填進還沒取名的「玩家 N」，人數才不會越加越多
+      const blank = this.members.find(m => isBlankName(m.name));
+      if (blank) Object.assign(blank, { name, on: true });
+      else if (this.members.length < MAX_PLAYERS) this.members.push({ name, on: true });
+    });
+    this.change();
+  },
+  rename(i, val) {
+    const name = val.trim().slice(0, 20);
+    if (name) this.members[i].name = name;
+    this.save();
+  },
+  remove(i) {
+    if (this.members.length <= 2) { AudioEngine.play('warn'); return; }
+    this.members.splice(i, 1);
+    this.change();
+  },
+  move(i, dir) {
+    const to = i + dir;
+    if (to < 0 || to >= this.members.length) return;
+    [this.members[i], this.members[to]] = [this.members[to], this.members[i]];
+    this.change();
+  },
+  // 勾好 n 個人。取好名字的人不會被刪，不夠才補「玩家 N」
+  quickSet(n) {
+    const named = this.members.filter(m => !isBlankName(m.name));
+    const pick = new Set([...named.filter(m => m.on), ...named.filter(m => !m.on)].slice(0, n));
+    named.forEach(m => { m.on = pick.has(m); });
+    for (let i = pick.size; i < n; i++) named.push({ name: `玩家 ${i + 1}`, on: true });
+    this.members = named;
+    this.change();
+  },
+  reset() {
+    if (!this.resetArmed && this.members.some(m => !isBlankName(m.name))) {
+      this.resetArmed = true;
+      AudioEngine.play('warn');
+      return this.render();
+    }
+    this.resetArmed = false;
+    this.members = DEFAULT_PLAYERS.map(name => ({ name, on: true }));
+    this.change();
+  },
+  render() {
+    const n = this.ticked().length;
+    const total = this.members.length;
+    const old = document.querySelector('.modal-body');
+    const top = old && document.getElementById('roster-new-input') ? old.scrollTop : 0;
+    const draft = document.getElementById('roster-new-input')?.value || '';
+    const small = 'padding:0.25rem 0.5rem;min-height:2.1rem;';
+    const rows = this.members.map((m, i) => `
+      <div class="list-row ros-row ${m.on ? 'on' : ''}">
+        <button class="ros-tick" role="checkbox" aria-checked="${m.on}" aria-label="${esc(m.name)}這一局要玩" onclick="Roster.toggle(${i})"><span class="wh-dot">${m.on ? '✓' : ''}</span></button>
+        <input class="name-input flex-1" type="text" maxlength="20" value="${esc(m.name)}" aria-label="第 ${i + 1} 位的名字" onchange="Roster.rename(${i}, this.value)" />
+        <div class="flex items-center gap-1 shrink-0">
+          <button class="btn btn-ghost btn-sm" style="${small}" onclick="Roster.move(${i},-1)" aria-label="往上移">▲</button>
+          <button class="btn btn-ghost btn-sm" style="${small}" onclick="Roster.move(${i},1)" aria-label="往下移">▼</button>
+          <button class="btn btn-rose btn-sm" style="${small}" onclick="Roster.remove(${i})">刪</button>
+        </div>
+      </div>`).join('');
+    const body = `
+      <div class="text-xs text-sub mb-2">先把所有人加進來，再勾這一局要玩的人。沒勾的會留在名單裡，下次再勾就好。名單只存在這支手機。</div>
+      <div class="flex gap-2 mb-3">
+        <input id="roster-new-input" class="input flex-1 min-w-0" type="text" placeholder="名字，用「、」可加多個" value="${esc(draft)}" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Roster.add()" />
+        <button class="btn btn-primary btn-sm shrink-0" onclick="Roster.add()">＋ 新增</button>
       </div>
-      <div class="flex items-center gap-1">
-        <button class="btn btn-ghost btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterMove(${idx},-1)">▲</button>
-        <button class="btn btn-ghost btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterMove(${idx},1)">▼</button>
-        <button class="btn btn-rose btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterRemove(${idx})">刪</button>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="font-bold text-sm flex-1">勾了 ${n} 人，共 ${total} 人</span>
+        <button class="btn btn-secondary btn-sm" onclick="Roster.setAll(true)">全勾</button>
+        <button class="btn btn-secondary btn-sm" onclick="Roster.setAll(false)">全不勾</button>
       </div>
-    </div>
-  `).join('');
+      <div class="flex flex-col gap-2">${rows}</div>
+      <div class="flex flex-wrap gap-1 mt-3">
+        ${[4, 6, 8, 10].map(x => `<button class="btn btn-ghost btn-sm" onclick="Roster.quickSet(${x})">快速 ${x} 人</button>`).join('')}
+        <button class="btn ${this.resetArmed ? 'btn-rose' : 'btn-ghost'} btn-sm" onclick="Roster.reset()">${this.resetArmed ? '再按一次，刪掉所有名字' : '清空重來'}</button>
+      </div>
+      <div class="grid-2 mt-3">
+        <label class="text-xs text-muted">露營開始<input id="trip-start" class="input mt-1" type="date" value="${esc(Trip.start)}" onchange="Trip.setDate('start', this.value)" /></label>
+        <label class="text-xs text-muted">結束<input id="trip-end" class="input mt-1" type="date" value="${esc(Trip.end)}" onchange="Trip.setDate('end', this.value)" /></label>
+      </div>`;
+    Modal.open('👥 玩家名單', body,
+      `<button class="btn btn-emerald btn-sm w-full" ${n < 2 ? 'disabled' : ''} onclick="AudioEngine.play('success');Modal.close()">${n < 2 ? '至少要勾 2 個人' : `✓ 完成，這一局 ${n} 人`}</button>`);
+    Modal.onClose = refresh => this.commit(refresh);
+    document.querySelector('.modal-body').scrollTop = top;
+  }
+};
 
-  const body = `
-    <div class="text-xs text-muted mb-2">名單只存在這支手機，遊戲、抽籤和轉盤都用這一份。</div>
-    <div class="flex gap-2 mb-3">
-      <input id="roster-new-input" class="input flex-1" type="text" placeholder="輸入名字，用「、」可一次加多個" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)rosterAdd()" />
-      <button class="btn btn-primary btn-sm shrink-0" onclick="rosterAdd()">＋ 新增</button>
-    </div>
-    <div class="flex flex-wrap gap-1 mb-3">
-      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(4)">快速 4 人</button>
-      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(6)">快速 6 人</button>
-      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(8)">快速 8 人</button>
-      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(10)">快速 10 人</button>
-      <button class="btn btn-ghost btn-sm" onclick="rosterReset()">恢復預設</button>
-    </div>
-    <div class="flex flex-col gap-2">${listHtml}</div>
-    <div class="grid-2 mt-3">
-      <label class="text-xs text-muted">露營開始<input id="trip-start" class="input mt-1" type="date" value="${esc(Trip.start)}" onchange="Trip.setDate('start', this.value)" /></label>
-      <label class="text-xs text-muted">結束<input id="trip-end" class="input mt-1" type="date" value="${esc(Trip.end)}" onchange="Trip.setDate('end', this.value)" /></label>
-    </div>
-  `;
-  Modal.open(`👥 本次露營名單（${AppState.players.length} 人）`, body,
-    '<button class="btn btn-emerald btn-sm w-full" onclick="rosterDone()">✓ 完成並套用</button>');
-}
-
-function rosterAdd() {
-  const inp = document.getElementById('roster-new-input');
-  if (!inp) return;
-  const val = inp.value.trim();
-  if (!val) return;
-  // 支援逗號/頓號/空白一次批次新增
-  const parts = val.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
-  parts.forEach(p => {
-    // 先填進還沒取名的「玩家 N」，人數才不會越加越多
-    const blank = AppState.players.findIndex(isBlankName);
-    if (blank >= 0) AppState.players[blank] = p.slice(0, 20);
-    else if (AppState.players.length < MAX_PLAYERS) AppState.players.push(p.slice(0, 20));
-  });
-  AppState.savePlayers();
-  AudioEngine.play('click');
-  renderRosterModalBody();
+function openRosterModal() {
+  Roster.open();
 }
 
 function isBlankName(name) {
   return /^玩家 ?\d+$/.test(name);
-}
-
-function rosterRename(idx, val) {
-  const name = val.trim().slice(0, 20);
-  if (name) AppState.players[idx] = name;
-  AppState.savePlayers();
-}
-
-function rosterRemove(idx) {
-  if (AppState.players.length <= 2) {
-    AudioEngine.play('warn');
-    return;
-  }
-  AppState.players.splice(idx, 1);
-  AppState.savePlayers();
-  AudioEngine.play('click');
-  renderRosterModalBody();
-}
-
-function rosterMove(idx, dir) {
-  const ni = idx + dir;
-  if (ni < 0 || ni >= AppState.players.length) return;
-  [AppState.players[idx], AppState.players[ni]] = [AppState.players[ni], AppState.players[idx]];
-  AppState.savePlayers();
-  AudioEngine.play('click');
-  renderRosterModalBody();
-}
-
-function rosterQuickSet(n) {
-  // 已經取好的名字留著，只補足或減少到 n 人
-  const named = AppState.players.filter(p => !isBlankName(p)).slice(0, n);
-  AppState.players = Array.from({ length: n }, (_, i) => named[i] || `玩家 ${i + 1}`);
-  AppState.savePlayers();
-  AudioEngine.play('click');
-  renderRosterModalBody();
-}
-
-function rosterReset() {
-  AppState.players = [...DEFAULT_PLAYERS];
-  AppState.savePlayers();
-  AudioEngine.play('click');
-  renderRosterModalBody();
-}
-
-function rosterDone() {
-  Modal.close();
-  AudioEngine.play('success');
-  if (typeof window._rosterOnChanged === 'function') {
-    window._rosterOnChanged();
-  } else {
-    navigateTo(AppState.currentView);
-  }
 }
 
 function renderRosterBarHtml(minPlayers = 2) {
@@ -1290,7 +1338,7 @@ function renderRosterBarHtml(minPlayers = 2) {
     <div class="card-sm">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="text-xs font-bold ${ok ? 'text-sub' : 'text-rose'}">
-          👥 目前玩家名單（${AppState.players.length} 人）${Trip.dateText() ? '・' + Trip.dateText() : ''}${ok ? '' : `— 至少需 ${minPlayers} 人`}
+          👥 目前玩家名單（${AppState.players.length} 人${Roster.members.length > AppState.players.length ? `，共 ${Roster.members.length} 人` : ''}）${Trip.dateText() ? '・' + Trip.dateText() : ''}${ok ? '' : `— 至少需 ${minPlayers} 人`}
         </div>
         <button class="btn btn-ghost btn-sm" onclick="openRosterModal()">✏️ 編輯名單</button>
       </div>
@@ -1378,7 +1426,7 @@ function go(viewId) {
 // viewId：lobby（主頁）、PAGES 裡的頁面，或 GAME_LIST 裡的遊戲 id
 function navigateTo(viewId) {
   AppState.clearAllActive();
-  Modal.close();
+  Modal.close(false);
   if (AppState.currentView === 'lobby') AppState.lobbyScroll = window.scrollY || 0;
   AppState.currentView = viewId;
   const main = document.getElementById('app-main');
@@ -5156,6 +5204,7 @@ const Offline = {
 document.addEventListener('DOMContentLoaded', () => {
   AudioEngine.init();
   AppState.init();
+  Roster.load();
   AppState.savePlayers();
   Checklist.load();
   Checklist.save();
