@@ -1382,6 +1382,9 @@ const Modal = {
   }
 };
 
+// 新增欄位一次加多個：用空白隔開（全形空白、連續空白、換行都算）。只用在新增，已經存好的和改單一項目時不切
+const splitBySpace = text => text.split(/\s+/).filter(Boolean);
+
 // 名單放所有成員，打勾的才是這一局要玩的人（AppState.players）
 const Roster = {
   KEY: 'camping_helper_members_v1',
@@ -1452,7 +1455,7 @@ const Roster = {
   },
   add() {
     const inp = document.getElementById('roster-new-input');
-    const names = inp.value.split(/[,，、\s]+/).map(s => s.trim().slice(0, 20)).filter(Boolean);
+    const names = splitBySpace(inp.value).map(s => s.slice(0, 20));
     inp.value = '';
     if (!names.length) return;
     names.forEach(name => {
@@ -1518,7 +1521,7 @@ const Roster = {
     const body = `
       <div class="text-xs text-sub mb-2">先把所有人加進來，再勾這一局要玩的人。沒勾的會留在名單裡，下次再勾就好。名單只存在這支手機。</div>
       <div class="flex gap-2 mb-3">
-        <input id="roster-new-input" class="input flex-1 min-w-0" type="text" placeholder="名字，用「、」可加多個" value="${esc(draft)}" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Roster.add()" />
+        <input id="roster-new-input" class="input flex-1 min-w-0" type="text" placeholder="名字，用空白可加多個" value="${esc(draft)}" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Roster.add()" />
         <button class="btn btn-primary btn-sm shrink-0" onclick="Roster.add()">＋ 新增</button>
       </div>
       <div class="flex items-center gap-2 mb-2">
@@ -2209,7 +2212,7 @@ const Words = {
             ${this.pair ? `
               <input id="wd-a" class="input flex-1 min-w-0" maxlength="20" placeholder="例：蘋果" aria-label="第一個詞" onkeydown="Words.enter(event)" />
               <input id="wd-b" class="input flex-1 min-w-0" maxlength="20" placeholder="例：水梨" aria-label="第二個詞" onkeydown="Words.enter(event)" />`
-            : '<input id="wd-a" class="input flex-1 min-w-0" placeholder="用「、」可以一次加多個" aria-label="新題目" onkeydown="Words.enter(event)" />'}
+            : '<input id="wd-a" class="input flex-1 min-w-0" placeholder="用空白隔開，可以一次加多個" aria-label="新題目" onkeydown="Words.enter(event)" />'}
             <button class="btn btn-emerald btn-sm shrink-0" onclick="Words.add()">＋ 新增</button>
           </div>
           <div id="wd-note" class="text-xs text-amber mt-2" aria-live="polite">${esc(this.note)}</div>
@@ -2323,7 +2326,7 @@ const Words = {
       if (!two[0] || !two[1] || two[0] === two[1]) return this.say(two[0] && two[0] === two[1] ? '兩個詞要不一樣。' : '要填兩個詞。');
       keys = [two.join('/')];
     } else {
-      keys = [...new Set(a.value.split(/[,，、;；\n]+/).map(t => this.clean(t)).filter(Boolean))];
+      keys = [...new Set(splitBySpace(a.value).map(t => this.clean(t)).filter(Boolean))];
       if (!keys.length) return this.say('請先打題目。');
     }
     const done = [], back = [], dup = [];
@@ -2431,7 +2434,7 @@ const Words = {
     const out = [];
     for (const b in BANKS) {
       const lines = [];
-      const join = list => list.map(x => wordText(x.w)).join('、');
+      const join = list => list.map(x => wordText(x.w)).map(t => t.includes('、') ? `「${t}」` : t).join('、');
       for (const cat of WordBank.cats(b)) {
         const items = WordBank.items(b, cat);
         const add = items.filter(x => x.own), hide = items.filter(x => !x.own && !x.on);
@@ -5791,7 +5794,7 @@ GAMES.wheel = function(root) {
               </span>`).join('')}
           </div>
           <div class="flex gap-2 mt-2">
-            <input id="wh-new" class="input flex-1 min-w-0" value="${esc(draft)}" placeholder="新增選項，用「、」可一次加多個" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)window._g.addItem()" />
+            <input id="wh-new" class="input flex-1 min-w-0" value="${esc(draft)}" placeholder="新增選項，用空白可一次加多個" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)window._g.addItem()" />
             <button class="btn btn-emerald btn-sm shrink-0" onclick="window._g.addItem()">＋ 新增</button>
           </div>
           ${st.list === 'players' ? '<div class="text-xs text-muted mt-2">在這裡勾選或新增，不會改到這次露營的名單。</div>' : ''}
@@ -5831,7 +5834,7 @@ GAMES.wheel = function(root) {
     addItem() {
       if (st.spinning) return;
       const inp = document.getElementById('wh-new');
-      const texts = (inp?.value || '').split(/[,，、\n]+/).map(t => t.trim().slice(0, 20)).filter(Boolean);
+      const texts = splitBySpace(inp?.value || '').map(t => t.slice(0, 20));
       if (!texts.length) return;
       if (st.options.length + texts.length > 40) {
         AudioEngine.play('warn');
@@ -5980,7 +5983,7 @@ const Checklist = {
     const sel = document.getElementById('cl-cat');
     if (!inp) return;
     if (sel) this.addCat = sel.value;
-    const texts = inp.value.split(/[,，、\n]+/).map(s => s.trim()).filter(Boolean);
+    const texts = splitBySpace(inp.value);
     if (!texts.length) return;
     texts.forEach((text, i) => {
       const id = 'my-' + Date.now().toString(36) + '-' + i + Math.random().toString(36).slice(2, 6);
@@ -6134,7 +6137,7 @@ const Checklist = {
         ${this.saveFailed ? '<div class="card-rose text-sm">這支手機現在存不了資料，關掉網頁後打勾會不見。請確認沒有開啟無痕瀏覽，手機也還有空間。</div>' : ''}
         <div class="card-sm flex flex-col gap-2">
           <div class="flex gap-2">
-            <input id="cl-new" class="input flex-1 min-w-0" type="text" maxlength="200" placeholder="新增項目，用「、」可一次加多個" value="${esc(draft)}"
+            <input id="cl-new" class="input flex-1 min-w-0" type="text" maxlength="200" placeholder="新增項目，用空白可一次加多個" value="${esc(draft)}"
               onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Checklist.add()" />
             <button class="btn btn-primary btn-sm shrink-0" onclick="Checklist.add()">＋ 新增</button>
           </div>

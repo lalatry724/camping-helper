@@ -13,7 +13,7 @@ test('打勾、新增、刪除、復原，重開都還在', async () => {
   item(p, '睡袋').click();
   assert.equal(item(p, '睡袋').getAttribute('aria-checked'), 'true');
 
-  p.$('#cl-new').value = '桌遊、相機，三腳架';
+  p.$('#cl-new').value = ' 桌遊 　相機\u3000三腳架 ';
   p.button('＋ 新增').click();
   assert.equal(p.$$('.cl-item').length, total + 3);
 
@@ -80,9 +80,9 @@ test('改文字：完成、Enter、取消，空白不能存', async () => {
   assert.ok(item(p, '睡袋'));
 
   // 自己加的也能改；改到一半去打勾別項，字不會不見；改下一項會先存這一項
-  p.$('#cl-new').value = '相機';
+  p.$('#cl-new').value = '相機、電池';
   p.button('＋ 新增').click();
-  p.$('[aria-label="修改 相機"]').click();
+  p.$('[aria-label="修改 相機、電池"]').click();
   type(p, '相機和<b>腳架</b>');
   item(p, '枕頭').click();
   assert.equal(p.$('#cl-edit').value, '相機和<b>腳架</b>');
@@ -107,7 +107,7 @@ test('改過文字後換成新版網頁：文字和打勾都還在，不會多�
   p.w.go('checklist');
   item(p, '帳篷（').click();
   p.$('[aria-label^="修改 帳篷（"]').click();
-  type(p, '帳篷＋型號');
+  type(p, '帳篷 型號 A');
   p.button('完成').click();
   const total = p.$$('.cl-item').length;
   const old = "['tent', '帳篷（含營柱、外帳）']";
@@ -115,7 +115,7 @@ test('改過文字後換成新版網頁：文字和打勾都還在，不會多�
   const html = read('index.html').replace(old, "['tent', '帳篷改名了'], ['newthing', '新版才有的東西']");
   p = await openPage({ html, storage: p.storage() });
   p.w.go('checklist');
-  assert.equal(item(p, '帳篷＋型號').getAttribute('aria-checked'), 'true');
+  assert.equal(item(p, '帳篷 型號 A').getAttribute('aria-checked'), 'true');
   assert.equal(item(p, '帳篷改名了'), undefined);
   assert.ok(item(p, '新版才有的東西'));
   assert.equal(p.$$('.cl-item').length, total + 1);
@@ -125,10 +125,10 @@ test('改過文字後換成新版網頁：文字和打勾都還在，不會多�
 test('輸入內容不會變成網頁程式碼', async () => {
   const p = await openPage();
   p.w.go('checklist');
-  p.$('#cl-new').value = '<img src=x onerror=alert(1)>"\'';
+  p.$('#cl-new').value = '<img/src=x/onerror=alert(1)>"\'';
   p.button('＋ 新增').click();
   assert.equal(p.$('#app-main img'), null);
-  assert.ok(item(p, '<img src=x'));
+  assert.ok(item(p, '<img/src=x'));
 });
 
 test('只看還沒好的、全部取消打勾、恢復預設', async () => {

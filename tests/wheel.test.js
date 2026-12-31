@@ -56,7 +56,7 @@ test('取消勾選的人留在清單，但不在轉盤上，也不會被轉到�
 test('可以一次新增多個選項，只有自己加的能刪；離開再回來和重開都記得', async () => {
   let p = await open(PEOPLE);
   tap(p, 3);
-  p.$('#wh-new').value = '小狗、鄰居';
+  p.$('#wh-new').value = '小狗　 鄰居 ';
   p.button('＋ 新增').click();
   assert.deepEqual(options(p), ['✓A', '✓B', '✓B', '·C', '✓小狗', '✓鄰居']);
   assert.equal(p.$$('.wh-del').length, 2);
@@ -112,7 +112,7 @@ test('轉的時候不能改選項，選項太多會提醒，壞掉的存檔不�
   tap(p, 0);
   assert.equal(options(p)[0], '✓A');
   p = await open(PEOPLE);
-  p.$('#wh-new').value = Array.from({ length: 40 }, (_, i) => 'x' + i).join('、');
+  p.$('#wh-new').value = Array.from({ length: 40 }, (_, i) => 'x' + i).join(' ');
   p.button('＋ 新增').click();
   assert.match(p.$('#modal-root').textContent, /最多放 40 個/);
   assert.equal(options(p).length, 4);

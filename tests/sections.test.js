@@ -118,7 +118,7 @@ test('名單、人數、日期會存下來，遊戲和轉盤都用同一份', as
   p.button('編輯名單').click();
   change(p, p.$('#trip-start'), '2030-05-04');
   change(p, p.$('#trip-end'), '2030-05-05');
-  p.$('#roster-new-input').value = '甲、乙，丙 丁';
+  p.$('#roster-new-input').value = '甲 乙　丙  丁';
   p.button('＋ 新增').click();
   assert.deepEqual(ticked(p), ['甲', '乙', '丙', '丁', '玩家 5', '玩家 6']);
   p.button('快速 4 人').click();

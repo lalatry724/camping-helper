@@ -38,7 +38,7 @@ test('隱藏內建題目：不會出，重新打開還記得，再勾就回來�
 test('新增：一次多個、重複會說、本來隱藏的會勾回來；可以修改和刪除；超級比一比也會出', async () => {
   let p = await enter();
   chip(p, '青蛙').querySelector('.wh-toggle').click();
-  add(p, '穿山甲、水豚,穿山甲、 大象 、青蛙、<b>怪</b>');
+  add(p, '穿山甲 水豚　穿山甲  大象 青蛙 <b>怪</b>');
   assert.ok(chip(p, '穿山甲') && chip(p, '水豚') && chip(p, '<b>怪< b>'));
   assert.match(main(p), /加了 3 題/);
   assert.equal(p.$('.wh-opt .wh-name').textContent, '穿山甲', '自己加的排前面');
@@ -90,7 +90,7 @@ test('自己的分類：新增後直接能玩，刪掉後遊戲不會壞；一�
   assert.match(modal(p), /已經有這一類/);
   p.$('#wd-cat-new').value = '我們家';
   [...p.$$('#modal-root button')].find(b => b.textContent === '新增').click();
-  add(p, '爸爸打呼、收帳篷大賽');
+  add(p, '爸爸打呼 收帳篷大賽');
   p.$('#btn-back').click();
   assert.match(main(p), /✓ 我們家/);
   assert.match(main(p), /選了 4 類，共 125 題/);
@@ -126,7 +126,7 @@ test('搜尋整個題庫；恢復預設要確認；複製出來的文字看得�
   assert.match(main(p), /還沒有改過題目/);
   btn(p, '恢復預設').click();
   assert.match(main(p), /沒有改過/);
-  add(p, '穿山甲、水豚');
+  add(p, '穿山甲 水豚');
   const f = p.$('#wd-find');
   f.value = '球';
   f.dispatchEvent(new p.w.Event('input'));
@@ -175,4 +175,31 @@ test('內建題庫更新、存檔壞掉都不影響', async () => {
     assert.match(main(p), /共 123 題/, bad);
     assert.deepEqual(p.errors, []);
   }
+});
+
+test('只有新增會用空白切開：修改單一題目、臥底的兩格和以前存好的都不切', async () => {
+  let p = await enter();
+  add(p, '水豚');
+  chip(p, '水豚').querySelector('[aria-label^=修改]').click();
+  p.$('#wd-edit-0').value = '水豚 泡　湯';
+  btn(p, '改好了').click();
+  assert.ok(chip(p, '水豚 泡 湯'));
+  add(p, '鍋鏟、湯勺');
+  assert.ok(chip(p, '鍋鏟、湯勺'), '「、」不再是分隔');
+  btn(p, '誰是臥底').click();
+  add(p, '台北 101', '高雄 85');
+  assert.ok(chip(p, '台北 101／高雄 85'));
+  assert.equal(p.w.eval('Words.text()').split('\n')[1], '動物 新增：水豚 泡 湯、「鍋鏟、湯勺」');
+
+  p = await openPage({ storage: {
+    ...p.storage(),
+    camping_helper_checklist_v1: JSON.stringify({ items: [{ id: 'my-1', cat: '📦 其他', text: '帳篷 型號、外帳', done: true }], seen: [] }),
+    camping_helper_wheel_v1: JSON.stringify({ list: 'players', saved: { players: { off: [], added: ['去 7-11、全家'], gone: [] } } })
+  } });
+  p.w.go('checklist');
+  assert.ok(p.$$('.cl-text').some(x => x.textContent === '帳篷 型號、外帳'));
+  p.w.go('wheel');
+  assert.ok(p.$$('.wh-name').some(x => x.textContent === '去 7-11、全家'));
+  assert.ok(pool(p).includes('水豚 泡 湯'));
+  assert.deepEqual(p.errors, []);
 });
