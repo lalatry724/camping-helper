@@ -8,10 +8,10 @@ const rows = p => p.$$('.ord-row').map(r => r.dataset.id);
 const row = (p, id) => p.$(`.ord-row[data-id="${id}"]`);
 const back = p => p.$('#btn-back').click();
 
-test('預設順序第一款是誰是臥底，20 款都在', async () => {
+test('預設順序第一款是誰是臥底，21 款都在', async () => {
   const p = await openPage();
   assert.equal(home(p)[0], '誰是臥底');
-  assert.equal(new Set(home(p)).size, 20);
+  assert.equal(new Set(home(p)).size, 21);
   assert.equal(p.storage().camping_helper_order_v1, undefined, '沒調整過就不存');
 });
 
@@ -19,7 +19,7 @@ test('編輯頁條列所有遊戲的資料，不受主頁篩選影響', async ()
   const p = await openPage();
   p.w.eval("GameFilter.set('kids', true)");
   p.button('編輯遊戲').click();
-  assert.equal(rows(p).length, 20);
+  assert.equal(rows(p).length, 21);
   for (const g of p.w.eval('GAME_LIST')) {
     const t = row(p, g.id).textContent;
     assert.ok(t.includes(g.name) && t.includes(g.people[0] + '') && t.includes(g.type) && t.includes(g.level), g.id);
@@ -35,17 +35,17 @@ test('▲▼ 和數字都能調整，主頁跟著變，重新打開還在', asyn
   p.w.go('edit');
   const start = rows(p);
   assert.ok(row(p, start[0]).querySelectorAll('.ord-btn')[0].disabled);
-  assert.ok(row(p, start[19]).querySelectorAll('.ord-btn')[1].disabled);
+  assert.ok(row(p, start.at(-1)).querySelectorAll('.ord-btn')[1].disabled);
   row(p, start[0]).querySelectorAll('.ord-btn')[1].click();
   assert.deepEqual(rows(p).slice(0, 3), [start[1], start[0], start[2]]);
   row(p, start[2]).querySelectorAll('.ord-btn')[0].click();
   assert.deepEqual(rows(p).slice(0, 3), [start[1], start[2], start[0]]);
-  const sel = row(p, start[19]).querySelector('.ord-num');
+  const sel = row(p, start.at(-1)).querySelector('.ord-num');
   sel.value = '0';
   sel.dispatchEvent(new p.w.Event('change'));
-  assert.equal(rows(p)[0], start[19]);
+  assert.equal(rows(p)[0], start.at(-1));
   const order = rows(p);
-  assert.equal(new Set(order).size, 20);
+  assert.equal(new Set(order).size, 21);
   back(p);
   assert.deepEqual(home(p), order.map(id => names[id]));
   p = await openPage({ storage: p.storage() });
@@ -104,7 +104,7 @@ test('排過順序後新增或刪掉遊戲，其他的順序不變', async () =>
   p = await openPage({ storage: { camping_helper_order_v1: JSON.stringify(['gone', ...old, old[0]]) } });
   p.w.go('edit');
   assert.deepEqual(rows(p).filter(id => id !== 'ito'), old);
-  assert.equal(rows(p).length, 20);
+  assert.equal(rows(p).length, 21);
   assert.equal(rows(p)[rows(p).indexOf('incan_gold') + 1], 'ito', '接在預設的前一款後面');
   p = await openPage({ storage: { camping_helper_order_v1: '{壞掉' } });
   assert.equal(home(p)[0], '誰是臥底');

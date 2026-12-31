@@ -143,7 +143,7 @@ test('下載版：從磁碟直接打開，沒有網路，清單和遊戲都在�
     } };
   const disk = new Map();
   let p = await openPage(opts);
-  assert.equal(p.$$('.game-card').length, 20);
+  assert.equal(p.$$('.game-card').length, 21);
   assert.match(p.text(), /這是下載版/);
   p.w.go('info');
   assert.equal(p.$('a[download]'), null);
