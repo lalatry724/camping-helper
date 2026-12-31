@@ -12,21 +12,21 @@ const asking = p => p.$('#modal-root').textContent.includes('要離開這一局�
 
 // 每款怎麼開局：按哪些鈕。發牌的款式會自動看完所有人的秘密
 const START = {
-  undercover: ['開始防偷看發詞'], charades: ['開始表演'], spyfall: ['開始發牌'], insider: ['發牌開始'], wavelength: ['我是心理師', '我記好了'],
+  undercover: ['開始防偷看發詞'], charades: ['開始表演'], act_relay: ['排好了', '按一下看題目', '記住了', '開始傳'], spyfall: ['開始發牌'], insider: ['發牌開始'], wavelength: ['我是心理師', '我記好了'],
   incan_gold: ['進入第 1 座神廟'], ito: ['秘密數字'], pass_bomb: ['點燃引信'], team_chain: ['開始雙計時'], bluffer: ['60 秒盤問'],
   secret_mission: ['開始秘密派發任務'], two_rooms: ['手機秘密發牌'], mini_avalon: ['開始秘密發牌'], masquerade: ['+1罰金'],
   campfire_king: ['抽取大王'], neighbor: ['▶'], suit_team: ['▶'], wink_killer: ['▶'], mind_sync: ['▶'], secret_rank: ['▶'], single_bluff: ['▶']
 };
 const bodyButton = (p, t) => [...p.$('#game-body').querySelectorAll('button')].find(b => b.textContent.includes(t));
 
-test('21 款都是同一個外框：滑動列表、規則卡、遊戲；開局後規則縮小，離開會先問', async () => {
+test('22 款都是同一個外框：滑動列表、規則卡、遊戲；開局後規則縮小，離開會先問', async () => {
   const p = await openPage({ storage: PEOPLE });
   const list = p.w.eval('GAME_LIST');
   assert.equal(Object.keys(START).length, list.length);
   for (const g of list) {
     p.w.navigateTo(g.id);
     assert.deepEqual([...p.$('#game-frame').children].map(e => e.id), ['game-strip', 'game-rules', 'game-body'], g.id);
-    assert.equal(strip(p).length, 21);
+    assert.equal(strip(p).length, 22);
     assert.equal(p.$('#game-strip .active').textContent.includes(g.name.split('（')[0]), true, g.id);
     const rules = p.$('#game-rules').textContent;
     assert.ok(isOpen(p) && rules.includes(g.name) && rules.includes(g.people.join('–') + '人'), g.id);

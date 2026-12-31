@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage } = require('./helper');
 
-const IDS = ['spyfall', 'insider', 'undercover', 'charades', 'wavelength', 'incan_gold', 'ito', 'pass_bomb', 'team_chain', 'bluffer',
+const IDS = ['spyfall', 'insider', 'undercover', 'charades', 'act_relay', 'wavelength', 'incan_gold', 'ito', 'pass_bomb', 'team_chain', 'bluffer',
   'secret_mission', 'two_rooms', 'mini_avalon', 'masquerade', 'campfire_king', 'poker_kit', 'wheel'];
 
 function rng(seed) { return () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; }

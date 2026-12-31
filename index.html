@@ -741,7 +741,7 @@ canvas.game-canvas {
 .quick { gap: 0.2rem; padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.78rem; white-space: nowrap; }
 select.pill { -webkit-appearance: none; appearance: none; font-family: inherit; flex-shrink: 0; outline: none; max-width: 9rem; }
 .pill { flex-shrink: 0; }
-#ch-card { min-height: 13rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; font-family: inherit; cursor: pointer; }
+.flip-card { min-height: 13rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; font-family: inherit; cursor: pointer; }
 .name-input { background: transparent; border: none; border-bottom: 1px dashed #475569; color: var(--text-main); font-weight: 700; font-size: 1rem; min-width: 0; width: 100%; padding: 0.25rem 0; outline: none; border-radius: 0; }
 .name-input:focus { border-bottom-color: var(--amber); }
 .link-row:active { background: var(--bg-card-hover); }
@@ -822,6 +822,9 @@ const GAME_LIST = [
   { id: 'charades', name: '比手畫腳', emoji: '🙊', desc: '不能說話，用動作讓大家猜題目', type: '互動',
     people: [3, 12], minutes: [10, 20], props: [], kids: true, age: 5, phone: '表演的人拿著看題目', place: '要有能表演的空地', quiet: false, host: '不用', level: '簡單',
     rules: ['選好題目分類和時間，把手機交給第一位表演的人。', '表演的人按一下看題目，只能用動作，不能說話、出聲或指著東西。', '有人猜中就按「答對」，太難就按「跳過」，馬上換下一題。', '時間到，看看這一輪答對幾題，再換下一位表演。'], tips: '小朋友還不認識字，可以請大人小聲念題目給他聽。想比賽就分兩隊輪流，比哪一隊答對多。', play: ['charades'] },
+  { id: 'act_relay', name: '超級比一比', emoji: '🕺', desc: '排成一排，把題目一個一個比下去', type: '合作',
+    people: [4, 12], minutes: [5, 10], props: [], kids: true, age: 6, phone: '第一個人看題目，之後放旁邊放音樂', place: '要能排成一排', quiet: false, host: '不用', level: '簡單',
+    rules: ['大家照順序排成一排，還沒輪到的人背對著，不能偷看。', '第一個人看題目，看完蓋住。音樂響起，就用動作比給第二個人看，不能說話、出聲或用嘴型。', '音樂停就換人：剛剛看的人轉過去，比給下一個人看，一直傳到最後。', '最後一個人說出答案，再公布題目，看看猜對了沒。'], tips: '手機放在大家都聽得到的地方，會自己換下一位。把不敢比的小朋友排在中間，或讓他最後猜。', play: ['act_relay'] },
   { id: 'spyfall', name: '間諜危機', emoji: '🕵️', desc: '找出唯一不知道地點的間諜', type: '推理',
     people: [4, 10], minutes: [10, 15], props: [], kids: false, age: 10, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '不用', level: '普通',
     rules: ['系統秘密抽選 1 個場景，所有平民都知道地點與各自職業，唯獨間諜不知道地點。', '大家輪流互相提問（例：這裡適合帶小孩嗎？），問太露骨會被間諜猜出地點！', '時間到或有人提議投票時，抓出間諜平民勝；若間諜隨時搶先猜對地點則間諜逆轉勝！'], play: ['spyfall'] },
@@ -963,9 +966,18 @@ DATA.undercover = splitWords({
 });
 for (const k in DATA.undercover) DATA.undercover[k] = DATA.undercover[k].map(p => p.split('/'));
 
-// 可以勾好幾類的題庫。同一次打開網頁，題目出完一輪才會重複
+// 超級比一比用同一份題目，但拿掉一個傳一個很容易傳不下去的
+const HARD_TO_PASS = new Set(`獨角仙 螳螂 刺蝟 松鼠 駱駝 孔雀 蝸牛 木頭人 冰箱 微波爐 肥皂 橡皮擦 釘書機 膠帶 蠟燭 毛巾 水壺
+  橘子 洋蔥 鳳梨 牛肉麵 壽司 湯圓 麻糬 潤餅 臭豆腐 養樂多 椰子 糖葫蘆 雞排 三明治 空服員 外送員 漁夫 偵探 記者 水電工 加油員 法官 網紅
+  搭捷運 搭高鐵 排隊買珍奶 做資源回收 對發票 颱風天撐傘 升旗典禮 學校睡午覺 三太子 戴柚子帽 大掃除
+  幫充氣床打氣 溪邊玩水 說鬼故事 半夜找廁所 下雨收東西 手沖咖啡 拍團體照 迷路
+  唐僧 七個小矮人 灰姑娘 人魚公主 醜小鴨 拇指姑娘 國王的新衣 傑克與魔豆 放羊的孩子 北風和太陽 虎姑婆 財神爺 土地公 愚公移山 阿拉丁 彼得潘 虎克船長`.split(/\s+/));
+DATA.relay = Object.fromEntries(Object.entries(DATA.charades).map(([k, v]) => [k, v.filter(w => !HARD_TO_PASS.has(w))]));
+WORD_EASY.relay = WORD_EASY.charades;
+
+// 可以勾好幾類的題庫。同一次打開網頁，題目出完一輪才會重複；比手畫腳和超級比一比也不會出到同一題
 const WordBank = {
-  on: { charades: [...WORD_EASY.charades], undercover: [...WORD_EASY.undercover] },
+  on: { charades: [...WORD_EASY.charades], undercover: [...WORD_EASY.undercover], relay: [...WORD_EASY.relay] },
   used: { charades: new Set(), undercover: new Set() },
   last: {},
   pool(key) {
@@ -980,7 +992,7 @@ const WordBank = {
     return true;
   },
   draw(key) {
-    const pool = this.pool(key), used = this.used[key];
+    const pool = this.pool(key), used = this.used[key === 'relay' ? 'charades' : key];
     let left = pool.filter(w => !used.has(String(w)));
     if (!left.length) {
       pool.forEach(w => used.delete(String(w)));
@@ -2086,6 +2098,10 @@ const SONGS = {
     lead: [78, 0, 0, 0, 81, 0, 0, 0, 83, 0, 81, 0, 78, 0, 0, 0, 79, 0, 0, 0, 78, 0, 74, 0, 76, 0, 0, 0, 0, 0, 0, 0,
       81, 0, 0, 0, 78, 0, 74, 0, 73, 0, 76, 0, 81, 0, 0, 0, 83, 0, 0, 0, 79, 0, 78, 0, 76, 0, 0, 0, 73, 0, 0, 0] }
 };
+// 超級比一比專用的緊張音樂，愈接近時間到會愈快、愈高
+const RUSH_SONG = { bpm: 126, wave: 'square', drums: true,
+  chords: [[40, 43, 47], [40, 43, 47], [41, 45, 48], [39, 42, 47]],
+  lead: [76, 0, 76, 77, 76, 0, 71, 0, 76, 0, 76, 77, 76, 0, 74, 71, 77, 0, 77, 79, 77, 0, 72, 0, 75, 0, 75, 76, 78, 0, 75, 71] };
 const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
 
 // 計時中不讓螢幕自己關掉。需要 https，iPhone 主畫面版要 iOS 18.4 以上
@@ -2182,7 +2198,7 @@ class Clock {
   paint() {
     const el = this.el && document.getElementById(this.el);
     if (!el) return;
-    if (!this.secret) el.textContent = fmtTime(this.left);
+    if (!this.secret) el.textContent = this.short ? this.left : fmtTime(this.left);
     el.classList.toggle('clock-warn', this.phase === 'warn');
     el.classList.toggle('clock-last', this.phase === 'last');
   }
@@ -2201,6 +2217,7 @@ class Clock {
   }
 
   // ---- 聲音 ----
+  // rush：播緊張的音樂，一路播到時間到才停，中間沒有別的提醒聲（要一起給 full，全部幾秒）
   // 提醒和鈴聲一開始就全部排進手機的音訊時間表，就算網頁被放慢也會準時響
   build() {
     this.silence();
@@ -2213,9 +2230,9 @@ class Clock {
     this.bus = ctx.createGain();
     this.bus.connect(AudioEngine.output());
     this.warnAt = this.end - this.warn;
-    this.lastAt = this.secret ? this.end : this.end - this.last;
+    this.lastAt = this.secret || this.rush ? this.end : this.end - this.last;
     this.next = now + 0.06;
-    if (!this.secret) {
+    if (!this.secret && !this.rush) {
       if (this.warn > this.last && rem > this.warn) this.chime(this.warnAt);
       for (let s = this.last; s >= 1; s--) if (rem > s) this.beep(this.end - s, s <= 3);
     }
@@ -2262,7 +2279,7 @@ class Clock {
   }
   // 音樂只先排好接下來 3 秒
   pump() {
-    const song = this.music && [...Clock.live].pop() === this && SONGS[Music.id];
+    const song = this.music && [...Clock.live].pop() === this && (this.rush ? RUSH_SONG : SONGS[Music.id]);
     if (!song || !this.bus || AudioEngine.ctx.state !== 'running') return;
     const now = AudioEngine.ctx.currentTime;
     const rest = 2.1;   // 提醒響的時候讓開
@@ -2270,8 +2287,9 @@ class Clock {
     while (this.next < now + 3 && this.next < this.lastAt - 0.1) {
       const warned = !this.secret && this.warn > this.last && this.next >= this.warnAt - 0.1;
       if (warned && this.next < this.warnAt + rest) { this.next = this.warnAt + rest; continue; }
-      const beat = 60 / song.bpm / 2 / (warned ? 1.4 : 1);
-      this.playStep(song, this.next, beat, warned ? 2 : 0);
+      const p = this.rush ? Math.max(0, 1 - (this.end - this.next) / this.full) : 0;   // 過了幾成
+      const beat = 60 / song.bpm / 2 / (warned ? 1.4 : 1 + p * 0.9);
+      this.playStep(song, this.next, beat, warned ? 2 : Math.floor(p * 5));
       this.next += beat;
       this.step = (this.step + 1) % song.lead.length;
     }
@@ -2280,9 +2298,10 @@ class Clock {
     const i = this.step;
     const [a, b, c] = song.chords[Math.floor(i / 8)];
     const arp = [a, c, b + 12, c, a + 12, c, b + 12, c][i % 8] + 12 + up;
-    this.note(midiHz(arp), at, beat * 1.8, 'triangle', 0.13);
-    if (i % 4 === 0) this.note(midiHz(a + up), at, beat * 3.5, 'triangle', 0.22);
-    if (song.lead[i]) this.note(midiHz(song.lead[i] + up), at, beat * 2.6, song.wave, song.wave === 'square' ? 0.06 : 0.18);
+    const len = n => this.rush ? Math.min(beat * n, this.end - at) : beat * n;   // 時間到就乾脆停住，不留尾音
+    this.note(midiHz(arp), at, len(1.8), 'triangle', 0.13);
+    if (i % 4 === 0) this.note(midiHz(a + up), at, len(3.5), 'triangle', 0.22);
+    if (song.lead[i]) this.note(midiHz(song.lead[i] + up), at, len(2.6), song.wave, song.wave === 'square' ? 0.06 : 0.18);
     if (song.drums && i % 2 === 1) this.note(6500, at, 0.03, 'square', 0.035);
   }
   // 聲音被中斷過（來電、鎖定螢幕、切到別的 App），回來後重新對準時間
@@ -4234,7 +4253,7 @@ GAMES.charades = function(root) {
           <span class="badge badge-emerald">答對 ${right()} 題</span>
           <span id="ch-clock" class="text-3xl font-extrabold font-mono text-amber">${fmtTime(st.clock ? st.clock.clock.left : st.sec)}</span>
         </div>
-        <button id="ch-card" class="card-amber text-center w-full" aria-label="${st.shown ? '蓋住題目' : '看題目'}" onclick="window._g.flip()">
+        <button id="ch-card" class="card-amber flip-card text-center w-full" aria-label="${st.shown ? '蓋住題目' : '看題目'}" onclick="window._g.flip()">
           ${st.shown
             ? `<span class="text-xs text-muted">只能用動作，不能說話</span><span id="ch-word" class="text-4xl font-extrabold text-main">${esc(st.word)}</span><span class="text-xs text-sub">再按一下蓋住</span>`
             : '<span style="font-size:3rem;">🙈</span><span class="text-xl font-extrabold text-main">按一下看題目</span><span class="text-xs text-sub">別讓猜的人看到</span>'}
@@ -4309,6 +4328,207 @@ GAMES.charades = function(root) {
     stop() { AppState.clearAllActive(); AudioEngine.play('click'); finish('這一輪結束', st.seen); },
     fix(i) { AudioEngine.play('click'); st.log[i].ok = !st.log[i].ok; renderEnd(endTitle); },
     setup() { AppState.clearAllActive(); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// 超級比一比（排成一排往下比・音樂停就換人・最後一個人猜）
+// ============================================================
+let relayOrder = [];   // 排好的順序，改了名單或離開再回來還在
+GAMES.act_relay = function(root) {
+  const TIMES = [20, 30, 45];
+  const READY = 5;   // 換人準備幾秒
+  const st = { sec: 30, order: relayOrder, word: '', shown: false, seen: false, phase: 'setup', leg: 0, clock: null, rest: 0, step: 0, right: 0, total: 0 };
+  const legs = () => st.order.length - 1;
+
+  function syncOrder() {
+    const now = [...AppState.players];
+    const keep = st.order.filter(n => { const i = now.indexOf(n); if (i >= 0) now.splice(i, 1); return i >= 0; });
+    relayOrder = st.order = [...keep, ...now];
+  }
+
+  function renderSetup() {
+    st.phase = 'setup';
+    GameFrame.setup();
+    syncOrder();
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(3)}
+        <div class="card flex flex-col gap-3">
+          ${WordBank.html('relay', '題')}
+          <div class="divider"></div>
+          <div>
+            <div class="text-xs text-muted mb-1">每個人比多久</div>
+            <div class="flex flex-wrap gap-1">
+              ${TIMES.map(t => `<button class="pill ${st.sec === t ? 'active' : ''}" aria-pressed="${st.sec === t}" onclick="window._g.setSec(${t})">${t} 秒</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg w-full" onclick="window._g.start()">🕺 排好了，看題目</button>
+        ${AudioEngine.muted ? '<div class="text-xs text-rose text-center">現在是靜音，聽不到音樂。按右上角的 🔇 打開聲音。</div>' : ''}
+        <div class="card flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">排隊順序</span>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.mix()">🔀 隨機排</button>
+          </div>
+          ${st.order.map((n, i) => `
+            <div class="list-row">
+              <span class="font-bold text-sm">${i + 1}. ${esc(n)}${i === 0 ? '<span class="badge badge-amber ml-1">看題目</span>' : i === st.order.length - 1 ? '<span class="badge badge-emerald ml-1">猜答案</span>' : ''}</span>
+              <span class="flex gap-1">
+                <button class="btn btn-ghost btn-sm" aria-label="${esc(n)} 往前" ${i ? '' : 'disabled'} onclick="window._g.move(${i}, -1)">▲</button>
+                <button class="btn btn-ghost btn-sm" aria-label="${esc(n)} 往後" ${i < st.order.length - 1 ? '' : 'disabled'} onclick="window._g.move(${i}, 1)">▼</button>
+              </span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderLook() {
+    root.innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="text-center">
+          <div class="text-2xl font-extrabold text-amber">${esc(st.order[0])} 看題目</div>
+          <div class="text-sm text-sub mt-1">其他人請先背對</div>
+        </div>
+        <button id="ar-card" class="card-amber flip-card text-center w-full" aria-label="${st.shown ? '蓋住題目' : '看題目'}" onclick="window._g.flip()">
+          ${st.shown
+            ? `<span class="text-4xl font-extrabold text-main">${esc(st.word)}</span><span class="text-xs text-sub">記住了就再按一下蓋住</span>`
+            : `<span style="font-size:3rem;">🙈</span><span class="text-xl font-extrabold text-main">${st.seen ? '題目蓋住了' : '按一下看題目'}</span>${st.seen ? '<span class="text-xs text-sub">忘記了可以再按一下看</span>' : ''}`}
+        </button>
+        <button class="btn btn-emerald btn-lg w-full" ${st.seen && !st.shown ? '' : 'disabled'} onclick="window._g.go()">▶ 開始傳</button>
+        <button class="btn btn-ghost w-full" onclick="window._g.swap()">🎲 太難了，換一題</button>
+      </div>`;
+  }
+
+  // 準備換人、正在比、暫停都是這個畫面。字放大，手機放遠一點也看得到
+  function renderLeg() {
+    const act = st.phase === 'act';
+    root.innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="${act ? 'card-rose' : 'card-amber'} text-center">
+          <div class="text-xs text-sub">第 ${st.leg + 1} 棒，共 ${legs()} 棒</div>
+          <div class="text-4xl font-extrabold text-main mt-2" style="overflow-wrap:anywhere;">${esc(st.order[st.leg])}</div>
+          <div class="text-lg font-extrabold text-amber my-1">⬇ 比給</div>
+          <div class="text-4xl font-extrabold text-main" style="overflow-wrap:anywhere;">${esc(st.order[st.leg + 1])}</div>
+          <div id="ar-clock" class="timer-big font-mono">${st.clock ? st.clock.clock.left : Math.ceil(st.rest / 1000)}</div>
+          <div class="text-lg font-bold ${act ? 'text-main' : 'text-amber'}">${!st.clock ? '⏸ 暫停中' : act ? '🎵 音樂停就換人' : '準備換人，其他人背對'}</div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-secondary btn-lg" onclick="window._g.pause()">${st.clock ? '⏸ 暫停' : '▶ 繼續'}</button>
+          <button class="btn btn-primary btn-lg" onclick="window._g.skip()">${act ? '⏭ 提早換人' : '⏭ 馬上開始'}</button>
+        </div>
+        <button class="btn btn-ghost" onclick="window._g.setup()">⏹ 不玩了，重新開始</button>
+      </div>`;
+  }
+
+  function renderGuess() {
+    const last = esc(st.order[legs()]);
+    const score = `猜對 ${st.right} 題，共玩 ${st.total} 題`;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${st.phase === 'guess' ? `
+          <div class="card-amber text-center p-5">
+            <div style="font-size:3rem;">🤔</div>
+            <div class="text-3xl font-extrabold text-main mt-1" style="overflow-wrap:anywhere;">${last}，答案是什麼？</div>
+            <div class="text-sm text-sub mt-2">先大聲說出答案，再公布題目。</div>
+          </div>
+          <button class="btn btn-primary btn-lg w-full" onclick="window._g.reveal()">👀 公布題目</button>
+        ` : `
+          <div class="${st.phase === 'done' ? 'card-emerald' : 'card-amber'} text-center p-5">
+            <div class="text-sm text-sub">題目是</div>
+            <div class="text-4xl font-extrabold text-main my-2">${esc(st.word)}</div>
+            ${st.phase === 'done' ? `<div class="text-lg font-bold text-amber">${score}</div>` : `<div class="text-sm text-sub">${last} 猜對了嗎？</div>`}
+          </div>
+          ${st.phase === 'done' ? `
+            <button class="btn btn-primary btn-lg w-full" onclick="window._g.start()">🕺 再來一題</button>
+            <button class="btn btn-ghost w-full" onclick="window._g.setup()">換順序、分類或秒數</button>
+          ` : `
+            <div class="grid-2">
+              <button class="btn btn-secondary btn-lg" onclick="window._g.judge(false)">😅 沒猜對</button>
+              <button class="btn btn-emerald btn-lg" onclick="window._g.judge(true)">🎉 猜對了</button>
+            </div>`}
+        `}
+      </div>`;
+  }
+
+  // 從 phase 的倒數開始（或繼續）跑
+  function run(ms) {
+    const act = st.phase === 'act';
+    const full = act ? st.sec : READY;
+    st.clock = gameClock({
+      sec: ms / 1000, full, el: 'ar-clock', short: true, warn: 0, last: act ? 5 : 3, rush: act, music: act, alarm: act ? 1 : 0, step: act ? st.step : 0,
+      onEnd: act ? endLeg : beginAct
+    });
+    renderLeg();
+  }
+  function halt() {
+    const left = st.clock ? Math.max(0, st.clock.clock.endAt - Date.now()) : 0;
+    st.step = st.clock ? st.clock.clock.step : 0;
+    AppState.clearAllActive();
+    st.clock = null;
+    return left;
+  }
+  function beginReady() { st.phase = 'ready'; run(READY * 1000); }
+  function beginAct() { st.phase = 'act'; st.step = 0; run(st.sec * 1000); }
+  function endLeg() {
+    st.clock = null;
+    st.leg++;
+    if (st.leg < legs()) {
+      screenAlert('🔁 換下一位', 'flash-warn', [300, 100, 300]);
+      beginReady();
+    } else {
+      screenAlert('🤔 請最後一位猜', 'flash-warn', [600]);
+      st.phase = 'guess';
+      renderGuess();
+    }
+  }
+  function deal() {
+    st.word = WordBank.draw('relay');
+    st.shown = st.seen = false;
+  }
+
+  window._g = {
+    setCat(c) { AudioEngine.play(WordBank.toggle('relay', c) ? 'click' : 'fail'); renderSetup(); },
+    setSec(t) { AudioEngine.play('click'); st.sec = t; renderSetup(); },
+    mix() { AudioEngine.play('flip'); relayOrder = st.order = shuffle(st.order); renderSetup(); },
+    move(i, d) {
+      AudioEngine.play('click');
+      st.order.splice(i + d, 0, st.order.splice(i, 1)[0]);
+      renderSetup();
+    },
+    start() {
+      halt();
+      if (st.phase === 'done') { GameFrame.setup(); syncOrder(); }
+      if (st.order.length < 3) { openRosterModal(); return; }
+      AudioEngine.play('click');
+      GameFrame.begin();
+      st.phase = 'look';
+      st.leg = 0;
+      deal();
+      renderLook();
+    },
+    flip() { AudioEngine.play('flip'); st.shown = !st.shown; st.seen = true; renderLook(); },
+    swap() { AudioEngine.play('flip'); deal(); renderLook(); },
+    go() { beginReady(); },
+    pause() {
+      AudioEngine.play('click');
+      if (st.clock) { st.rest = halt(); renderLeg(); } else run(st.rest);
+    },
+    skip() {
+      halt();
+      if (st.phase === 'act') { AudioEngine.play('bell'); endLeg(); } else beginAct();
+    },
+    reveal() { AudioEngine.play('flip'); st.phase = 'answer'; renderGuess(); },
+    judge(ok) {
+      AudioEngine.play(ok ? 'fanfare' : 'fail');
+      st.total++;
+      if (ok) st.right++;
+      st.phase = 'done';
+      GameFrame.over();
+      renderGuess();
+    },
+    setup() { halt(); renderSetup(); }
   };
   renderSetup();
 };

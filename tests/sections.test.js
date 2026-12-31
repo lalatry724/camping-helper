@@ -26,7 +26,7 @@ test('一打開就是主頁：上面是名單，下面是遊戲；其他頁按�
   assert.ok(main.indexOf('轉盤') < main.indexOf('間諜危機'));
   p.w.go('checklist');
   p = await openPage({ storage: p.storage() });
-  assert.equal(p.$$('.game-card').length, 21, '重新打開一律回到主頁');
+  assert.equal(p.$$('.game-card').length, 22, '重新打開一律回到主頁');
   assert.deepEqual(p.errors, []);
 });
 
@@ -61,7 +61,7 @@ test('每款遊戲的格式都填齊，介紹頁和開始玩都正常', async ()
     for (const k of ['可參與人數', '一局時間', '需要道具', '親子友善']) assert.ok(p.$('#modal-root').textContent.includes(k));
     p.w.eval('Modal.close()');
     p.$('#btn-back').click();
-    assert.equal(p.$$('.game-card').length, 21);
+    assert.equal(p.$$('.game-card').length, 22);
   }
   assert.deepEqual(p.errors, []);
 });
@@ -82,7 +82,7 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   const p = await openPage();
   const list = p.w.eval('GAME_LIST');
   const expect = f => assert.deepEqual(names(p), [...list].filter(f).map(g => g.name));
-  assert.equal(names(p).length, 21);
+  assert.equal(names(p).length, 22);
   setSelect(p, '人數', '2');
   expect(g => g.people[0] <= 2);
   setSelect(p, '人數', '12');
@@ -90,7 +90,7 @@ test('篩選：人數、時間、親子、道具、安靜、搜尋、清除', as
   setSelect(p, '一局時間', '15');
   expect(g => g.people[1] >= 12 && g.minutes[1] <= 15);
   p.button('清除篩選').click();
-  assert.equal(names(p).length, 21);
+  assert.equal(names(p).length, 22);
   p.button('親子友善').click();
   expect(g => g.kids);
   p.$$('.pill').find(b => b.textContent.includes('不用道具')).click();
