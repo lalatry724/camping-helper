@@ -684,6 +684,8 @@ canvas.game-canvas {
 .cl-done .cl-box { background: var(--emerald); border-color: var(--emerald); }
 .cl-done .cl-text { color: var(--text-muted); text-decoration: line-through; }
 .cl-del { width: 2.75rem; height: 2.75rem; flex-shrink: 0; color: var(--text-muted); font-size: 0.95rem; }
+.cl-edit { font-size: 0.95rem; color: var(--text-muted); }
+.cl-input { display: block; resize: none; overflow: hidden; line-height: 1.4; }
 .cl-bar { height: 0.45rem; border-radius: 999px; background: rgba(2, 6, 23, 0.6); overflow: hidden; }
 .cl-bar > div { height: 100%; border-radius: 999px; background: var(--emerald); }
 /* 主頁工具、連結、玩法 */
@@ -5899,10 +5901,10 @@ GAMES.wheel = function(root) {
 };
 
 // ============================================================
-// 6. 露營清單（打勾、新增、刪除，存在手機本機）
+// 6. 露營清單（打勾、新增、改文字、刪除，存在手機本機）
 // ============================================================
 // 想改預設清單就改這裡。每一項的 id 不要重複，也不要改舊的 id：
-// 手機靠 id 認出「這項看過了」，新增的項目會自動補進清單，已打勾和已刪除的不受影響。
+// 手機靠 id 認出「這項看過了」，新增的項目會自動補進清單，使用者打過勾、改過文字和刪掉的都不受影響。
 const CHECKLIST_DEFAULTS = [
   { cat: '🏕️ 帳篷和睡覺', items: [['tent', '帳篷（含營柱、外帳）'], ['tarp', '天幕'], ['groundsheet', '地布、防潮墊'], ['pegs', '營釘和營槌'], ['ropes', '營繩'], ['mat', '睡墊或充氣床'], ['pump', '充氣幫浦'], ['sleepingbag', '睡袋'], ['pillow', '枕頭']] },
   { cat: '🪑 桌椅和電', items: [['chairs', '露營椅'], ['table', '折疊桌'], ['lantern', '露營燈'], ['headlamp', '頭燈或手電筒'], ['batteries', '備用電池'], ['extension', '延長線'], ['powerbank', '行動電源'], ['charger', '手機充電線']] },
@@ -5922,6 +5924,10 @@ const Checklist = {
   onlyTodo: false,
   addCat: CHECKLIST_OTHER,
   removed: null,   // 剛刪掉的那一項，給「復原」用
+  MAX: 100,        // 一項最多幾個字
+  editing: null,   // 正在改文字的那一項 id
+  draft: '',       // 改到一半的文字，畫面重畫時不會不見
+  editNote: '',
   saveFailed: false,
 
   defaults() {
@@ -5978,13 +5984,69 @@ const Checklist = {
     if (!texts.length) return;
     texts.forEach((text, i) => {
       const id = 'my-' + Date.now().toString(36) + '-' + i + Math.random().toString(36).slice(2, 6);
-      this.items.push({ id, cat: this.addCat, text: text.slice(0, 60), done: false });
+      this.items.push({ id, cat: this.addCat, text: text.slice(0, this.MAX), done: false });
     });
     this.save();
     AudioEngine.play('click');
     this.render();
     const again = document.getElementById('cl-new');
     if (again) again.focus();
+  },
+  // 改文字：只換文字，id、分類和打勾都不動，網頁改版後才認得出是同一項
+  edit(id) {
+    if (this.editing && this.editing !== id) this.keepDraft();
+    const it = this.items.find(x => x.id === id);
+    if (!it) return;
+    this.editing = id;
+    this.draft = it.text;
+    this.editNote = '';
+    AudioEngine.play('click');
+    this.render();
+    this.focusEdit();
+  },
+  focusEdit() {
+    const el = document.getElementById('cl-edit');
+    if (!el) return;
+    this.fitEdit(el);
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  },
+  fitEdit(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 2 + 'px';
+  },
+  onEditInput(el) {
+    this.draft = el.value;
+    this.fitEdit(el);
+  },
+  onEditKey(e) {
+    if (e.isComposing || e.keyCode === 229) return;   // 注音選字中
+    if (e.key === 'Enter') { e.preventDefault(); this.saveEdit(); }
+    if (e.key === 'Escape') this.cancelEdit();
+  },
+  // 把改到一半的文字存進清單；空白不存，回傳有沒有存
+  keepDraft() {
+    const it = this.items.find(x => x.id === this.editing);
+    const text = this.draft.replace(/\s+/g, ' ').trim().slice(0, this.MAX);
+    if (!it || !text) return false;
+    it.text = text;
+    this.save();
+    return true;
+  },
+  saveEdit() {
+    if (!this.keepDraft()) {
+      this.editNote = '要有文字才能存。不要這一項的話，先取消再按 ✕。';
+      this.render();
+      this.focusEdit();
+      return;
+    }
+    AudioEngine.play('click');
+    this.cancelEdit();
+  },
+  cancelEdit() {
+    this.editing = null;
+    this.draft = this.editNote = '';
+    this.render();
   },
   remove(id) {
     const idx = this.items.findIndex(x => x.id === id);
@@ -6021,12 +6083,12 @@ const Checklist = {
   },
   askReset() {
     AudioEngine.play('click');
-    Modal.open('恢復預設清單', '<div class="text-sm text-sub">你自己新增的項目和所有打勾都會不見，刪掉的預設項目會回來。</div>',
+    Modal.open('恢復預設清單', '<div class="text-sm text-sub">你自己新增的項目和所有打勾都會不見。改過的文字會變回原本的，刪掉的預設項目會回來。</div>',
       '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">先不要</button><button class="btn btn-rose btn-sm" onclick="Checklist.reset()">恢復預設</button>');
   },
   reset() {
     this.items = this.defaults();
-    this.removed = null;
+    this.removed = this.editing = null;
     this.save();
     Modal.close();
     this.render();
@@ -6048,11 +6110,12 @@ const Checklist = {
             <span class="badge ${all.every(it => it.done) ? 'badge-emerald' : 'badge-slate'}">${all.filter(it => it.done).length} / ${all.length}</span>
           </div>
           <div class="flex flex-col gap-1">
-            ${shown.map(it => `
+            ${shown.map(it => it.id === this.editing ? this.editHtml(it) : `
               <div class="list-row" style="padding:0.2rem 0.3rem 0.2rem 0.7rem;">
                 <button class="cl-item ${it.done ? 'cl-done' : ''}" role="checkbox" aria-checked="${it.done}" onclick="Checklist.toggle('${esc(it.id)}')">
                   <span class="cl-box">${it.done ? '✓' : ''}</span><span class="cl-text">${esc(it.text)}</span>
                 </button>
+                <button class="cl-del cl-edit" onclick="Checklist.edit('${esc(it.id)}')" aria-label="修改 ${esc(it.text)}">✎</button>
                 <button class="cl-del" onclick="Checklist.remove('${esc(it.id)}')" aria-label="刪除 ${esc(it.text)}">✕</button>
               </div>`).join('')}
           </div>
@@ -6098,9 +6161,23 @@ const Checklist = {
             <button class="btn btn-primary btn-sm shrink-0" onclick="Checklist.undo()">復原</button>
           </div>` : ''}
       </div>`;
+    const el = document.getElementById('cl-edit');
+    if (el) this.fitEdit(el);
+  },
+  editHtml(it) {
+    return `
+              <div class="card-dark flex flex-col gap-2">
+                <textarea id="cl-edit" class="input cl-input w-full" rows="1" maxlength="${this.MAX}" enterkeyhint="done" aria-label="修改 ${esc(it.text)}"
+                  oninput="Checklist.onEditInput(this)" onkeydown="Checklist.onEditKey(event)">${esc(this.draft)}</textarea>
+                ${this.editNote ? `<div class="text-xs text-rose">${this.editNote}</div>` : ''}
+                <div class="flex gap-2">
+                  <button class="btn btn-ghost btn-sm flex-1" onclick="Checklist.cancelEdit()">取消</button>
+                  <button class="btn btn-primary btn-sm flex-1" onclick="Checklist.saveEdit()">完成</button>
+                </div>
+              </div>`;
   },
   open() {
-    this.removed = null;
+    this.removed = this.editing = null;
     this.render();
   }
 };

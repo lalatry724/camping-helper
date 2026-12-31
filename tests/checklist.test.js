@@ -50,6 +50,78 @@ test('換成新版網頁：打勾、自訂、刪除都保留，新的預設項�
   assert.equal(item(p, '營繩'), undefined);
 });
 
+const type = (p, v) => { const el = p.$('#cl-edit'); el.value = v; el.dispatchEvent(new p.w.Event('input', { bubbles: true })); };
+const key = (p, k, opt) => p.$('#cl-edit').dispatchEvent(new p.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opt }));
+
+test('改文字：完成、Enter、取消，空白不能存', async () => {
+  let p = await openPage();
+  p.w.go('checklist');
+  const total = p.$$('.cl-item').length;
+  item(p, '天幕').click();
+  p.$('[aria-label="修改 天幕"]').click();
+  assert.equal(p.$('#cl-edit').value, '天幕');
+  assert.equal(p.w.document.activeElement, p.$('#cl-edit'));
+  type(p, '天幕＋型號 A');
+  key(p, 'Enter', { isComposing: true });
+  assert.ok(p.$('#cl-edit'), '注音選字的 Enter 不會存');
+  key(p, 'Enter');
+  assert.equal(p.$('#cl-edit'), null);
+  assert.equal(item(p, '天幕＋型號 A').getAttribute('aria-checked'), 'true');
+
+  p.$('[aria-label="修改 睡袋"]').click();
+  type(p, '不要存這個');
+  p.button('取消').click();
+  assert.ok(item(p, '睡袋'));
+  p.$('[aria-label="修改 睡袋"]').click();
+  type(p, '  ');
+  p.button('完成').click();
+  assert.match(p.text(), /要有文字才能存/);
+  p.button('取消').click();
+  assert.ok(item(p, '睡袋'));
+
+  // 自己加的也能改；改到一半去打勾別項，字不會不見；改下一項會先存這一項
+  p.$('#cl-new').value = '相機';
+  p.button('＋ 新增').click();
+  p.$('[aria-label="修改 相機"]').click();
+  type(p, '相機和<b>腳架</b>');
+  item(p, '枕頭').click();
+  assert.equal(p.$('#cl-edit').value, '相機和<b>腳架</b>');
+  p.$('[aria-label="修改 枕頭"]').click();
+  p.button('取消').click();
+  p = await openPage({ storage: p.storage() });
+  p.w.go('checklist');
+  assert.equal(p.$('#cl-edit'), null);
+  assert.ok(item(p, '相機和<b>腳架</b>'));
+  assert.equal(p.$('#app-main b'), null);
+  assert.ok(item(p, '天幕＋型號 A'));
+  assert.equal(p.$$('.cl-item').length, total + 1);
+  p.button('恢復預設清單').click();
+  assert.match(p.$('.modal-body, .modal').textContent + p.text(), /改過的文字會變回原本的/);
+  p.$('.modal-footer .btn-rose').click();
+  assert.equal(item(p, '天幕').textContent.includes('型號'), false);
+  assert.deepEqual(p.errors, []);
+});
+
+test('改過文字後換成新版網頁：文字和打勾都還在，不會多一個原本的', async () => {
+  let p = await openPage();
+  p.w.go('checklist');
+  item(p, '帳篷（').click();
+  p.$('[aria-label^="修改 帳篷（"]').click();
+  type(p, '帳篷＋型號');
+  p.button('完成').click();
+  const total = p.$$('.cl-item').length;
+  const old = "['tent', '帳篷（含營柱、外帳）']";
+  assert.ok(read('index.html').includes(old));
+  const html = read('index.html').replace(old, "['tent', '帳篷改名了'], ['newthing', '新版才有的東西']");
+  p = await openPage({ html, storage: p.storage() });
+  p.w.go('checklist');
+  assert.equal(item(p, '帳篷＋型號').getAttribute('aria-checked'), 'true');
+  assert.equal(item(p, '帳篷改名了'), undefined);
+  assert.ok(item(p, '新版才有的東西'));
+  assert.equal(p.$$('.cl-item').length, total + 1);
+  assert.deepEqual(p.errors, []);
+});
+
 test('輸入內容不會變成網頁程式碼', async () => {
   const p = await openPage();
   p.w.go('checklist');
