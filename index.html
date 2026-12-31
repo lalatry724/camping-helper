@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>露營桌遊助手（純離線單檔版）</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="露營桌遊助手" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFbElEQVR42u3dSXLTQBQG4LeloJDjJCYOnMCn4A5sOBNLDsApOBUrNmyBcoGgo3RLrZ7e9C/eLrHU+r8eLGug6c2FOtQvVJdqnhUCdw4CwTuHgOCdQ0DwziEgfOcIEL5zBAjeOQQAAACE7xkBwneOAOE7RwAAAIDwPSMAAABA+J4RAAAAIHzPCAAAAAAAAHAgXAMw39BDUD++vFyt8G89HBuyHPae4NcgWEZBlkMvCT4XwgEA5IbeIvg9EA4AwB/8zcP/ah3+XOE2rEAgzcGHgfQOP4ZgDQMAGAveKgTSHPzxb40Of655+5ohkIbwU8Fzhr9EkAMBABoGf3vmD3+u675ohUAawl8GLyn8EMEaBKkICOH7RkCSwt8KXnL4SwS5EFwD2Ao/PJh3CsKf6+58iUKQiICkh38XlCYAc0lHQBrCv3/UE/5c133WgIAkhH80Fn4OgqMQBCQ1/OvB0xx+iGCGIBEBSRz254N2MgDg9HhZRcA9HRDC942AuId+6+HvRWAOQEn4b97aA3Btk0QEhPB9IxgCYDnvx77qWQ8/hiD2FTG2HlAJYKv3L8P3BiCGgGMUoFG93/PQ32IqUAUg1fvXwn9wBODa1i0Eo0YBGt37Y/O+p94fjgKp9cDIUYA89v6f3z9Fy+MoQNy9f2T4qeC5IDwIGAWIo/efGADkhj8SQQjgxDQKEHfvP7+7iAt/FIJr27lHgaEAOOb+0vBHIVhbC6gCsGf4H9X7a8MfgSA1CoyaBsjq8N8q/N4IuKeBrgC4en/r8LkQrI0CogBIGv57hd8TAec00AUA1/DfO/xeCPZMA6IBrK3+w+/+Wnt/71EgdU6g5zqArMz/o8IfPQr0XgcAAAD0WwCOmv9Hh98DQc46oMdCkDgWgNp7f69RgGMhSKNP/1rp/b1GgdGnhWnUNwBrw//IaQAAhIbfGgEAAAAAAAAAqAq/JQIAAAAfAL59fFVd0gC0aBMAAIBdAOGJIGvht0LA8Ytg91PBsQtBASBeuReIiv4tIOfHIADIA6Dyx6Ccn4MBIB/ArXQAEwCwAVB3SRgAlAFQeUlYz4WgRQBcdwixXRYOAPzzP+uNIQDAP/8PvTWs5TRgDQDnDaLdbg49OhsFevb+o6abQ/c8HAIA/hTnQyLYHxDhHYDJB0TsfUSMdgQtwjfxiBivo4DW3s/6mDgro4Dm3j8UwNYooBFBTfglvV8FgK1R4PP710+q1dVCWsJfXvWzPB6mHhUbAlg2dK2kIyjdvz3HQDWAJYI9Da9F0BNCzT6VHAPVj4ufEgC+fnjxrHogaAmhdj9S7ds6FmbeGLLV6FS1grAXRKvt1bTZBICpEsCyWgXTu2rauAQwWQNQi0AyhNp2xdYAZt4buLXg0QiiZdgc4Q9/dezeVXBtjyqF0nq7Jat/8y+PLvla1AsGV9Cjv/KJf328JhQ1++r29fFLAKnXyEtHUBt8KnwXACaj00CL4X+yDkBS2BzbyC2TAKQELREfJwLiCl9i2NJQmATAHfT8xs5UccPgAECSAdQEch/caBFehrZVy/8biWIwABIFoPQg356fXnMYq/vHfZX6nHBbPVCYB1BbNw/xcwfhhac5IHIr9pnL7Yb71LKtZgCUIjisnDhag7AGoqRSnx/bl9g+C/4q+A8AK4K9Zw9LMGzhyP2/3NAPHY9Hq/CHA2h9GnkNQgmKnLBbBC+kngEgJTuePPC5IEpra7uTsvDVAtiDoRRF7udOOisJgCa9jcoOrbYm3UVmAfRAMdmrTQA02Ww4KpJ1CgAQOAh/CwAQGA8fAABgEwAgGA1+LwAgMBj+XgBAYCz8EgCAYCT4WgCAoDz4VgAAQWnwrQEAhJLAl/UbFUNFstl5cmsAAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFbElEQVR42u3dSXLTQBQG4LeloJDjJCYOnMCn4A5sOBNLDsApOBUrNmyBcoGgo3RLrZ7e9C/eLrHU+r8eLGug6c2FOtQvVJdqnhUCdw4CwTuHgOCdQ0DwziEgfOcIEL5zBAjeOQQAAACE7xkBwneOAOE7RwAAAIDwPSMAAABA+J4RAAAAIHzPCAAAAAAAAHAgXAMw39BDUD++vFyt8G89HBuyHPae4NcgWEZBlkMvCT4XwgEA5IbeIvg9EA4AwB/8zcP/ah3+XOE2rEAgzcGHgfQOP4ZgDQMAGAveKgTSHPzxb40Of655+5ohkIbwU8Fzhr9EkAMBABoGf3vmD3+u675ohUAawl8GLyn8EMEaBKkICOH7RkCSwt8KXnL4SwS5EFwD2Ao/PJh3CsKf6+58iUKQiICkh38XlCYAc0lHQBrCv3/UE/5c133WgIAkhH80Fn4OgqMQBCQ1/OvB0xx+iGCGIBEBSRz254N2MgDg9HhZRcA9HRDC942AuId+6+HvRWAOQEn4b97aA3Btk0QEhPB9IxgCYDnvx77qWQ8/hiD2FTG2HlAJYKv3L8P3BiCGgGMUoFG93/PQ32IqUAUg1fvXwn9wBODa1i0Eo0YBGt37Y/O+p94fjgKp9cDIUYA89v6f3z9Fy+MoQNy9f2T4qeC5IDwIGAWIo/efGADkhj8SQQjgxDQKEHfvP7+7iAt/FIJr27lHgaEAOOb+0vBHIVhbC6gCsGf4H9X7a8MfgSA1CoyaBsjq8N8q/N4IuKeBrgC4en/r8LkQrI0CogBIGv57hd8TAec00AUA1/DfO/xeCPZMA6IBrK3+w+/+Wnt/71EgdU6g5zqArMz/o8IfPQr0XgcAAAD0WwCOmv9Hh98DQc46oMdCkDgWgNp7f69RgGMhSKNP/1rp/b1GgdGnhWnUNwBrw//IaQAAhIbfGgEAAAAAAAAAqAq/JQIAAAAfAL59fFVd0gC0aBMAAIBdAOGJIGvht0LA8Ytg91PBsQtBASBeuReIiv4tIOfHIADIA6Dyx6Ccn4MBIB/ArXQAEwCwAVB3SRgAlAFQeUlYz4WgRQBcdwixXRYOAPzzP+uNIQDAP/8PvTWs5TRgDQDnDaLdbg49OhsFevb+o6abQ/c8HAIA/hTnQyLYHxDhHYDJB0TsfUSMdgQtwjfxiBivo4DW3s/6mDgro4Dm3j8UwNYooBFBTfglvV8FgK1R4PP710+q1dVCWsJfXvWzPB6mHhUbAlg2dK2kIyjdvz3HQDWAJYI9Da9F0BNCzT6VHAPVj4ufEgC+fnjxrHogaAmhdj9S7ds6FmbeGLLV6FS1grAXRKvt1bTZBICpEsCyWgXTu2rauAQwWQNQi0AyhNp2xdYAZt4buLXg0QiiZdgc4Q9/dezeVXBtjyqF0nq7Jat/8y+PLvla1AsGV9Cjv/KJf328JhQ1++r29fFLAKnXyEtHUBt8KnwXACaj00CL4X+yDkBS2BzbyC2TAKQELREfJwLiCl9i2NJQmATAHfT8xs5UccPgAECSAdQEch/caBFehrZVy/8biWIwABIFoPQg356fXnMYq/vHfZX6nHBbPVCYB1BbNw/xcwfhhac5IHIr9pnL7Yb71LKtZgCUIjisnDhag7AGoqRSnx/bl9g+C/4q+A8AK4K9Zw9LMGzhyP2/3NAPHY9Hq/CHA2h9GnkNQgmKnLBbBC+kngEgJTuePPC5IEpra7uTsvDVAtiDoRRF7udOOisJgCa9jcoOrbYm3UVmAfRAMdmrTQA02Ww4KpJ1CgAQOAh/CwAQGA8fAABgEwAgGA1+LwAgMBj+XgBAYCz8EgCAYCT4WgCAoDz4VgAAQWnwrQEAhJLAl/UbFUNFstl5cmsAAAAASUVORK5CYII=" />
+  <style>
+
+:root {
+  --bg-deep: #020617;
+  --bg-main: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #26354d;
+  --bg-elev: #334155;
+  --border: #334155;
+  --border-soft: rgba(51, 65, 85, 0.65);
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #94a3b8;
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --emerald: #10b981;
+  --emerald-light: #34d399;
+  --emerald-bg: rgba(16, 185, 129, 0.14);
+  --rose: #f43f5e;
+  --rose-light: #fb7185;
+  --rose-bg: rgba(244, 63, 94, 0.15);
+  --sky: #0ea5e9;
+  --sky-light: #38bdf8;
+  --sky-bg: rgba(14, 165, 233, 0.15);
+  --violet: #8b5cf6;
+  --violet-light: #a78bfa;
+  --violet-bg: rgba(139, 92, 246, 0.16);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  user-select: none;
+  -webkit-user-select: none;
+  line-height: 1.5;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.app-shell {
+  max-width: 28.5rem;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  border-left: 1px solid rgba(30, 41, 59, 0.8);
+  border-right: 1px solid rgba(30, 41, 59, 0.8);
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 1.5rem);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(15, 23, 42, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1e293b;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.header-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.02em;
+}
+
+.header-sub {
+  font-size: 0.7rem;
+  color: var(--amber-light);
+  font-weight: 600;
+}
+
+.icon-btn {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.75rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-sub);
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+  background-color: var(--bg-elev);
+}
+
+.icon-btn-amber {
+  color: var(--amber-light);
+}
+
+.app-main {
+  flex: 1;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* Utility classes */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-1 { flex: 1; }
+.shrink-0 { flex-shrink: 0; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+.w-full { width: 100%; }
+.min-w-0 { min-width: 0; }
+.relative { position: relative; }
+.overflow-hidden { overflow: hidden; }
+
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+.my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.my-3 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
+
+.p-2 { padding: 0.5rem; }
+.p-3 { padding: 0.75rem; }
+.p-4 { padding: 1rem; }
+.p-5 { padding: 1.25rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+/* Typography */
+.text-xs { font-size: 0.75rem; }
+.text-sm { font-size: 0.875rem; }
+.text-base { font-size: 1rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+.text-3xl { font-size: 1.875rem; }
+.text-4xl { font-size: 2.35rem; }
+.text-5xl { font-size: 3rem; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.tracking-wide { letter-spacing: 0.04em; }
+.line-through { text-decoration: line-through; opacity: 0.45; }
+
+.text-main { color: var(--text-main); }
+.text-sub { color: var(--text-sub); }
+.text-muted { color: var(--text-muted); }
+.text-amber { color: var(--amber-light); }
+.text-emerald { color: var(--emerald-light); }
+.text-rose { color: var(--rose-light); }
+.text-sky { color: var(--sky-light); }
+.text-violet { color: var(--violet-light); }
+
+/* Cards */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-sm {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.85rem;
+  padding: 0.75rem;
+}
+
+.card-dark {
+  background-color: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(51, 65, 85, 0.7);
+  border-radius: 0.85rem;
+  padding: 0.85rem;
+}
+
+.card-amber {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-emerald {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-rose {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-sky {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(14, 165, 233, 0.45);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-violet {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+/* Game Lobby Card */
+.game-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  padding: 0.85rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-card:active {
+  transform: scale(0.97);
+  background-color: var(--bg-card-hover);
+  border-color: var(--amber);
+}
+
+.game-emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.72rem 1rem;
+  border-radius: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+  min-height: 2.75rem;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.82rem;
+  border-radius: 0.65rem;
+  min-height: 2.15rem;
+}
+
+.btn-lg {
+  padding: 0.95rem 1.25rem;
+  font-size: 1.08rem;
+  border-radius: 1rem;
+  min-height: 3.3rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+}
+
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #022c22;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+}
+
+.btn-rose {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.28);
+}
+
+.btn-sky {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+}
+
+.btn-violet {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background-color: var(--bg-elev);
+  color: var(--text-main);
+  border: 1px solid rgba(100, 116, 139, 0.45);
+}
+
+.btn-ghost {
+  background-color: rgba(30, 41, 59, 0.7);
+  color: var(--text-sub);
+  border: 1px solid var(--border-soft);
+}
+
+/* Badges & Filter Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-amber { background: var(--amber-bg); color: var(--amber-light); border: 1px solid rgba(245,158,11,0.3); }
+.badge-emerald { background: var(--emerald-bg); color: var(--emerald-light); border: 1px solid rgba(16,185,129,0.3); }
+.badge-rose { background: var(--rose-bg); color: var(--rose-light); border: 1px solid rgba(244,63,94,0.3); }
+.badge-sky { background: var(--sky-bg); color: var(--sky-light); border: 1px solid rgba(14,165,233,0.3); }
+.badge-violet { background: var(--violet-bg); color: var(--violet-light); border: 1px solid rgba(139,92,246,0.3); }
+.badge-slate { background: rgba(51,65,85,0.7); color: var(--text-sub); }
+
+.pill-bar {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.pill-bar::-webkit-scrollbar { display: none; }
+
+.pill {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background-color: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  transition: all 0.15s ease;
+}
+
+.pill.active {
+  background-color: var(--amber);
+  color: #0f172a;
+  border-color: var(--amber);
+}
+
+/* Form controls */
+.input {
+  width: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.62rem 0.85rem;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--amber);
+}
+
+.select {
+  width: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.62rem 0.85rem;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--amber);
+  height: 1.5rem;
+}
+
+/* Stepper */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.75rem;
+  padding: 0.2rem;
+}
+.stepper button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--bg-elev);
+  color: var(--text-main);
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepper button:active { transform: scale(0.92); }
+.stepper span {
+  min-width: 2rem;
+  text-align: center;
+  font-weight: 800;
+}
+
+/* Player chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.75);
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(2, 6, 23, 0.78);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 26rem;
+  max-height: 85vh;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+  animation: fadeIn 0.18s ease-out;
+}
+
+.modal-header {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.modal-body {
+  padding: 1rem 1.1rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 0.75rem 1.1rem;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* Flash Boom & Animations */
+#flash-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+@keyframes flash-boom {
+  0% { background-color: rgba(239, 68, 68, 0.92); }
+  35% { background-color: rgba(245, 158, 11, 0.75); }
+  70% { background-color: rgba(239, 68, 68, 0.65); }
+  100% { background-color: transparent; }
+}
+
+.flash-boom {
+  animation: flash-boom 0.55s ease-out 2;
+}
+
+@keyframes shake-mild {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3px, 2px) rotate(-3deg); }
+  75% { transform: translate(3px, -2px) rotate(3deg); }
+}
+
+@keyframes shake-intense {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.06); }
+  20% { transform: translate(-7px, 4px) rotate(-8deg) scale(1.12); }
+  40% { transform: translate(7px, -4px) rotate(8deg) scale(1.08); }
+  60% { transform: translate(-6px, -4px) rotate(-6deg) scale(1.14); }
+  80% { transform: translate(6px, 4px) rotate(6deg) scale(1.1); }
+}
+
+.animate-shake-mild { animation: shake-mild 0.35s infinite; }
+.animate-shake-intense { animation: shake-intense 0.13s infinite; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.2s ease-out; }
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+}
+.pulse-glow { animation: pulseGlow 1.8s infinite; }
+
+/* Canvas responsiveness */
+canvas.game-canvas {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  touch-action: none;
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border-soft);
+  margin: 0.5rem 0;
+}
+
+/* List row */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.75rem;
+}
+
+/* Privacy shield card */
+.privacy-box {
+  min-height: 18rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.9rem;
+  padding: 1.5rem 1rem;
+}
+
+  </style>
+</head>
+<body>
+  <div id="flash-overlay" class="hidden"></div>
+  <div id="modal-root" class="hidden"></div>
+
+  <div class="app-shell">
+    <header class="app-header safe-top">
+      <div class="header-left">
+        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="AudioEngine.play('click');navigateTo('lobby')" aria-label="返回大廳">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="min-w-0">
+          <div id="header-title" class="header-title">🏕️ 露營桌遊助手</div>
+          <div id="header-sub" class="header-sub">100% 純離線單檔・16 合 1</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" style="width:auto;padding:0 0.65rem;gap:0.25rem;font-size:0.78rem;font-weight:700;" onclick="openRosterModal()" aria-label="管理玩家名單">
+          <span>👥</span><span id="header-player-count">6人</span>
+        </button>
+        <button id="btn-mute" class="icon-btn" onclick="AudioEngine.toggleMute()" aria-label="音效開關">🔊</button>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main safe-bottom"></main>
+  </div>
+
+  <script>
+const DATA = {"spyfall":[{"loc":"露營區","roles":["營主","烤肉大廚","搭帳棚新手","半夜打呼的鄰居","抓蟲小朋友","攝影師","忘記帶睡袋的人","營火吉他手"]},{"loc":"台灣夜市","roles":["鹽酥雞老闆","撈金魚攤主","外國觀光客","美食部落客","迷路小孩","射氣球神槍手","收垃圾阿姨","排隊買珍奶的客人"]},{"loc":"高鐵站","roles":["高鐵列車長","趕車上班族","便當販賣員","站務人員","返鄉大學生","保全警衛","推行李的旅客","找插座的人"]},{"loc":"溫泉飯店","roles":["櫃檯經理","房務阿姨","泡湯老爺爺","自助餐廚師","救生員","按摩師傅","蜜月夫妻","迷路找湯屋的客人"]},{"loc":"超市賣場","roles":["收銀員","試吃阿姨","補貨店員","採買媽媽","偷塞零食的小孩","店長","生鮮區師傅","特價搶購客"]},{"loc":"醫院急診室","roles":["主治醫師","護理師","掛號櫃檯","救護車司機","陪病家屬","實習醫生","藥劑師","腳扭傷的病人"]},{"loc":"電影院","roles":["售票員","爆米花店員","放映師","帶錯廳的觀眾","影評人","約會情侶","清潔人員","踢椅背的小孩"]},{"loc":"豪華郵輪","roles":["船長","自助餐主廚","魔術師","暈船乘客","甲板救生員","免稅店店員","樂團主唱","貴婦旅客"]},{"loc":"動物園","roles":["動物飼育員","獸醫","校外教學老師","拿著地圖的爸爸","賣氣球小販","導覽志工","愛拍照遊客","偷看企鵝的小孩"]},{"loc":"高山山屋","roles":["高山協作","山屋管理員","百岳老手","抽筋的新手","高山攝影師","氣象觀測員","煮泡麵的山友","裝備控"]},{"loc":"國小操場","roles":["體育老師","校長","躲避球王","保健室阿姨","福利社老闆","值日生","遲到的學生","場邊加油家長"]},{"loc":"KTV 包廂","roles":["麥霸","服務生","只吃牛肉麵的人","點歌 DJ","破音歌手","壽星","喝醉睡著的朋友","負責切歌的人"]},{"loc":"太空站","roles":["指揮官","太空工程師","植物學家","任務醫生","太空觀光客","通訊官","維修技師","偷帶零食的太空人"]},{"loc":"百貨公司","roles":["櫃姐","電梯小姐","美食街廚師","提滿袋子的爸爸","保全人員","樓管","週年慶排隊客","玩具區小孩"]},{"loc":"咖啡廳","roles":["咖啡師","用筆電的自由工作者","甜點師傅","網美拍照客","常客大叔","打工大學生","開會上班族","找插座的客人"]},{"loc":"國際機場","roles":["機長","空服員","海關人員","免稅店員","行李託運員","差點遲到的旅客","地勤人員","導遊"]},{"loc":"棒球場","roles":["投手","捕手","主審裁判","啦啦隊員","賣啤酒工讀生","球評主播","撿界外球的球迷","總教練"]},{"loc":"圖書館","roles":["圖書館員","準備大考的學生","打瞌睡的大叔","說故事志工","找漫畫的小孩","歷史研究員","管秩序阿姨","偷吃餅乾的人"]},{"loc":"遊樂園","roles":["雲霄飛車操作員","穿玩偶裝的員工","尖叫遊客","賣棉花糖店員","園區清潔員","迷路家長","快通VIP","鬼屋扮鬼員工"]},{"loc":"海邊沙灘","roles":["救生員","衝浪教練","堆沙堡小孩","賣烤香腸攤販","日光浴遊客","潛水客","香蕉船船長","忘記擦防曬的人"]},{"loc":"火鍋店","roles":["外場服務生","切肉師傅","瘋狂挖冰淇淋的小孩","沾醬達人","店長","挑食的客人","聚餐壽星","加湯工讀生"]},{"loc":"警察局","roles":["分局長","值班員警","報案民眾","鑑識人員","交通警察","筆錄書記","迷路被送來的小孩","送飲料的外送員"]},{"loc":"火車區間車","roles":["列車長","通勤上班族","低頭滑手機學生","博愛座阿公","查票員","推行李的旅客","差點坐過站的人","便當販賣員"]},{"loc":"露營車營地","roles":["露營車車主","營地管理員","戶外咖啡手","帶柴犬的家庭","星空攝影師","修電線的師傅","借打火機的鄰居","煎牛排大廚"]}],"insiderWords":["帳篷","睡袋","營火","頭燈","蚊香","冰桶","烤肉架","蛋捲桌","月亮椅","天幕","打火機","棉花糖","泡麵","手電筒","指南針","防蚊液","雨衣","瑞士刀","保溫瓶","吊床","珍珠奶茶","臭豆腐","鹽酥雞","牛肉麵","小籠包","芒果冰","雞排","地瓜球","火鍋","蛋餅","高鐵","腳踏車","熱氣球","潛水艇","雲霄飛車","摩天輪","救護車","垃圾車","滑板車","露營車","企鵝","長頸鹿","無尾熊","水豚","貓頭鷹","章魚","刺蝟","變色龍","獨角仙","螢火蟲","牙刷","雨傘","遙控器","鬧鐘","吹風機","吸塵器","微波爐","電風扇","行李箱","耳機","吉他","魔術方塊","撲克牌","溜溜球"],"blufferPrompts":["說出你人生中最糗的一次旅行或露營經驗","描述一件你小時候曾經深信不疑的荒謬事情","說出你遇過最誇張的動物或昆蟲接觸經驗","講一個你曾經把東西搞丟、最後在神奇地方找到的故事","分享一次你吃過最難忘（或最雷）的料理經驗","描述你曾經做過最離譜的一個夢","說出你人生中曾經中獎或超幸運的一次經驗","講一個你半夜被嚇到、結果發現是烏龍的故事","說出你最拿手的一道菜以及它的秘密步驟","分享一次你跟陌生人發生超尷尬對話的經過","描述一件你買過最後悔的衝動購物戰利品","說出你學生時期差點被老師抓包的一件事","講一個你曾經迷路最久的誇張經驗","分享一個你家裡最特別的習慣或家規","說出你曾經熬夜做過最瘋狂的一件事","描述你遇過最離奇的天氣突變經驗","分享一次你誤把陌生人認成朋友的尷尬瞬間","講一件你以為大家都會、結果只有你會（或不會）的怪技能","說出你曾經在戶外玩過最瘋狂的遊戲","分享一個你最害怕但說出來大家會笑的東西"],"blufferFacts":[{"title":"章魚有三顆心臟與九個大腦","detail":"兩顆心臟負責鰓、一顆負責全身，八條觸手各有獨立神經節。"},{"title":"蜂蜜放三千年都不會壞","detail":"考古學家在古埃及金字塔挖出的蜂蜜，因為低水分高糖分依然可食用。"},{"title":"無尾熊的指紋跟人類幾乎一樣","detail":"連在顯微鏡下都很難分辨無尾熊與人類的指紋。"},{"title":"企鵝求婚時會送石頭","detail":"雄性阿德利企鵝會精挑細選最光滑圓潤的小石頭送給心儀對象築巢。"},{"title":"香蕉其實是一種漿果，草莓反而不是","detail":"植物學上香蕉和西瓜屬於漿果，而草莓的種子在外面所以不算真漿果。"},{"title":"袋熊的大便是正方體的","detail":"澳洲袋熊的腸道構造特殊，會排出方塊狀便便，放在岩石上不會滾走做記號。"},{"title":"海獺睡覺時會牽手","detail":"為了防止在海面上漂散，海獺睡覺會手牽手或把自己包進海帶裡。"},{"title":"長頸鹿的舌頭是紫黑色的","detail":"長達 45 公分的舌頭富含黑色素，可以防止長時間伸出吃樹葉時曬傷。"},{"title":"貓咪其實嚐不出甜味","detail":"貓科動物基因中缺少甜味受體，牠們喜歡冰淇淋是因為裡面的脂肪與香味。"},{"title":"牛其實有好朋友，分開會焦慮","detail":"研究顯示乳牛有固定的閨蜜，分開時心跳會加快、壓力荷爾蒙上升。"},{"title":"火烈鳥原本是灰白色的","detail":"牠們是吃太多含蝦紅素的藻類和豐年蝦，羽毛才逐漸變粉紅。"},{"title":"蝸牛一次可以睡上三年","detail":"遇到極度乾燥或寒冷氣候時，蝸牛會分泌黏液封住殼口進入長期休眠。"},{"title":"北極熊的皮膚其實是黑色的","detail":"毛是透明中空折射出白色，黑皮膚則能更有效吸收陽光熱能。"},{"title":"台灣高鐵的車廂裡有超過 300 條感測線","detail":"其實真正冷知識：高鐵列車頭的鴨嘴造型是模仿翠鳥的鳥喙來減少音爆。"},{"title":"鯊魚比樹木出現得更早","detail":"鯊魚在地球上已經存在約 4 億年，比最早的陸地樹木早了約 5 千萬年。"},{"title":"烏鴉能記住人類的臉長達數年","detail":"甚至會把「討厭的人」特徵告訴同伴和下一代。"},{"title":"金星上的一天比一年還長","detail":"金星自轉一圈要 243 地球日，但繞太陽公轉一圈只要 225 地球日。"},{"title":"海星沒有大腦也沒有血液","detail":"牠們用海水代替血液在體內循環輸送養分。"}],"secretMissions":["讓任一位玩家主動對你說出「謝謝」","在不被察覺的情況下，自然地遞一杯水或零食給別人","成功引導話題聊到「烤肉」或「宵夜」","讓某一位玩家在聊天中說出「好冷」或「好熱」","自然地跟任一位玩家借一樣物品超過 10 秒鐘","讓在場至少 3 個人同時笑出來","成功讓某人說出「真的假的」或「太扯了吧」","讓任一位玩家主動問你「現在幾點」或看手錶/手機時間","跟坐在你最遠的那個人成功擊掌一次","在對話中自然帶出「蚊子」或「星星」兩個字之一，且沒人懷疑你","稱讚兩位不同玩家的裝備、穿著或某個優點","讓某一位玩家幫你拿或遞一樣東西","成功發起一次大家一起舉杯「乾杯」","讓任一位玩家說出你的名字（或綽號）兩次","在聊天中問出某個人最喜歡的食物是什麼","成功讓大家一起抬頭看天空（或天花板）","模仿一個別人的小動作（例如摸頭髮、翹腳）持續 5 秒不被發現","讓某位玩家主動跟你分享一個小故事或旅遊經驗","自然地伸一次大懶腰，並且讓另一個人跟著打哈欠或伸懶腰","用「對了，說到這個…」成功切換一次聊天話題","成功猜中任一位玩家手裡拿的是什麼飲料或零食","讓某一位玩家對你比出「讚」或「OK」的手勢","在 10 分鐘內對三位不同的人點頭微笑打招呼","成功讓小朋友（或最年輕的玩家）教你一個詞或動作","引導大家討論「明天早餐要吃什麼」","站起來走動換一個座位（或繞營火/桌子一圈）坐回原位","成功讓某人唱出一句歌（或哼一段旋律）","讓某位玩家回答一個跟「動物」有關的問題","在聊天中自然地說出一個冷笑話","讓任一位玩家幫你拍一張照（或一起合照）"],"masqueradeRoles":[{"card":"A","name":"法官","icon":"⚖️","power":"拿走目前「法院罰金池」裡的所有金幣！"},{"card":"2","name":"國王","icon":"👑","power":"直接從銀行領取 3 枚金幣。"},{"card":"3","name":"皇后","icon":"👸","power":"直接從銀行領取 2 枚金幣。"},{"card":"4","name":"小偷","icon":"🦊","power":"從你左邊和右邊兩位玩家各偷走 1 枚金幣！"},{"card":"5","name":"主教","icon":"⛪","power":"從目前「最富有」的玩家手上拿走 2 枚金幣。"},{"card":"6","name":"巫師","icon":"🧙","power":"跟任一位玩家「交換全部財產」（金幣全數互換）！"},{"card":"7","name":"騙子","icon":"🎭","power":"如果你目前擁有 10 枚以上金幣，直接宣告獲勝！否則拿 1 幣。"},{"card":"8","name":"農夫","icon":"🌾","power":"從銀行領取 1 枚金幣（若有 2 位農夫同時生效則各拿 2 枚）。"}],"campfireCommands":{"family":["幸運星要用誇張的表情跟大家說「我超愛露營！」","幸運星請模仿一種露營區會出現的動物叫聲 5 秒鐘","大王與幸運星一起想一個超帥的雙人擊掌動作並現場表演","幸運星要輪流稱讚在場每一位玩家一個優點（至少講 3 人）","幸運星請分享今天到目前為止最開心的一件事","全場跟著幸運星做三個超搞笑的伸展操動作","幸運星用「慢動作」示範怎麼吃一口超燙的烤棉花糖","請幸運星說出一個讓大家笑出來的冷笑話或謎語","幸運星閉上眼睛，靠聲音猜出是哪一位玩家在叫自己的名字","幸運星用 10 秒鐘念出 5 種「紅色的食物」","大王指定一首兒歌或流行歌，幸運星哼 5 秒讓大家猜歌名","幸運星跟右邊的人比賽「眨眼不笑」10 秒鐘","請幸運星扮演「營地氣象主播」，用專業口吻播報今晚天氣","幸運星指定一位大人與一位小朋友一起比愛心合照","幸運星挑戰單腳站立 10 秒鐘，同時雙手畫圈","請幸運星說出如果中了樂透頭獎，第一件想買的露營裝備","幸運星用「外星語」自我介紹 5 秒鐘，由大王負責翻譯","幸運星跟左邊的人玩三戰兩勝「黑白猜」","請幸運星從身邊找出一件物品，當成電視購物推銷 10 秒鐘","全場一起替幸運星倒數 5 秒，幸運星擺出最威風的英雄姿勢","幸運星講出自己最愛吃的三種夜市小吃","大王和幸運星互換位子坐一回合","幸運星用手指在空中寫一個字，讓大王猜是什麼字","請幸運星表演「半夜聽到蚊子在耳邊飛」的崩潰表情"],"party":["幸運星坦白回答：手機相簿裡最近拍的一張照片是什麼？（可口述）","幸運星用 15 秒鐘真心誇獎大王，誇到大王害羞為止","幸運星說出一個自己曾經做過、現在想起來還是會腳趾摳地的糗事","幸運星接下來 2 回合講話結尾都要加上「喵～」或「報告長官！」","幸運星跟大王對視 10 秒不能笑，先笑的人要幫對方倒飲料","幸運星分享自己買過最盤、但還是很愛的一件東西","幸運星接受大王一題「真心話」拷問（限安全不踩線問題）","幸運星要在 10 秒內講出 5 個台灣縣市名＋對應名產","幸運星即興用饒舌（Rap）節奏唸出今天露營吃了什麼","幸運星幫大王服務一次（遞飲料、遞紙巾或搧風 10 秒）","幸運星選現場一位玩家，說出對他「第一印象 vs 現在印象」的反差","幸運星挑戰用台語（或台灣國語）流利唸完「露營烤肉配冰啤酒超爽的啦」","幸運星說出一個沒人知道的小怪癖","幸運星跟左邊玩家同時比出 1~5 根手指，一樣就兩人一起舉杯慶祝，不一樣則重來直到默契成功（最多3次）","幸運星現場清唱 10 秒 KTV 必點神曲","幸運星擔任下一局遊戲的「專屬計時員兼氣氛組」","幸運星說出如果明天突然不用上班上課，最想立刻飛去哪裡","幸運星表演「剛睡醒發現帳篷漏水」的 5 秒內心戲","大王出一個四字成語，幸運星只能比手畫腳讓大家在 20 秒內猜中","幸運星為今晚這場露營取一個超浮誇的電影大片片名"]},"wavelength":[["冷門","熱門"],["便宜","昂貴"],["可愛","恐怖"],["健康","超不健康"],["露營必帶","帶了超蠢"],["小孩最愛","大人最愛"],["超簡單","難到爆"],["安靜","吵死人"],["好聞","臭爆"],["冰的才好吃","熱的才好吃"],["軟綿綿","硬梆梆"],["超實用","純屬裝飾"],["短暫","永恆"],["高科技","超原始"],["英雄","反派"],["乾淨","超髒"],["浪漫","超煞風景"],["甜到爆","苦到哭"],["早上做很正常","半夜做超怪"],["輕如羽毛","重如泰山"],["名過其實","被嚴重低估"],["超級無聊","刺激爆表"],["禮貌","超沒禮貌"],["文青","超俗氣"],["適合約會","約會大忌"],["常見動物","稀有神獸"],["台灣味","異國風"],["省電","超耗電"],["容易弄丟","絕對不會丟"],["適合送禮","最雷交換禮物"],["慢吞吞","快如閃電"],["小巧可愛","巨大無比"],["需要天賦","靠努力就行"],["安全","超危險"],["童年回憶","現代流行"],["清爽","油膩"],["悲劇","喜劇"],["理性","感性"],["誠實","超會唬爛"],["宅在家","戶外咖"],["超級脆","超有嚼勁"],["適合冬天","適合夏天"],["高調浮誇","低調內斂"],["值得排隊","排隊是傻子"],["聰明","呆萌"],["經典不敗","一時跟風"],["很有飽足感","吃不飽"],["好停車","地獄級難停"],["超好睡","讓人失眠"],["日常用品","末日神器"]],"undercover":{"經典派對":[["牛奶","豆漿"],["漢堡","三明治"],["可樂","雪碧"],["蜘蛛人","蝙蝠俠"],["KTV","電影院"],["牙刷","牙膏"],["雨傘","雨衣"],["吉他","烏克麗麗"],["眼鏡","隱形眼鏡"],["枕頭","抱枕"],["手機","平板"],["高鐵","火車"],["火鍋","燒烤"],["魔術師","小丑"],["警察","保全"],["健身房","公園"],["咖啡","奶茶"],["手錶","鬧鐘"],["電風扇","冷氣"],["拖鞋","涼鞋"]],"露營日常":[["帳篷","天幕"],["睡袋","棉被"],["營火","烤肉架"],["頭燈","手電筒"],["蚊香","防蚊液"],["冰桶","冰箱"],["月亮椅","板凳"],["露營車","民宿"],["泡麵","拌麵"],["棉花糖","軟糖"],["指南針","地圖"],["登山杖","雨傘"],["營釘","螺絲"],["吊床","沙發"],["星空","煙火"]],"美食飲料":[["鹽酥雞","雞排"],["珍珠奶茶","冬瓜茶"],["臭豆腐","炸豆腐"],["牛肉麵","陽春麵"],["小籠包","水煎包"],["蛋餅","蔥油餅"],["滷肉飯","雞肉飯"],["芒果冰","紅豆冰"],["披薩","蔥抓餅"],["壽司","飯糰"],["薯條","洋蔥圈"],["地瓜球","QQ蛋"],["布丁","豆花"],["可頌","菠蘿麵包"]],"親子簡單":[["老虎","獅子"],["企鵝","北極熊"],["蘋果","水梨"],["草莓","櫻桃"],["恐龍","鱷魚"],["消防車","救護車"],["飛機","直升機"],["太陽","月亮"],["西瓜","哈密瓜"],["貓咪","狗狗"],["蝴蝶","蜜蜂"],["海豚","鯨魚"],["餅乾","糖果"],["滑梯","盪鞦韆"]]},"itoThemes":{"親子簡單":["動物的體型大小（1最小 → 100最大）","動物的奔跑速度（1最慢 → 100最快）","食物的甜度排行（1完全不甜 → 100甜到牙痛）","小朋友收到會多開心的禮物（1超失望 → 100開心到飛起來）","遊樂園設施的刺激程度（1超溫和 → 100嚇破膽）","水果的受歡迎程度（1沒人愛 → 100人見人愛）","交通工具的速度（1最慢 → 100最快）","卡通人物或英雄的戰鬥力（1最弱 → 100宇宙最強）","東西的重量排行（1超輕 → 100超重）","生物的可愛程度（1不可愛 → 100萌到融化）","天氣的舒服程度（1超討厭 → 100超舒服）","學校或幼稚園裡最喜歡的活動（1最無聊 → 100最期待）"],"露營生活":["露營忘記帶會有多崩潰的東西（1沒差 → 100直接回家）","露營宵夜的罪惡感與爽度（1超清淡 → 100罪惡爆表超爽）","在深山裡遇到會有多害怕的生物（1超可愛 → 100拔腿狂奔）","帶去荒島求生最有用的物品（1完全廢物 → 100保命神裝）","露營區半夜聽到最毛骨悚然的聲音（1超催眠 → 100嚇到睡不著）","最棒的台灣夜市小吃排行（1還好 → 100必吃神級）","出遊塞車時最能打發時間的事（1超無聊 → 100時間瞬移）","收帳篷時最讓人崩潰的突發狀況（1小事 → 100想直接丟掉）","炎熱夏天最消暑的方法（1無感 → 100瞬間冰鎮）","寒流露營最保暖的神器（1沒用 → 100暖到流汗）","最不想跟鄰居借的東西（1很正常 → 100超尷尬）","野炊料理的困難度（1泡熱水就行 → 100米其林等級）"],"創意爆笑":["超能力的實用程度（1超廢 → 100統治世界）","遲到時說出來最扯的藉口（1超合理 → 100沒人會信）","中樂透後最浮誇的花錢方式（1超節儉 → 100財富自由爆買）","讓人一秒理智斷線的日常小事（1無感 → 100原地爆炸）","交換禮物抽到會笑出來還是哭出來（1超想退貨 → 100全場羨慕）","世界末日來臨時第一件會做的事（1超淡定 → 100超瘋狂）","這輩子最難戒掉的習慣或誘惑（1隨時戒 → 100根本戒不掉）","電影或動漫裡最經典的台詞/場景帥度（1普通 → 100起雞皮疙瘩）","如果能變成一種東西，最想變什麼（1超慘 → 100爽翻天）","讓人覺得「這個人一定很有錢」的行為（1平價 → 100超級富豪）","最尷尬的社死瞬間（1微尷尬 → 100想移居火星）","最夢幻的職業排行（1超累 → 100夢寐以求）"]},"bombTopics":["露營用品或裝備","兩個字的食物","紅色的東西","會飛的生物或物體","台灣的縣市或地名","便利商店買得到的東西","動物名稱","水果名稱","飲料名稱","圓形的物品","夜市小吃","運動項目","交通工具","卡通或動漫角色","廚房裡找得到的東西","綠色的東西","海裡的生物","學校裡有的東西","需要插電的家電","冬天會穿或用的東西","可以放進口袋的物品","三個字的食物","圓滾滾的動物","國家名稱","樂器名稱","有輪子的東西","早餐店菜單","冰淇淋或飲料口味","黃色的東西","昆蟲名稱","家裡客廳有的東西","洗澡會用到的東西","文具用品","超級英雄或反派","職業名稱","有尾巴的動物","白色物品","甜的食物","烤肉會烤的食材","電影名稱","四個字的成語","身體部位","品牌名稱","玩具或桌遊","植物或花朵"],"teamChainWords":["營火晚會","烤肉派對","滿天星斗","防蚊液噴","月亮椅子","蛋捲桌子","自動充氣","手沖咖啡","冰涼啤酒","棉花糖烤","夜衝露營","高山雲海","蟲鳴鳥叫","帳篷搭好","天幕拉緊","營釘敲好","珍珠奶茶","臭豆腐香","鹽酥雞排","牛肉麵館","芒果刨冰","地瓜球脆","小籠湯包","滷肉飯碗","高鐵南下","環島旅行","溫泉泡湯","海邊戲水","夜市套圈","摩天輪轉","雲霄飛車","動物園區","一舉兩得","畫龍點睛","不可思議","全力以赴","心花怒放","手忙腳亂","天馬行空","大顯身手","千奇百怪","五花八門","水落石出","半途而廢","出口成章","四面八方","目瞪口呆","同心協力","百發百中","自言自語","見機行事","拔腿就跑","東張西望","破涕為笑","神氣活現","笑口常開","驚天動地","喜出望外","眼明手快","風和日麗","晴空萬里","雷聲大作","傾盆大雨","微風徐徐","睡到自然","吃飽喝足","玩到翻掉","笑到肚子","超級好吃","完全斷網","深山秘境","親子同樂","早睡早起","半夜打呼","宵夜泡麵","冰塊融化","手電筒光","螢火蟲飛","收帳曬乾","下次再來"],"pokerKit":[{"id":"neighbor","name":"害鄰居（印地安撲克）","emoji":"🤯","players":"3-10人","summary":"每個人把一張牌貼在額頭上，只看得到別人的牌、看不到自己的！","rules":["每人發 1 張牌，不看牌面直接貼在自己額頭上（數字朝外）。","大家看一圈別人額頭上的牌，依序決定「跟注」或「棄牌」— 數字最大的人贏！","進階規則：可宣告「誰的牌比我大/小」，或點數 1 (A) 最大、2 最小。","也可以玩『誰最小誰受罰』：每個人猜自己是不是最小的，可以有 1 次換牌機會！"],"tips":"超適合在營火旁笑成一團，小朋友拿到 2 還自信滿滿最爆笑！"},{"id":"suit_team","name":"花色找隊友","emoji":"🤝","players":"4-12人","summary":"紅黑或四花色分組，不准說出自己的花色，靠默契或提問找到隊友！","rules":["依人數挑出等量花色（例如紅心 vs 黑桃，或四花色各 2-3 張）每人發 1 張秘密看。","設定 90 秒自由走動聊天，不能直接講花色或顏色，但可以約定暗號或互相試探。","進階玩法：黑桃是『找同伴』、紅心是『混進人群裝隊友』，時間到站隊計分！"],"tips":"非常適合剛搭完帳篷、不同家庭之間的破冰活動！"},{"id":"wink_killer","name":"眨眼殺手","emoji":"😉","players":"5-12人","summary":"抽到 A（或鬼牌）的人是殺手！用眨眼暗殺別人，被眨到要 3 秒後優雅陣亡。","rules":["挑出 1 張黑桃 A 當殺手、1 張紅心 K 當偵探，其餘為平民，每人抽 1 張不公開。","所有人圍成一圈自然聊天，殺手只要對某人『偷偷眨眼』，那人就中招！","中招者心裡默數 3 秒後大喊「我陣亡了！」並亮牌退出。","活著的平民或偵探可以舉手『指認殺手』，抓對好人勝；殺手淘汰到剩 2 人則殺手勝！"],"tips":"晚上露營燈光微暗，眨眼超難抓、氣氛超級刺激！"},{"id":"mind_sync","name":"心靈同步（The Mind 撲克版）","emoji":"🧠","players":"2-8人","summary":"全員禁言！不能講話也不能比數字，靠眼神把大家的撲克牌由小到大依序打出。","rules":["使用同花色 1~13（或混牌並約定花色大小：梅花<方塊<紅心<黑桃）。","第 1 關每人發 1 張、第 2 關每人發 2 張… 依此類推。","全場不准開口或用手指暗示，覺得自己手上的牌是目前最小的人就直接拍出！","如果有人手上還有更小的牌，就扣 1 顆愛心並亮出所有更小的牌；全員無失誤出完就過關！"],"tips":"零道具門檻的超級神作，大人小孩都能瞬間進入心流！"},{"id":"secret_rank","name":"秘密階級（頭頂階級）","emoji":"👑","players":"4-10人","summary":"牌貼額頭，大家用對待「國王→平民→僕人」的態度跟你互動，猜猜自己是幾號？","rules":["每人發 1 張牌不看直接貼額頭：J/Q/K 是貴族大老、6~10 是普通朋友、A~5 是小弟小妹。","開始 2 分鐘營地派對自由聊天！遇到大牌要畢恭畢敬拍馬屁，遇到小牌可以禮貌敷衍或使喚。","時間到後，請大家依序猜出自己的階級區間（高/中/低），甚至精準排隊由大到小！"],"tips":"破冰神招！看著大人突然對拿到 K 的 4 歲小朋友鞠躬哈腰超好笑。"},{"id":"single_bluff","name":"單牌吹牛（One-Card Bluff）","emoji":"🃏","players":"3-8人","summary":"每人只有一張暗牌，輪流喊「我的點數比上家大」或直接吹牛喊更大點數！","rules":["每人發 1 張暗牌自己偷看（點數大小 2 < 3 < ... < K < A）。","首家喊出一個點數（可說真話也能吹牛，例如手上拿 4 卻喊「我拿 9！」）。","下家二選一：① 喊一個「更嚴格更大」的點數繼續傳；② 喊「抓！我不信！」直接開上家的牌。","開牌後：上家真的小於所喊點數 → 上家扣 1 分；上家沒吹牛（大於等於）→ 抓人者扣 1 分！"],"tips":"30 秒就學會、節奏極快，每一張臉都是心理戰！"}]};
+
+// ============================================================
+// 1. AudioEngine (Web Audio API 100% 離線合成音效 + iOS 解鎖)
+// ============================================================
+const AudioEngine = {
+  ctx: null,
+  muted: false,
+  init() {
+    try {
+      this.muted = localStorage.getItem('camping_assistant_muted') === '1';
+    } catch (e) {}
+    const unlock = () => {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    };
+    ['touchstart', 'pointerdown', 'click'].forEach(ev => {
+      document.addEventListener(ev, unlock, { passive: true });
+    });
+    this.updateMuteIcon();
+  },
+  toggleMute() {
+    this.muted = !this.muted;
+    try { localStorage.setItem('camping_assistant_muted', this.muted ? '1' : '0'); } catch (e) {}
+    this.updateMuteIcon();
+    if (!this.muted) this.play('click');
+  },
+  updateMuteIcon() {
+    const el = document.getElementById('btn-mute');
+    if (!el) return;
+    el.innerHTML = this.muted
+      ? '<span style="font-size:1.1rem">🔇</span>'
+      : '<span style="font-size:1.1rem">🔊</span>';
+    el.title = this.muted ? '音效已靜音（點擊開啟）' : '音效已開啟（點擊靜音）';
+  },
+  ensureCtx() {
+    if (this.muted) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  },
+  noise(dur = 0.55, vol = 0.35) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const bufferSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + dur);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    } catch (e) {}
+  },
+  play(name) {
+    if (this.muted) return;
+    switch (name) {
+      case 'click': this.tone(580, 0.055, 'triangle', 0.1); break;
+      case 'flip': this.tone(420, 0.07, 'sine', 0.12); this.tone(660, 0.07, 'sine', 0.1, 0.04); break;
+      case 'tick': this.tone(880, 0.045, 'square', 0.07); break;
+      case 'urgent': this.tone(1180, 0.06, 'sawtooth', 0.11); break;
+      case 'wheelTick': this.tone(720, 0.028, 'triangle', 0.08); break;
+      case 'warn': this.tone(520, 0.12, 'sawtooth', 0.12); this.tone(440, 0.14, 'sawtooth', 0.12, 0.13); break;
+      case 'bell': this.tone(1046, 0.25, 'sine', 0.16); this.tone(1318, 0.35, 'sine', 0.14, 0.12); break;
+      case 'success':
+        this.tone(523, 0.1, 'triangle', 0.14, 0);
+        this.tone(659, 0.1, 'triangle', 0.14, 0.08);
+        this.tone(784, 0.18, 'triangle', 0.16, 0.16);
+        break;
+      case 'fanfare':
+        this.tone(523, 0.11, 'triangle', 0.15, 0);
+        this.tone(659, 0.11, 'triangle', 0.15, 0.09);
+        this.tone(784, 0.11, 'triangle', 0.15, 0.18);
+        this.tone(1046, 0.32, 'triangle', 0.18, 0.28);
+        break;
+      case 'fail':
+        this.tone(330, 0.16, 'sawtooth', 0.14, 0);
+        this.tone(262, 0.22, 'sawtooth', 0.14, 0.16);
+        this.tone(196, 0.32, 'sawtooth', 0.14, 0.34);
+        break;
+      case 'boom':
+        this.noise(0.75, 0.45);
+        this.tone(110, 0.55, 'sawtooth', 0.28, 0);
+        this.tone(55, 0.7, 'sine', 0.32, 0.05);
+        break;
+    }
+  }
+};
+
+// ============================================================
+// 2. AppState (跨遊戲名單記憶 + 計時器/RAF 自動清理 + 共用工具)
+// ============================================================
+const DEFAULT_PLAYERS = ['爸爸', '媽媽', '小明', '小華', '阿強', '美美'];
+const STORAGE_KEY_PLAYERS = 'camping_assistant_players_v2';
+
+const AppState = {
+  currentView: 'lobby',
+  lobbyFilter: 'all',
+  lobbySearch: '',
+  activeTimers: new Set(),
+  activeRafs: new Set(),
+  players: [],
+
+  init() {
+    this.loadPlayers();
+  },
+  loadPlayers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_PLAYERS) || localStorage.getItem('camping_players');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length >= 2) {
+          this.players = parsed.map(x => String(x).trim()).filter(Boolean);
+          if (this.players.length >= 2) return;
+        }
+      }
+    } catch (e) {}
+    this.players = [...DEFAULT_PLAYERS];
+  },
+  savePlayers() {
+    try {
+      localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(this.players));
+    } catch (e) {}
+    const badge = document.getElementById('header-player-count');
+    if (badge) badge.textContent = this.players.length + '人';
+  },
+  addInterval(fn, ms) {
+    const id = setInterval(fn, ms);
+    const entry = { type: 'interval', id };
+    this.activeTimers.add(entry);
+    return entry;
+  },
+  addTimeout(fn, ms) {
+    const entry = { type: 'timeout', id: null };
+    entry.id = setTimeout(() => {
+      this.activeTimers.delete(entry);
+      fn();
+    }, ms);
+    this.activeTimers.add(entry);
+    return entry;
+  },
+  clearTimer(entry) {
+    if (!entry) return;
+    if (entry.type === 'interval') clearInterval(entry.id);
+    else clearTimeout(entry.id);
+    this.activeTimers.delete(entry);
+  },
+  addRaf(fn) {
+    const id = requestAnimationFrame((ts) => {
+      this.activeRafs.delete(id);
+      fn(ts);
+    });
+    this.activeRafs.add(id);
+    return id;
+  },
+  clearAllActive() {
+    this.activeTimers.forEach(t => {
+      if (t.type === 'interval') clearInterval(t.id);
+      else clearTimeout(t.id);
+    });
+    this.activeTimers.clear();
+    this.activeRafs.forEach(id => cancelAnimationFrame(id));
+    this.activeRafs.clear();
+  }
+};
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+function flashBoom() {
+  AudioEngine.play('boom');
+  if (navigator.vibrate) {
+    try { navigator.vibrate([220, 80, 350]); } catch (e) {}
+  }
+  const ov = document.getElementById('flash-overlay');
+  if (!ov) return;
+  ov.classList.remove('hidden', 'flash-boom');
+  void ov.offsetWidth;
+  ov.classList.add('flash-boom');
+  AppState.addTimeout(() => {
+    ov.classList.remove('flash-boom');
+    ov.classList.add('hidden');
+  }, 1150);
+}
+
+// ============================================================
+// 3. 通用 Modal 彈窗系統 & 跨遊戲玩家名單管理員
+// ============================================================
+const Modal = {
+  open(title, bodyHtml, footerHtml = '') {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this)Modal.close()">
+        <div class="modal-box">
+          <div class="modal-header">
+            <div class="font-bold text-base text-amber">${esc(title)}</div>
+            <button class="icon-btn" style="width:2rem;height:2rem;" onclick="Modal.close()" aria-label="關閉">✕</button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+          ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
+        </div>
+      </div>
+    `;
+    root.classList.remove('hidden');
+  },
+  close() {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = '';
+    root.classList.add('hidden');
+  },
+  rules(title, items) {
+    AudioEngine.play('click');
+    const html = '<div class="flex flex-col gap-2 text-sm text-sub">' +
+      items.map((x, i) => `<div class="list-row items-start"><span class="badge badge-amber shrink-0">${i + 1}</span><div class="flex-1">${esc(x)}</div></div>`).join('') +
+      '</div>';
+    this.open('📖 ' + title + ' — 玩法說明', html, '<button class="btn btn-primary btn-sm" onclick="Modal.close()">我知道了</button>');
+  }
+};
+
+function openRosterModal(onChanged) {
+  AudioEngine.play('click');
+  window._rosterOnChanged = onChanged || null;
+  renderRosterModalBody();
+}
+
+function renderRosterModalBody() {
+  const listHtml = AppState.players.map((p, idx) => `
+    <div class="list-row">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="badge badge-slate">${idx + 1}</span>
+        <span class="font-bold text-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p)}</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="btn btn-ghost btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterMove(${idx},-1)">▲</button>
+        <button class="btn btn-ghost btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterMove(${idx},1)">▼</button>
+        <button class="btn btn-rose btn-sm" style="padding:0.25rem 0.5rem;min-height:1.8rem;" onclick="rosterRemove(${idx})">刪</button>
+      </div>
+    </div>
+  `).join('');
+
+  const body = `
+    <div class="text-xs text-muted mb-2">名單會自動儲存在手機本機（localStorage），所有 16 款遊戲與轉盤共用！</div>
+    <div class="flex gap-2 mb-3">
+      <input id="roster-new-input" class="input flex-1" type="text" placeholder="輸入玩家名字或暱稱..." onkeydown="if(event.key==='Enter')rosterAdd()" />
+      <button class="btn btn-primary btn-sm shrink-0" onclick="rosterAdd()">＋ 新增</button>
+    </div>
+    <div class="flex flex-wrap gap-1 mb-3">
+      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(4)">快速 4 人</button>
+      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(6)">快速 6 人</button>
+      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(8)">快速 8 人</button>
+      <button class="btn btn-ghost btn-sm" onclick="rosterQuickSet(10)">快速 10 人</button>
+      <button class="btn btn-ghost btn-sm" onclick="rosterReset()">恢復預設</button>
+    </div>
+    <div class="flex flex-col gap-2">${listHtml}</div>
+  `;
+  Modal.open(`👥 跨遊戲玩家名單（目前 ${AppState.players.length} 人）`, body,
+    '<button class="btn btn-emerald btn-sm w-full" onclick="rosterDone()">✓ 完成並套用</button>');
+}
+
+function rosterAdd() {
+  const inp = document.getElementById('roster-new-input');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  // 支援逗號/頓號/空白一次批次新增
+  const parts = val.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+  parts.forEach(p => { if (AppState.players.length < 20) AppState.players.push(p); });
+  AppState.savePlayers();
+  AudioEngine.play('click');
+  renderRosterModalBody();
+}
+
+function rosterRemove(idx) {
+  if (AppState.players.length <= 2) {
+    AudioEngine.play('warn');
+    return;
+  }
+  AppState.players.splice(idx, 1);
+  AppState.savePlayers();
+  AudioEngine.play('click');
+  renderRosterModalBody();
+}
+
+function rosterMove(idx, dir) {
+  const ni = idx + dir;
+  if (ni < 0 || ni >= AppState.players.length) return;
+  [AppState.players[idx], AppState.players[ni]] = [AppState.players[ni], AppState.players[idx]];
+  AppState.savePlayers();
+  AudioEngine.play('click');
+  renderRosterModalBody();
+}
+
+function rosterQuickSet(n) {
+  AppState.players = Array.from({ length: n }, (_, i) => `玩家 ${i + 1}`);
+  AppState.savePlayers();
+  AudioEngine.play('click');
+  renderRosterModalBody();
+}
+
+function rosterReset() {
+  AppState.players = [...DEFAULT_PLAYERS];
+  AppState.savePlayers();
+  AudioEngine.play('click');
+  renderRosterModalBody();
+}
+
+function rosterDone() {
+  Modal.close();
+  AudioEngine.play('success');
+  if (typeof window._rosterOnChanged === 'function') {
+    window._rosterOnChanged();
+  } else if (AppState.currentView === 'lobby') {
+    renderLobby();
+  } else {
+    navigateTo(AppState.currentView);
+  }
+}
+
+function renderRosterBarHtml(minPlayers = 2) {
+  const ok = AppState.players.length >= minPlayers;
+  const chips = AppState.players.slice(0, 8).map(p => `<span class="chip">${esc(p)}</span>`).join('') +
+    (AppState.players.length > 8 ? `<span class="chip">+${AppState.players.length - 8}</span>` : '');
+  return `
+    <div class="card-sm">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="text-xs font-bold ${ok ? 'text-sub' : 'text-rose'}">
+          👥 目前玩家名單（${AppState.players.length} 人）${ok ? '' : `— 至少需 ${minPlayers} 人`}
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="openRosterModal()">✏️ 編輯名單</button>
+      </div>
+      <div class="flex flex-wrap gap-1">${chips}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 4. 共用防偷看發牌元件 (PassReveal)
+// ============================================================
+const PassReveal = {
+  state: null,
+  start(containerEl, { players, cards, title, subtitle, onComplete }) {
+    this.state = { containerEl, players, cards, title, subtitle, onComplete, idx: 0, shown: false };
+    this.render();
+  },
+  render() {
+    const s = this.state;
+    if (!s) return;
+    if (s.idx >= s.players.length) {
+      s.onComplete();
+      return;
+    }
+    const name = s.players[s.idx];
+    const card = s.cards[s.idx];
+    const progress = `${s.idx + 1} / ${s.players.length}`;
+    if (!s.shown) {
+      s.containerEl.innerHTML = `
+        <div class="card fade-in privacy-box">
+          <span class="badge badge-amber">防偷看發牌 ${progress}</span>
+          <div style="font-size:3rem;">📱</div>
+          <div class="text-sm text-muted">請將手機傳遞給</div>
+          <div class="text-3xl font-extrabold text-amber">${esc(name)}</div>
+          <div class="text-xs text-muted">${esc(s.subtitle || '確認周圍沒人偷看後，再點擊下方按鈕查看')}</div>
+          <button class="btn btn-primary btn-lg w-full mt-2 pulse-glow" onclick="PassReveal.reveal()">👀 我是 ${esc(name)}，查看秘密</button>
+        </div>
+      `;
+    } else {
+      s.containerEl.innerHTML = `
+        <div class="card-amber fade-in privacy-box">
+          <span class="badge badge-emerald">${esc(name)} 的專屬資訊（${progress}）</span>
+          <div class="w-full my-2">${card.html}</div>
+          <button class="btn btn-emerald btn-lg w-full mt-2" onclick="PassReveal.next()">
+            ${s.idx + 1 < s.players.length ? '🙈 記住了！隱藏並交給下一位' : '✅ 全部發牌完成！開始遊戲'}
+          </button>
+        </div>
+      `;
+    }
+  },
+  reveal() {
+    AudioEngine.play('flip');
+    this.state.shown = true;
+    this.render();
+  },
+  next() {
+    AudioEngine.play('click');
+    this.state.idx++;
+    this.state.shown = false;
+    this.render();
+  }
+};
+
+// ============================================================
+// 5. 遊戲目錄與導覽路由
+// ============================================================
+const GAME_CATALOG = [
+  { id: 'spyfall', name: '間諜危機', en: 'Spyfall', emoji: '🕵️', cat: 'phone', tag: '推理發牌', players: '4-10人', desc: '找出唯一不知道地點的間諜' },
+  { id: 'insider', name: '局內人', en: 'Insider', emoji: '👁️', cat: 'phone', tag: '推理發牌', players: '4-10人', desc: '猜出題目後揪出偷帶風向的內鬼' },
+  { id: 'undercover', name: '誰是臥底', en: 'Undercover', emoji: '🎭', cat: 'phone', tag: '經典派對', players: '3-12人', desc: '分類題庫＋白板＋投票淘汰判定' },
+  { id: 'wavelength', name: '波長', en: 'Wavelength', emoji: '📡', cat: 'phone', tag: '心靈默契', players: '2-12人', desc: '兩極光譜＋可拖曳指針靶心轉盤' },
+  { id: 'incan_gold', name: '印加寶藏', en: 'Incan Gold', emoji: '💎', cat: 'phone', tag: '風險決策', players: '3-10人', desc: '見好就收還是深入神廟？雙模式' },
+  { id: 'ito', name: 'Ito 數字共識', en: 'Ito', emoji: '🔢', cat: 'phone', tag: '合作默契', players: '3-10人', desc: '用比喻把秘密數字由小到大排隊' },
+  { id: 'pass_bomb', name: '傳炸彈接龍', en: 'Pass Bomb', emoji: '💣', cat: 'timer', tag: '計時反應', players: '3-12人', desc: '隨機暗雷＋震動閃紅燈引爆特效' },
+  { id: 'team_chain', name: '對抗接龍', en: 'AB Chain', emoji: '⚡', cat: 'timer', tag: '分隊對決', players: '4-12人', desc: 'AB隊各5詞・限4字諧音・雙計時' },
+  { id: 'bluffer', name: '誰在唬爛', en: 'Bluffer', emoji: '🤥', cat: 'poker', tag: '撲克配角', players: '3-10人', desc: '指定牌面說真話，抓出胡謅王' },
+  { id: 'secret_mission', name: '秘密任務大作戰', en: 'Missions', emoji: '🎯', cat: 'poker', tag: '撲克配角', players: '3-12人', desc: '邊聊天烤肉邊偷解營地微任務' },
+  { id: 'two_rooms', name: '兩房一彈極速版', en: '2R1B Fast', emoji: '🚪', cat: 'poker', tag: '撲克配角', players: '6-16人', desc: '紅黑牌分陣營・極速換人質倒數' },
+  { id: 'mini_avalon', name: '微縮阿瓦隆', en: 'Mini Avalon', emoji: '⚔️', cat: 'poker', tag: '撲克配角', players: '5-10人', desc: '防偷看梅林發牌＋秘密投票計票' },
+  { id: 'masquerade', name: '假面舞會吹牛版', en: 'Mascarade', emoji: '👑', cat: 'poker', tag: '撲克配角', players: '4-10人', desc: '撲克角色技能速查＋金幣計分板' },
+  { id: 'campfire_king', name: '營火大王＆幸運星', en: 'Camp King', emoji: '🔥', cat: 'poker', tag: '撲克配角', players: '3-12人', desc: '親子溫馨／派對雙模式營地指令' },
+  { id: 'poker_kit', name: '經典撲克主持包', en: '6-in-1 Kit', emoji: '🃏', cat: 'poker', tag: '6合1單牌', players: '3-12人', desc: '害鄰居・眨眼殺手・心靈同步等' },
+  { id: 'wheel', name: '萬用營地轉盤', en: 'Camp Wheel', emoji: '🎡', cat: 'tool', tag: '營地工具', players: '不限人數', desc: 'Canvas 物理轉盤・一鍵匯入名單' }
+];
+
+function navigateTo(viewId) {
+  AppState.clearAllActive();
+  Modal.close();
+  AppState.currentView = viewId;
+  const btnBack = document.getElementById('btn-back');
+  const titleEl = document.getElementById('header-title');
+  const subEl = document.getElementById('header-sub');
+
+  if (viewId === 'lobby') {
+    btnBack.classList.add('hidden');
+    titleEl.textContent = '🏕️ 露營桌遊助手';
+    subEl.textContent = '100% 純離線單檔・16 合 1';
+    renderLobby();
+  } else {
+    const meta = GAME_CATALOG.find(g => g.id === viewId);
+    btnBack.classList.remove('hidden');
+    titleEl.textContent = meta ? `${meta.emoji} ${meta.name}` : '遊戲';
+    subEl.textContent = meta ? `${meta.tag}・${meta.players}` : '';
+    const fn = GAMES[viewId];
+    if (fn) fn(document.getElementById('app-main'));
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function setLobbyFilter(cat) {
+  AudioEngine.play('click');
+  AppState.lobbyFilter = cat;
+  renderLobby();
+}
+
+function setLobbySearch(val) {
+  AppState.lobbySearch = val;
+  renderLobbyGrid();
+}
+
+function renderLobby() {
+  const main = document.getElementById('app-main');
+  const filters = [
+    { id: 'all', label: `全部 (${GAME_CATALOG.length})` },
+    { id: 'phone', label: '📱 純手機 (6)' },
+    { id: 'poker', label: '🃏 撲克配角 (7)' },
+    { id: 'timer', label: '⏱️ 計時反應 (2)' },
+    { id: 'tool', label: '🎡 工具 (1)' }
+  ];
+  main.innerHTML = `
+    <div class="fade-in flex flex-col gap-3">
+      ${renderRosterBarHtml(2)}
+      <div class="flex gap-2">
+        <input class="input flex-1" type="search" placeholder="🔍 搜尋遊戲名稱（例：臥底、阿瓦隆、接龍）"
+          value="${esc(AppState.lobbySearch)}" oninput="setLobbySearch(this.value)" />
+      </div>
+      <div class="pill-bar">
+        ${filters.map(f => `<button class="pill ${AppState.lobbyFilter === f.id ? 'active' : ''}" onclick="setLobbyFilter('${f.id}')">${f.label}</button>`).join('')}
+      </div>
+      <div id="lobby-grid" class="grid-2"></div>
+      <div class="card-dark text-center text-xs text-muted mt-2">
+        🌲 深山完全斷網可用・零外部資源・Web Audio 合成音效
+      </div>
+    </div>
+  `;
+  renderLobbyGrid();
+}
+
+function renderLobbyGrid() {
+  const grid = document.getElementById('lobby-grid');
+  if (!grid) return;
+  const q = AppState.lobbySearch.trim().toLowerCase();
+  const list = GAME_CATALOG.filter(g => {
+    const matchCat = AppState.lobbyFilter === 'all' || g.cat === AppState.lobbyFilter;
+    const matchQ = !q || g.name.toLowerCase().includes(q) || g.en.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  const badgeClass = { phone: 'badge-sky', poker: 'badge-amber', timer: 'badge-rose', tool: 'badge-emerald' };
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="card text-center text-sm text-muted" style="grid-column:1/-1;">找不到符合條件的遊戲，試試看清空搜尋條件。</div>';
+    return;
+  }
+  grid.innerHTML = list.map(g => `
+    <button class="game-card" onclick="AudioEngine.play('click');navigateTo('${g.id}')">
+      <div class="flex items-start justify-between gap-1">
+        <span class="game-emoji">${g.emoji}</span>
+        <span class="badge ${badgeClass[g.cat] || 'badge-slate'}">${esc(g.tag)}</span>
+      </div>
+      <div>
+        <div class="font-extrabold text-sm text-main">${esc(g.name)}</div>
+        <div class="text-xs text-muted mt-1" style="line-height:1.35;">${esc(g.desc)}</div>
+      </div>
+      <div class="text-xs text-amber font-semibold">${esc(g.players)}</div>
+    </button>
+  `).join('');
+}
+
+const GAMES = {};
+
+// ============================================================
+// GAME 1: 間諜危機 (Spyfall)
+// ============================================================
+GAMES.spyfall = function(root) {
+  const st = { spyCount: 1, minutes: 6, loc: null, assignments: [], timeLeft: 360, running: false, timer: null, crossed: new Set(), revealed: false };
+
+  function renderSetup() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(3)}
+        <div class="card flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">間諜人數</span>
+            <div class="stepper">
+              <button onclick="window._g.chgSpy(-1)">−</button>
+              <span id="sf-spy">${st.spyCount}</span>
+              <button onclick="window._g.chgSpy(1)">＋</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">討論倒數（分鐘）</span>
+            <div class="stepper">
+              <button onclick="window._g.chgMin(-1)">−</button>
+              <span id="sf-min">${st.minutes}</span>
+              <button onclick="window._g.chgMin(1)">＋</button>
+            </div>
+          </div>
+          <div class="text-xs text-muted">內建 ${DATA.spyfall.length} 個台灣生活與露營場景，每人各自擁有專屬職業。</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('間諜危機',['系統秘密抽選 1 個場景，所有平民都知道地點與各自職業，唯獨間諜不知道地點。','大家輪流互相提問（例：這裡適合帶小孩嗎？），問太露骨會被間諜猜出地點！','時間到或有人提議投票時，抓出間諜平民勝；若間諜隨時搶先猜對地點則間諜逆轉勝！'])">📖 規則</button>
+          <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🕵️ 開始發牌</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlay() {
+    const locGrid = DATA.spyfall.map((item, i) => {
+      const x = st.crossed.has(i);
+      return `<button class="btn btn-ghost btn-sm ${x ? 'line-through' : ''}" onclick="window._g.toggleLoc(${i})">${esc(item.loc)}</button>`;
+    }).join('');
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-amber text-center">
+          <div class="text-xs text-amber font-bold">問答推理倒數計時</div>
+          <div id="sf-clock" class="text-5xl font-extrabold font-mono my-2">${fmtTime(st.timeLeft)}</div>
+          <div class="flex gap-2 justify-center">
+            <button id="sf-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始計時'}</button>
+            <button class="btn btn-secondary btn-sm" onclick="window._g.addMin()">+1 分鐘</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-bold text-sm">🗺️ 所有可能地點速查（點擊劃掉排除）</div>
+            <span class="text-xs text-muted">${DATA.spyfall.length} 處</span>
+          </div>
+          <div class="grid-3">${locGrid}</div>
+        </div>
+        ${st.revealed ? `
+          <div class="card-rose fade-in">
+            <div class="font-extrabold text-base text-rose mb-2">🔍 真相揭曉！地點：${esc(st.loc.loc)}</div>
+            <div class="flex flex-col gap-1">
+              ${st.assignments.map(a => `
+                <div class="list-row">
+                  <span class="font-bold text-sm">${esc(a.player)}</span>
+                  <span class="badge ${a.isSpy ? 'badge-rose' : 'badge-emerald'}">${a.isSpy ? '🕵️ 間諜' : esc(a.role)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div class="flex gap-2">
+          <button class="btn btn-rose flex-1" onclick="window._g.reveal()">🔍 揭曉地點與間諜</button>
+          <button class="btn btn-secondary flex-1" onclick="window._g.reset()">🔄 再開一局</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    chgSpy(d) {
+      const max = Math.max(1, Math.min(3, Math.floor(AppState.players.length / 3)));
+      st.spyCount = Math.max(1, Math.min(max, st.spyCount + d));
+      document.getElementById('sf-spy').textContent = st.spyCount;
+      AudioEngine.play('click');
+    },
+    chgMin(d) {
+      st.minutes = Math.max(2, Math.min(15, st.minutes + d));
+      document.getElementById('sf-min').textContent = st.minutes;
+      AudioEngine.play('click');
+    },
+    start() {
+      if (AppState.players.length < 3) { openRosterModal(); return; }
+      st.loc = pickRandom(DATA.spyfall);
+      const roles = shuffle(st.loc.roles);
+      const spyIdx = new Set(shuffle(AppState.players.map((_, i) => i)).slice(0, st.spyCount));
+      st.assignments = AppState.players.map((p, i) => ({
+        player: p,
+        isSpy: spyIdx.has(i),
+        role: spyIdx.has(i) ? '間諜' : roles[i % roles.length]
+      }));
+      st.timeLeft = st.minutes * 60;
+      st.running = false;
+      st.crossed = new Set();
+      st.revealed = false;
+
+      const cards = st.assignments.map(a => ({
+        html: a.isSpy
+          ? `<div style="font-size:3rem;">🕵️</div>
+             <div class="text-2xl font-extrabold text-rose mt-1">你是間諜！</div>
+             <div class="text-sm text-sub mt-2">你不知道大家在哪裡！裝作很熟的樣子，從對話中偷聽並猜出地點。</div>`
+          : `<div style="font-size:2.5rem;">📍</div>
+             <div class="text-xs text-muted">秘密地點</div>
+             <div class="text-3xl font-extrabold text-amber my-1">${esc(st.loc.loc)}</div>
+             <div class="badge badge-emerald mt-2" style="font-size:0.9rem;padding:0.35rem 0.9rem;">你的職業：${esc(a.role)}</div>`
+      }));
+      PassReveal.start(root, {
+        players: AppState.players,
+        cards,
+        subtitle: '請確認沒人偷看螢幕再點擊',
+        onComplete: () => { AudioEngine.play('bell'); renderPlay(); }
+      });
+    },
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) {
+        AppState.clearTimer(st.timer);
+        st.running = false;
+      } else {
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.timeLeft--;
+          const el = document.getElementById('sf-clock');
+          if (el) el.textContent = fmtTime(st.timeLeft);
+          if (st.timeLeft <= 10 && st.timeLeft > 0) AudioEngine.play('urgent');
+          if (st.timeLeft <= 0) {
+            AppState.clearTimer(st.timer);
+            st.running = false;
+            flashBoom();
+            const btn = document.getElementById('sf-toggle');
+            if (btn) btn.textContent = '⏰ 時間到';
+          }
+        }, 1000);
+      }
+      const btn = document.getElementById('sf-toggle');
+      if (btn) btn.textContent = st.running ? '⏸ 暫停' : '▶ 繼續計時';
+    },
+    addMin() {
+      AudioEngine.play('click');
+      st.timeLeft += 60;
+      const el = document.getElementById('sf-clock');
+      if (el) el.textContent = fmtTime(st.timeLeft);
+    },
+    toggleLoc(i) {
+      AudioEngine.play('click');
+      if (st.crossed.has(i)) st.crossed.delete(i); else st.crossed.add(i);
+      renderPlay();
+    },
+    reveal() {
+      AudioEngine.play('fanfare');
+      AppState.clearTimer(st.timer);
+      st.running = false;
+      st.revealed = true;
+      renderPlay();
+    },
+    reset() {
+      AppState.clearAllActive();
+      renderSetup();
+    }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 2: 局內人 (Insider)
+// ============================================================
+GAMES.insider = function(root) {
+  const st = { minutes: 5, customWord: '', word: '', master: '', insider: '', phase: 1, totalSec: 300, leftSec: 300, elapsed: 0, running: false, timer: null, revealed: false };
+
+  function renderSetup() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(4)}
+        <div class="card flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">階段一猜詞限時（分鐘）</span>
+            <div class="stepper">
+              <button onclick="window._g.chgMin(-1)">−</button>
+              <span id="in-min">${st.minutes}</span>
+              <button onclick="window._g.chgMin(1)">＋</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-muted mb-1">自訂秘密題目（留空則從 ${DATA.insiderWords.length} 個內建詞庫隨機抽選）</div>
+            <input id="in-word" class="input" type="text" placeholder="例：烤棉花糖、睡袋..." value="${esc(st.customWord)}" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('局內人',['系統秘密分派 1 位主持人、1 位局內人，其餘為平民。只有主持人與局內人知道秘密題目！','階段一（猜詞）：所有人向主持人問「是／否／不知道」問題，在限時內猜出題目。局內人要偷偷引導大家猜中，卻不能太明顯！','階段二（抓內鬼）：猜中後立刻進入等時長倒數，大家討論並投票揪出誰是偷帶風向的「局內人」!'])">📖 規則</button>
+          <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">👁️ 發牌開始</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlay() {
+    const isP1 = st.phase === 1;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="${isP1 ? 'card-sky' : 'card-violet'} text-center">
+          <span class="badge ${isP1 ? 'badge-sky' : 'badge-violet'}">${isP1 ? '階段一：是非題猜詞' : '階段二：揪出局內人'}</span>
+          <div class="text-xs text-sub mt-2">本局主持人：<strong class="text-amber">${esc(st.master)}</strong>（只能回答 是 / 否 / 不知道）</div>
+          <div id="in-clock" class="text-5xl font-extrabold font-mono my-2">${fmtTime(st.leftSec)}</div>
+          <div class="flex gap-2 justify-center">
+            <button id="in-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始倒數'}</button>
+            ${isP1 ? `<button class="btn btn-emerald btn-sm" onclick="window._g.toPhase2()">🎉 猜中了！抓內鬼</button>` : ''}
+          </div>
+          ${!isP1 ? `<div class="text-xs text-muted mt-2">階段一耗時 ${fmtTime(st.elapsed)}，本階段限時相同！</div>` : ''}
+        </div>
+        ${st.revealed ? `
+          <div class="card-rose fade-in text-center">
+            <div class="text-xs text-muted">本局秘密題目</div>
+            <div class="text-3xl font-extrabold text-amber my-1">${esc(st.word)}</div>
+            <div class="divider"></div>
+            <div class="flex justify-center gap-3 mt-2">
+              <div><div class="text-xs text-muted">主持人</div><div class="font-bold text-sky">${esc(st.master)}</div></div>
+              <div><div class="text-xs text-muted">局內人</div><div class="font-extrabold text-rose text-lg">👁️ ${esc(st.insider)}</div></div>
+            </div>
+          </div>
+        ` : ''}
+        <div class="flex gap-2">
+          <button class="btn btn-rose flex-1" onclick="window._g.reveal()">🔍 揭曉局內人與題目</button>
+          <button class="btn btn-secondary flex-1" onclick="window._g.reset()">🔄 再來一局</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    chgMin(d) {
+      st.minutes = Math.max(2, Math.min(10, st.minutes + d));
+      document.getElementById('in-min').textContent = st.minutes;
+      AudioEngine.play('click');
+    },
+    start() {
+      if (AppState.players.length < 4) { openRosterModal(); return; }
+      const cw = (document.getElementById('in-word')?.value || '').trim();
+      st.customWord = cw;
+      st.word = cw || pickRandom(DATA.insiderWords);
+      const order = shuffle(AppState.players.map((_, i) => i));
+      const masterIdx = order[0];
+      const insiderIdx = order[1];
+      st.master = AppState.players[masterIdx];
+      st.insider = AppState.players[insiderIdx];
+      st.phase = 1;
+      st.totalSec = st.minutes * 60;
+      st.leftSec = st.totalSec;
+      st.elapsed = 0;
+      st.running = false;
+      st.revealed = false;
+
+      const cards = AppState.players.map((p, i) => {
+        if (i === masterIdx) {
+          return { html: `<div style="font-size:2.5rem;">🎙️</div><div class="text-xl font-extrabold text-sky">你是主持人</div><div class="text-xs text-muted mt-2">秘密題目</div><div class="text-3xl font-extrabold text-amber my-1">${esc(st.word)}</div><div class="text-xs text-sub">只能回答「是 / 否 / 不知道」</div>` };
+        }
+        if (i === insiderIdx) {
+          return { html: `<div style="font-size:2.5rem;">👁️</div><div class="text-xl font-extrabold text-rose">你是局內人！</div><div class="text-xs text-muted mt-2">秘密題目</div><div class="text-3xl font-extrabold text-amber my-1">${esc(st.word)}</div><div class="text-xs text-sub">偷偷引導大家猜中，但別被抓到！</div>` };
+        }
+        return { html: `<div style="font-size:2.5rem;">🙂</div><div class="text-2xl font-extrabold text-emerald mt-1">你是平民</div><div class="text-sm text-sub mt-2">認真向主持人提問猜出題目，並觀察誰問的問題「太剛好」像內鬼！</div>` };
+      });
+      PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('bell'); renderPlay(); } });
+    },
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) {
+        AppState.clearTimer(st.timer);
+        st.running = false;
+      } else {
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.leftSec--;
+          if (st.phase === 1) st.elapsed++;
+          const el = document.getElementById('in-clock');
+          if (el) el.textContent = fmtTime(st.leftSec);
+          if (st.leftSec <= 10 && st.leftSec > 0) AudioEngine.play('urgent');
+          if (st.leftSec <= 0) {
+            AppState.clearTimer(st.timer);
+            st.running = false;
+            flashBoom();
+          }
+        }, 1000);
+      }
+      const btn = document.getElementById('in-toggle');
+      if (btn) btn.textContent = st.running ? '⏸ 暫停' : '▶ 繼續倒數';
+    },
+    toPhase2() {
+      AudioEngine.play('success');
+      AppState.clearTimer(st.timer);
+      st.running = false;
+      st.phase = 2;
+      st.leftSec = Math.max(30, st.elapsed || 90);
+      renderPlay();
+    },
+    reveal() {
+      AudioEngine.play('fanfare');
+      AppState.clearTimer(st.timer);
+      st.running = false;
+      st.revealed = true;
+      renderPlay();
+    },
+    reset() { AppState.clearAllActive(); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 3: 誰在唬爛 (撲克配角)
+// ============================================================
+GAMES.bluffer = function(root) {
+  const st = { mode: 'poker', prompt: pickRandom(DATA.blufferPrompts), fact: pickRandom(DATA.blufferFacts), ruleCond: '', blufferIdx: -1, sec: 60, timer: null, running: false };
+  const pokerConds = [
+    '拿到「紅心 ♥️」的人說真話，其他人一律胡謅！',
+    '拿到「黑桃 ♠️」或「梅花 ♣️」的人說真話，紅牌全部瞎掰！',
+    '拿到「偶數（2,4,6,8,10,Q）」的人說真話，奇數全部唬爛！',
+    '拿到「7 以上（8~K, A）」的人說真話，7 以下現場編故事！',
+    '只有拿到「最大點數」的那 1 個人說真話，其他人全是戲精！',
+    '拿到「紅色（♥️♦️）」的人必須把故事講得像真的，但其實只能講假的！'
+  ];
+  st.ruleCond = pickRandom(pokerConds);
+
+  function render() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(3)}
+        <div class="grid-2">
+          <button class="btn ${st.mode === 'poker' ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('poker')">🃏 實體撲克模式</button>
+          <button class="btn ${st.mode === 'phone' ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('phone')">📱 純手機冷知識版</button>
+        </div>
+        ${st.mode === 'poker' ? `
+          <div class="card-amber">
+            <div class="badge badge-amber mb-2">步驟 1：每人抽 1 張暗牌（不公開）</div>
+            <div class="text-xs text-muted">本局真假條件</div>
+            <div class="font-extrabold text-base text-main mt-1">${esc(st.ruleCond)}</div>
+            <button class="btn btn-ghost btn-sm mt-2" onclick="window._g.rollCond()">🎲 換一個撲克條件</button>
+          </div>
+          <div class="card">
+            <div class="badge badge-sky mb-2">步驟 2：輪流針對以下主題講 30 秒故事</div>
+            <div class="font-bold text-lg text-amber my-2">${esc(st.prompt)}</div>
+            <button class="btn btn-secondary btn-sm" onclick="window._g.rollPrompt()">🎲 換一個聊天主題</button>
+          </div>
+        ` : `
+          <div class="card-violet">
+            <div class="badge badge-violet mb-2">冷知識唬爛王（免實體撲克）</div>
+            <div class="text-sm text-sub">系統會發牌給大家：除了 1 位「唬爛王」看到空白題目要瞎掰解釋外，其他人都會看到同一個奇葩冷知識的真相！</div>
+            <button class="btn btn-violet w-full mt-3" onclick="window._g.startPhone()">📱 開始防偷看發牌</button>
+          </div>
+        `}
+        <div class="card text-center">
+          <div class="text-xs text-muted">盤問與辯論倒數</div>
+          <div id="bf-clock" class="text-4xl font-extrabold font-mono my-1">${fmtTime(st.sec)}</div>
+          <div class="flex gap-2 justify-center mt-2">
+            <button class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始 60 秒盤問'}</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.resetTimer()">↺ 重置</button>
+            <button class="btn btn-ghost btn-sm" onclick="Modal.rules('誰在唬爛',['撲克模式：每人抽一張撲克牌自己看，依螢幕條件決定自己這局要講真話還是現場唬爛。','大家輪流講故事並互相拷問，最後一起投票抓誰在唬爛，全部亮牌驗證！','純手機冷知識版：只有 1 位唬爛王不知道解釋，其他人輪流講出真實原因，抓出胡說八道的那個人！'])">📖 規則</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    setMode(m) { AudioEngine.play('click'); st.mode = m; render(); },
+    rollCond() { AudioEngine.play('flip'); st.ruleCond = pickRandom(pokerConds); render(); },
+    rollPrompt() { AudioEngine.play('flip'); st.prompt = pickRandom(DATA.blufferPrompts); render(); },
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
+      else {
+        if (st.sec <= 0) st.sec = 60;
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.sec--;
+          const el = document.getElementById('bf-clock');
+          if (el) el.textContent = fmtTime(st.sec);
+          if (st.sec <= 5 && st.sec > 0) AudioEngine.play('urgent');
+          if (st.sec <= 0) { AppState.clearTimer(st.timer); st.running = false; AudioEngine.play('bell'); render(); }
+        }, 1000);
+      }
+      render();
+    },
+    resetTimer() { AppState.clearTimer(st.timer); st.running = false; st.sec = 60; render(); },
+    startPhone() {
+      if (AppState.players.length < 3) { openRosterModal(); return; }
+      st.fact = pickRandom(DATA.blufferFacts);
+      st.blufferIdx = Math.floor(Math.random() * AppState.players.length);
+      const cards = AppState.players.map((p, i) => ({
+        html: i === st.blufferIdx
+          ? `<div style="font-size:2.6rem;">🤥</div>
+             <div class="text-2xl font-extrabold text-rose">你是唬爛王！</div>
+             <div class="text-xs text-muted mt-2">題目：${esc(st.fact.title)}</div>
+             <div class="text-sm text-sub mt-2">你不知道背後原因！等一下大家討論「為什麼會這樣」時，請一本正經地胡說八道！</div>`
+          : `<div style="font-size:2.6rem;">🧠</div>
+             <div class="text-lg font-extrabold text-emerald">你知道真相</div>
+             <div class="text-base font-bold text-amber mt-2">${esc(st.fact.title)}</div>
+             <div class="text-sm text-main mt-2 card-dark">${esc(st.fact.detail)}</div>`
+      }));
+      PassReveal.start(root, {
+        players: AppState.players,
+        cards,
+        onComplete: () => {
+          AudioEngine.play('bell');
+          root.innerHTML = `
+            <div class="fade-in flex flex-col gap-3">
+              <div class="card-amber text-center">
+                <span class="badge badge-amber">冷知識討論題目</span>
+                <div class="text-xl font-extrabold text-main my-2">${esc(st.fact.title)}</div>
+                <div class="text-xs text-sub">請大家輪流解釋原因，抓出完全不知道真相、正在瞎掰的唬爛王！</div>
+              </div>
+              <div id="bf-ans"></div>
+              <div class="flex gap-2">
+                <button class="btn btn-rose flex-1" onclick="window._g.revealPhone()">🔍 揭曉唬爛王</button>
+                <button class="btn btn-secondary flex-1" onclick="window._g.startPhone()">🔄 再玩一局</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="window._g.setMode('phone')">← 回到設定</button>
+            </div>
+          `;
+        }
+      });
+    },
+    revealPhone() {
+      AudioEngine.play('fanfare');
+      const box = document.getElementById('bf-ans');
+      if (box) {
+        box.innerHTML = `<div class="card-rose fade-in text-center"><div class="text-xs text-muted">本局唬爛王</div><div class="text-2xl font-extrabold text-rose my-1">🤥 ${esc(AppState.players[st.blufferIdx])}</div><div class="text-xs text-sub mt-2">真相：${esc(st.fact.detail)}</div></div>`;
+      }
+    }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 4: 秘密任務大作戰 (撲克配角)
+// ============================================================
+GAMES.secret_mission = function(root) {
+  const st = { missions: [], scores: {}, started: false };
+
+  function renderSetup() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(3)}
+        <div class="card-emerald">
+          <div class="font-bold text-base text-emerald mb-1">🎯 邊烤肉邊玩的營地微任務</div>
+          <div class="text-sm text-sub">系統會從 ${DATA.secretMissions.length} 個安全有趣的營地任務中，替每位玩家秘密分配 1 個專屬任務（也可搭配撲克牌 1~13 對應編號）。完成任務即可得分！</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('秘密任務大作戰',['每位玩家透過防偷看發牌領取 1 個專屬「秘密營地任務」。','接下來 20~30 分鐘的自由聊天、烤肉或玩其他桌遊期間，偷偷想辦法達成任務！','達成後可向主持人宣告得分（+1分），並立刻補抽下一個新任務；若被別人看穿猜中任務則失敗換新任務！'])">📖 規則</button>
+          <button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🎯 開始秘密派發任務</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBoard() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-amber text-center">
+          <div class="font-extrabold text-base text-amber">🎯 任務進行中！</div>
+          <div class="text-xs text-sub mt-1">達成任務時點擊玩家右側「+1 達成並換新任務」，或點擊「偷看」複習自己的任務。</div>
+        </div>
+        <div class="flex flex-col gap-2">
+          ${st.missions.map((m, i) => `
+            <div class="list-row">
+              <div class="min-w-0">
+                <div class="font-bold text-sm">${esc(m.player)} <span class="badge badge-amber">${m.score} 分</span></div>
+                <div class="text-xs text-muted">撲克代號：${m.cardCode}</div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button class="btn btn-ghost btn-sm" onclick="window._g.peek(${i})">👀 偷看</button>
+                <button class="btn btn-emerald btn-sm" onclick="window._g.complete(${i})">✓ 達成+1</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-secondary w-full" onclick="window._g.startDeal()">🔄 重新洗牌派發全員任務</button>
+      </div>
+    `;
+  }
+
+  window._g = {
+    startDeal() {
+      if (AppState.players.length < 3) { openRosterModal(); return; }
+      const pool = shuffle(DATA.secretMissions);
+      const codes = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+      st.missions = AppState.players.map((p, i) => ({
+        player: p,
+        cardCode: codes[i % codes.length],
+        mission: pool[i % pool.length],
+        score: st.scores[p] || 0
+      }));
+      const cards = st.missions.map(m => ({
+        html: `<div style="font-size:2.6rem;">🎯</div>
+               <div class="badge badge-slate">對應撲克代號：${m.cardCode}</div>
+               <div class="text-xs text-muted mt-2">你的秘密任務</div>
+               <div class="text-xl font-extrabold text-amber my-2">${esc(m.mission)}</div>
+               <div class="text-xs text-sub">別讓別人發現你在刻意解任務！</div>`
+      }));
+      PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('success'); st.started = true; renderBoard(); } });
+    },
+    peek(i) {
+      AudioEngine.play('flip');
+      const m = st.missions[i];
+      Modal.open(`🔒 ${m.player} 的秘密任務`,
+        `<div class="text-center py-2"><div class="text-xs text-muted mb-2">確認只有 ${esc(m.player)} 本人在看螢幕！</div><div class="card-amber text-lg font-extrabold text-amber">${esc(m.mission)}</div></div>`,
+        `<button class="btn btn-ghost btn-sm" onclick="window._g.reroll(${i})">🎲 換一題</button><button class="btn btn-primary btn-sm" onclick="Modal.close()">隱藏關閉</button>`);
+    },
+    reroll(i) {
+      AudioEngine.play('flip');
+      st.missions[i].mission = pickRandom(DATA.secretMissions);
+      this.peek(i);
+    },
+    complete(i) {
+      AudioEngine.play('fanfare');
+      const m = st.missions[i];
+      m.score++;
+      st.scores[m.player] = m.score;
+      const oldMission = m.mission;
+      m.mission = pickRandom(DATA.secretMissions.filter(x => x !== oldMission));
+      renderBoard();
+      Modal.open(`🎉 ${m.player} 任務達成！`,
+        `<div class="text-center"><div class="text-xs text-muted">剛剛完成的任務</div><div class="font-bold text-emerald my-2">「${esc(oldMission)}」</div><div class="text-sm text-sub">目前累積 <strong class="text-amber">${m.score} 分</strong>！請本人點擊下方領取下一個秘密任務。</div></div>`,
+        `<button class="btn btn-primary btn-sm w-full" onclick="Modal.close();window._g.peek(${i})">👀 查看我的新任務</button>`);
+    }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 5: 兩房一彈極速版 (Two Rooms and a Boom Fast)
+// ============================================================
+GAMES.two_rooms = function(root) {
+  const st = { round: 1, roundTimes: [180, 120, 60], sec: 180, running: false, timer: null, assignments: [], useGambler: false, revealed: false };
+
+  function hostageCount(n, r) {
+    if (n <= 10) return 1;
+    return r === 1 ? 2 : 1;
+  }
+
+  function renderSetup() {
+    const n = AppState.players.length;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(6)}
+        <div class="card flex flex-col gap-3">
+          <div class="text-sm text-sub">露營極速 3 回合版（3 分鐘 → 2 分鐘 → 1 分鐘）。將人群分成「營火區」與「天幕區」兩邊！</div>
+          <label class="list-row" style="cursor:pointer;">
+            <div>
+              <div class="font-bold text-sm">🃏 加入灰隊「賭徒」（適合奇數人數）</div>
+              <div class="text-xs text-muted">最後猜中紅隊還是藍隊獲勝就獨贏</div>
+            </div>
+            <input type="checkbox" ${st.useGambler ? 'checked' : ''} onchange="window._g.toggleGambler(this.checked)" style="width:1.25rem;height:1.25rem;accent-color:#f59e0b;" />
+          </label>
+          <div class="card-dark text-xs text-sub">
+            <div>🔵 <strong>藍隊目標</strong>：3 回合結束時，讓「總統」跟「炸彈客」在<strong>不同房間</strong>。</div>
+            <div class="mt-1">🔴 <strong>紅隊目標</strong>：3 回合結束時，讓「炸彈客」跟「總統」在<strong>同一個房間</strong>！</div>
+            <div class="mt-1 text-amber">💡 也可直接使用實體紅/黑撲克牌（紅心A=炸彈客、黑桃A=總統），直接跳過發牌使用下方計時器！</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="window._g.skipDeal()">⏱️ 純開計時器</button>
+          <button class="btn btn-rose flex-1" style="flex:1.6;" onclick="window._g.startDeal()">📱 手機秘密發牌</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlay() {
+    const hc = hostageCount(AppState.players.length, st.round);
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-rose text-center">
+          <div class="flex justify-center gap-2 mb-2">
+            ${[1,2,3].map(r => `<button class="pill ${st.round === r ? 'active' : ''}" onclick="window._g.setRound(${r})">第 ${r} 回合 (${st.roundTimes[r-1]/60}分)</button>`).join('')}
+          </div>
+          <div id="tr-clock" class="text-5xl font-extrabold font-mono my-2">${fmtTime(st.sec)}</div>
+          <div class="text-xs text-amber font-bold mb-3">本回合結束每房需派出 ${hc} 名人質互換！</div>
+          <div class="flex gap-2 justify-center">
+            <button id="tr-toggle" class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始本回合'}</button>
+            <button class="btn btn-secondary btn-sm" onclick="window._g.nextRound()">${st.round < 3 ? '➡ 下一回合' : '💥 結束揭曉'}</button>
+          </div>
+        </div>
+        <div class="card text-xs text-sub flex flex-col gap-1">
+          <div class="font-bold text-main text-sm mb-1">🎙️ 主持人流程口訣</div>
+          <div>1. 玩家自由分成兩區（房間 A / 房間 B），可私下展示「顏色」或「完整身分」。</div>
+          <div>2. 每區選出一位「領袖」，時間到時領袖必須指定 <strong>${hc} 位人質</strong> 走到另一區。</div>
+          <div>3. 第 3 回合人質交換完畢後，立刻檢查「總統」與「炸彈客」是否同房！</div>
+        </div>
+        ${st.assignments.length && st.revealed ? `
+          <div class="card fade-in">
+            <div class="font-bold text-sm text-amber mb-2">🔍 全員身分揭曉</div>
+            <div class="flex flex-col gap-1">
+              ${st.assignments.map(a => `<div class="list-row"><span class="font-bold text-sm">${esc(a.player)}</span><span class="badge ${a.cls}">${esc(a.role)}</span></div>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div class="flex gap-2">
+          ${st.assignments.length ? `<button class="btn btn-rose flex-1" onclick="window._g.reveal()">🔍 揭曉全員身分</button>` : ''}
+          <button class="btn btn-secondary flex-1" onclick="window._g.reset()">🔄 重新開局</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    toggleGambler(v) { st.useGambler = v; },
+    startDeal() {
+      if (AppState.players.length < 4) { openRosterModal(); return; }
+      const n = AppState.players.length;
+      const roles = [
+        { role: '🔵 藍隊總統', cls: 'badge-sky', desc: '你的命最重要！躲開紅隊炸彈客，最後在不同房間就贏了！' },
+        { role: '🔴 紅隊炸彈客', cls: 'badge-rose', desc: '設法在最後一回合結束時，跟「藍隊總統」待在同一個房間引爆！' }
+      ];
+      let remain = n - 2;
+      if (st.useGambler && remain >= 1) {
+        roles.push({ role: '⚪ 灰隊賭徒', cls: 'badge-slate', desc: '最後揭曉前，猜中紅隊還是藍隊獲勝，你就直接勝利！' });
+        remain--;
+      }
+      for (let i = 0; i < remain; i++) {
+        if (i % 2 === 0) roles.push({ role: '🔵 藍隊隊員', cls: 'badge-sky', desc: '保護你們的總統，別讓炸彈客混進總統的房間！' });
+        else roles.push({ role: '🔴 紅隊隊員', cls: 'badge-rose', desc: '幫你們的炸彈客打探總統位置，並送炸彈客過去！' });
+      }
+      const shuffled = shuffle(roles);
+      st.assignments = AppState.players.map((p, i) => ({ player: p, ...shuffled[i] }));
+      st.round = 1; st.sec = st.roundTimes[0]; st.running = false; st.revealed = false;
+      const cards = st.assignments.map(a => ({
+        html: `<div class="text-3xl font-extrabold my-2">${esc(a.role)}</div>
+               <div class="text-sm text-sub card-dark mt-2">${esc(a.desc)}</div>`
+      }));
+      PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('bell'); renderPlay(); } });
+    },
+    skipDeal() {
+      AudioEngine.play('click');
+      st.assignments = []; st.round = 1; st.sec = st.roundTimes[0]; st.running = false; st.revealed = false;
+      renderPlay();
+    },
+    setRound(r) {
+      AudioEngine.play('click');
+      AppState.clearTimer(st.timer);
+      st.running = false; st.round = r; st.sec = st.roundTimes[r - 1];
+      renderPlay();
+    },
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
+      else {
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.sec--;
+          const el = document.getElementById('tr-clock');
+          if (el) el.textContent = fmtTime(st.sec);
+          if (st.sec <= 10 && st.sec > 0) AudioEngine.play('urgent');
+          if (st.sec <= 0) {
+            AppState.clearTimer(st.timer);
+            st.running = false;
+            flashBoom();
+            renderPlay();
+          }
+        }, 1000);
+      }
+      renderPlay();
+    },
+    nextRound() {
+      if (st.round < 3) this.setRound(st.round + 1);
+      else { flashBoom(); st.revealed = true; renderPlay(); }
+    },
+    reveal() { AudioEngine.play('fanfare'); st.revealed = true; renderPlay(); },
+    reset() { AppState.clearAllActive(); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 6: 微縮阿瓦隆抓內鬼 (Mini Avalon)
+// ============================================================
+GAMES.mini_avalon = function(root) {
+  const QUEST_TABLE = {
+    5: [2, 3, 2, 3, 3],
+    6: [2, 3, 4, 3, 4],
+    7: [2, 3, 3, 4, 4],
+    8: [3, 4, 4, 5, 5],
+    9: [3, 4, 4, 5, 5],
+    10: [3, 4, 4, 5, 5]
+  };
+  const EVIL_COUNT = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
+  const st = { assignments: [], results: [null, null, null, null, null], curQ: 0, voting: null, revealed: false };
+
+  function renderSetup() {
+    const n = AppState.players.length;
+    const clamped = Math.max(5, Math.min(10, n));
+    const evils = EVIL_COUNT[clamped];
+    const goods = clamped - evils;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(5)}
+        <div class="card">
+          <div class="font-bold text-sm text-amber mb-2">⚔️ 自動陣營配置（支援 5–10 人）</div>
+          <div class="grid-2 text-center">
+            <div class="card-dark"><div class="text-xs text-muted">好人陣營</div><div class="text-xl font-extrabold text-sky">${goods} 人</div><div class="text-xs text-sub">梅林＋亞瑟忠臣</div></div>
+            <div class="card-dark"><div class="text-xs text-muted">壞人陣營</div><div class="text-xl font-extrabold text-rose">${evils} 人</div><div class="text-xs text-sub">刺客＋莫德雷德爪牙</div></div>
+          </div>
+          <div class="text-xs text-muted mt-2">✨ 內建「手機秘密任務投票器」，免帶成功/破壞任務卡，防偷看傳一輪直接開票！</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('微縮阿瓦隆',['系統秘密發牌：梅林可以看到所有壞人名單，但不能暴露自己，否則最後會被刺客暗殺逆轉！','每回合由隊長提名指定人數出任務，半數以上同意即出隊。','點擊「秘密任務投票」，讓出隊成員輪流點擊「成功」或「破壞」（好人只能按成功），開票零破壞即任務成功！','五戰三勝：好人先拿 3 勝進入刺客猜梅林階段；壞人先拿 3 敗則直接獲勝。'])">📖 規則</button>
+          <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">⚔️ 開始秘密發牌</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBoard() {
+    const n = Math.max(5, Math.min(10, st.assignments.length));
+    const qSizes = QUEST_TABLE[n];
+    const goodWins = st.results.filter(r => r === 'good').length;
+    const evilWins = st.results.filter(r => r === 'evil').length;
+    const needTwoFails = (n >= 7 && st.curQ === 3);
+
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-amber">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-sm">五局任務進度</span>
+            <span class="text-xs font-bold"><span class="text-sky">好人 ${goodWins}</span> : <span class="text-rose">壞人 ${evilWins}</span></span>
+          </div>
+          <div class="flex gap-2 justify-between">
+            ${qSizes.map((sz, i) => {
+              const r = st.results[i];
+              const cls = r === 'good' ? 'btn-sky' : r === 'evil' ? 'btn-rose' : (i === st.curQ ? 'btn-primary' : 'btn-ghost');
+              return `<button class="btn ${cls} flex-1 flex-col" style="padding:0.4rem 0.2rem;gap:0.1rem;" onclick="window._g.selectQ(${i})">
+                <span class="text-xs">局${i+1}</span>
+                <span class="text-base font-extrabold">${r === 'good' ? '🛡️' : r === 'evil' ? '💀' : sz + '人'}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${needTwoFails ? `<div class="text-xs text-amber text-center mt-2">⚠️ 第 4 局需「2 張破壞」才會失敗！</div>` : ''}
+        </div>
+
+        ${goodWins >= 3 ? `<div class="card-sky text-center"><div class="text-lg font-extrabold text-sky">🛡️ 好人達成 3 次成功！</div><div class="text-xs text-sub mt-1">進入最終「刺客暗殺梅林」環節：壞人討論指認梅林，猜對則壞人逆轉勝！</div></div>` : ''}
+        ${evilWins >= 3 ? `<div class="card-rose text-center"><div class="text-lg font-extrabold text-rose">💀 壞人達成 3 次破壞，邪惡陣營獲勝！</div></div>` : ''}
+
+        <div class="card text-center">
+          <div class="text-sm font-bold mb-1">第 ${st.curQ + 1} 局任務（需派出 <span class="text-amber">${qSizes[st.curQ]}</span> 名成員）</div>
+          <div class="text-xs text-muted mb-3">選出隊員後，用手機依序傳給這 ${qSizes[st.curQ]} 位隊員進行秘密投票</div>
+          <button class="btn btn-emerald btn-lg w-full" onclick="window._g.startVote(${qSizes[st.curQ]})">🗳️ 開始本局秘密投票（${qSizes[st.curQ]} 人）</button>
+        </div>
+
+        ${st.revealed ? `
+          <div class="card-rose fade-in">
+            <div class="font-bold text-sm text-rose mb-2">🔍 全員身分揭曉</div>
+            <div class="flex flex-col gap-1">
+              ${st.assignments.map(a => `<div class="list-row"><span class="font-bold text-sm">${esc(a.player)}</span><span class="badge ${a.evil ? 'badge-rose' : 'badge-sky'}">${esc(a.role)}</span></div>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="flex gap-2">
+          <button class="btn btn-rose flex-1" onclick="window._g.reveal()">🔍 揭曉全員身分</button>
+          <button class="btn btn-secondary flex-1" onclick="window._g.reset()">🔄 重新開局</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderVote() {
+    const v = st.voting;
+    if (v.done >= v.total) {
+      const n = Math.max(5, Math.min(10, st.assignments.length));
+      const need2 = (n >= 7 && st.curQ === 3);
+      const failed = need2 ? v.fails >= 2 : v.fails >= 1;
+      st.results[st.curQ] = failed ? 'evil' : 'good';
+      if (st.curQ < 4) st.curQ++;
+      AudioEngine.play(failed ? 'fail' : 'fanfare');
+      root.innerHTML = `
+        <div class="${failed ? 'card-rose' : 'card-sky'} fade-in text-center p-5">
+          <div style="font-size:3rem;">${failed ? '💀' : '🛡️'}</div>
+          <div class="text-2xl font-extrabold my-2">${failed ? '任務被破壞失敗！' : '任務完美成功！'}</div>
+          <div class="flex justify-center gap-4 my-3">
+            <div class="card-dark px-3 py-2"><div class="text-xs text-muted">成功票</div><div class="text-2xl font-extrabold text-sky">${v.total - v.fails}</div></div>
+            <div class="card-dark px-3 py-2"><div class="text-xs text-muted">破壞票</div><div class="text-2xl font-extrabold text-rose">${v.fails}</div></div>
+          </div>
+          <button class="btn btn-primary w-full mt-2" onclick="window._g.backToBoard()">繼續下一局</button>
+        </div>
+      `;
+      return;
+    }
+    root.innerHTML = `
+      <div class="card fade-in privacy-box">
+        <span class="badge badge-amber">秘密任務投票：第 ${v.done + 1} / ${v.total} 位隊員</span>
+        <div class="text-lg font-extrabold text-main">請出任務的隊員秘密點擊</div>
+        <div class="text-xs text-muted">好人請務必點「任務成功」；壞人可自由選擇！</div>
+        <div class="grid-2 w-full mt-3">
+          <button class="btn btn-sky btn-lg" onclick="window._g.castVote(false)">🛡️ 任務成功</button>
+          <button class="btn btn-rose btn-lg" onclick="window._g.castVote(true)">💀 暗中破壞</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    start() {
+      const players = AppState.players.slice(0, 10);
+      if (players.length < 5) { openRosterModal(); return; }
+      const n = players.length;
+      const evilCnt = EVIL_COUNT[n];
+      const roles = [{ role: '🧙 梅林（好人）', evil: false, merlin: true }];
+      for (let i = 1; i < n - evilCnt; i++) roles.push({ role: '🛡️ 亞瑟忠臣（好人）', evil: false });
+      roles.push({ role: '🗡️ 刺客（壞人）', evil: true });
+      for (let i = 1; i < evilCnt; i++) roles.push({ role: '💀 壞人爪牙', evil: true });
+      const shuffled = shuffle(roles);
+      st.assignments = players.map((p, i) => ({ player: p, ...shuffled[i] }));
+      const evilNames = st.assignments.filter(a => a.evil).map(a => a.player);
+      st.results = [null, null, null, null, null];
+      st.curQ = 0; st.revealed = false;
+
+      const cards = st.assignments.map(a => {
+        let extra = '幫助好人完成 3 次任務，並小心隱藏梅林！';
+        if (a.merlin) extra = `你知道所有壞人是：<br><strong class="text-rose text-base">${evilNames.map(esc).join('、')}</strong><br><span class="text-xs text-muted">千萬別太明顯以免被刺客暗殺！</span>`;
+        else if (a.evil) extra = `你的壞人隊友（含自己）：<br><strong class="text-rose text-base">${evilNames.map(esc).join('、')}</strong>`;
+        return {
+          html: `<div class="text-2xl font-extrabold ${a.evil ? 'text-rose' : 'text-sky'} my-2">${esc(a.role)}</div>
+                 <div class="card-dark text-sm text-sub mt-2">${extra}</div>`
+        };
+      });
+      PassReveal.start(root, { players, cards, onComplete: () => { AudioEngine.play('bell'); renderBoard(); } });
+    },
+    selectQ(i) { AudioEngine.play('click'); st.curQ = i; renderBoard(); },
+    startVote(total) { AudioEngine.play('click'); st.voting = { total, done: 0, fails: 0 }; renderVote(); },
+    castVote(isFail) {
+      AudioEngine.play('flip');
+      st.voting.done++;
+      if (isFail) st.voting.fails++;
+      renderVote();
+    },
+    backToBoard() { AudioEngine.play('click'); renderBoard(); },
+    reveal() { AudioEngine.play('fanfare'); st.revealed = true; renderBoard(); },
+    reset() { AppState.clearAllActive(); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 7: 假面舞會吹牛版 (Mascarade + 撲克配角)
+// ============================================================
+GAMES.masquerade = function(root) {
+  const st = { coins: {}, court: 0 };
+  AppState.players.forEach(p => { st.coins[p] = 6; });
+
+  function render() {
+    AppState.players.forEach(p => { if (st.coins[p] == null) st.coins[p] = 6; });
+    const winner = AppState.players.find(p => st.coins[p] >= 13);
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${winner ? `<div class="card-emerald text-center"><div class="text-xl font-extrabold text-emerald">🏆 ${esc(winner)} 率先達到 13 金幣獲勝！</div></div>` : ''}
+        <div class="card-amber flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted">⚖️ 法院罰金池（法官專屬收割）</div>
+            <div class="text-2xl font-extrabold text-amber">${st.court} 金幣</div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn btn-secondary btn-sm" onclick="window._g.chgCourt(1)">+1罰金</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.chgCourt(-st.court)">清空</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-sm">💰 玩家金幣計分板（起手 6 幣，13 幣勝）</span>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.resetCoins()">↺ 重置</button>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${AppState.players.map((p, idx) => `
+              <div class="list-row">
+                <span class="font-bold text-sm">${esc(p)}</span>
+                <div class="flex items-center gap-2">
+                  <button class="btn btn-rose btn-sm" style="padding:0.2rem 0.55rem;min-height:1.9rem;" onclick="window._g.chgCoin(${idx},-1)">−1</button>
+                  <span class="font-extrabold font-mono text-amber" style="min-width:2.2rem;text-align:center;">${st.coins[p]}</span>
+                  <button class="btn btn-emerald btn-sm" style="padding:0.2rem 0.55rem;min-height:1.9rem;" onclick="window._g.chgCoin(${idx},1)">+1</button>
+                  <button class="btn btn-primary btn-sm" style="padding:0.2rem 0.5rem;min-height:1.9rem;" onclick="window._g.chgCoin(${idx},2)">+2</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-sm">🎭 撲克牌角色技能速查表</span>
+            <button class="btn btn-ghost btn-sm" onclick="Modal.rules('假面舞會吹牛版',['用實體撲克牌 A~8 對應下方角色，每人 1 張暗牌蓋在面前，起始各 6 金幣。','輪到你時三選一：① 偷偷看自己牌；② 把自己跟別人的牌拿到桌下「偷換（或不換）」再放回；③ 直接宣告「我是某某角色！」發動技能！','若有人質疑並喊「我才是！」，兩人同時翻牌：是真的就發動技能，吹牛失敗者罰 1 金幣進法院罰金池！'])">📖 規則</button>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${DATA.masqueradeRoles.map(r => `
+              <div class="list-row items-start">
+                <span class="badge badge-amber shrink-0">${r.card} ${r.icon} ${r.name}</span>
+                <span class="text-xs text-sub flex-1">${esc(r.power)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    chgCoin(idx, d) {
+      const p = AppState.players[idx];
+      st.coins[p] = Math.max(0, (st.coins[p] || 0) + d);
+      AudioEngine.play(st.coins[p] >= 13 ? 'fanfare' : 'click');
+      render();
+    },
+    chgCourt(d) {
+      st.court = Math.max(0, st.court + d);
+      AudioEngine.play('click');
+      render();
+    },
+    resetCoins() {
+      AudioEngine.play('click');
+      AppState.players.forEach(p => { st.coins[p] = 6; });
+      st.court = 0;
+      render();
+    }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 8: 營火大王＆幸運星 (撲克配角)
+// ============================================================
+GAMES.campfire_king = function(root) {
+  const st = { mode: 'family', king: null, star: null, cmd: null };
+
+  function render() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(2)}
+        <div class="grid-2">
+          <button class="btn ${st.mode === 'family' ? 'btn-emerald' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('family')">🧸 親子溫馨版</button>
+          <button class="btn ${st.mode === 'party' ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('party')">🔥 營火派對版</button>
+        </div>
+        <div class="card-amber text-center p-5">
+          ${st.king ? `
+            <div class="flex justify-center gap-4 mb-3">
+              <div class="card-dark flex-1">
+                <div class="text-xs text-muted">👑 營火大王</div>
+                <div class="text-xl font-extrabold text-amber mt-1">${esc(st.king)}</div>
+              </div>
+              <div class="card-dark flex-1">
+                <div class="text-xs text-muted">⭐ 幸運星</div>
+                <div class="text-xl font-extrabold text-emerald mt-1">${esc(st.star)}</div>
+              </div>
+            </div>
+            <div class="card-dark text-left">
+              <div class="badge ${st.mode === 'family' ? 'badge-emerald' : 'badge-amber'} mb-2">大王隨機指令卡</div>
+              <div class="text-base font-bold text-main">${esc(st.cmd)}</div>
+            </div>
+          ` : `
+            <div style="font-size:3rem;">🔥</div>
+            <div class="text-base font-bold text-main mt-2">一鍵抽出「營火大王」與「幸運星」</div>
+            <div class="text-xs text-muted mt-1">也可搭配實體撲克抽鬼牌當大王，直接點「換一則指令」使用題庫！</div>
+          `}
+        </div>
+        <button class="btn btn-primary btn-lg w-full" onclick="window._g.drawAll()">🎲 抽取大王＋幸運星＋指令</button>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="window._g.drawCmdOnly()">🃏 只換一則指令</button>
+          <button class="btn btn-ghost flex-1" onclick="Modal.rules('營火大王＆幸運星',['點擊抽取按鈕，系統自動從玩家名單抽出 1 位營火大王與 1 位幸運星（不會重複）。','大王可以直接宣讀螢幕上的安全趣味指令，或自行微調讓幸運星完成！','若用實體撲克牌：鬼牌當大王、點數對應座位號，只需按「只換一則指令」即可！'])">📖 規則</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    setMode(m) { AudioEngine.play('click'); st.mode = m; if (st.cmd) st.cmd = pickRandom(DATA.campfireCommands[st.mode]); render(); },
+    drawAll() {
+      AudioEngine.play('fanfare');
+      const pool = shuffle(AppState.players);
+      st.king = pool[0] || '玩家 1';
+      st.star = pool[1] || pool[0] || '玩家 2';
+      st.cmd = pickRandom(DATA.campfireCommands[st.mode]);
+      render();
+    },
+    drawCmdOnly() {
+      AudioEngine.play('flip');
+      if (!st.king) { st.king = '撲克鬼牌'; st.star = '指定號碼'; }
+      st.cmd = pickRandom(DATA.campfireCommands[st.mode]);
+      render();
+    }
+  };
+  render();
+};
+
+
+// ============================================================
+// GAME 9: 波長 (Wavelength — Canvas 可拖曳指針轉盤)
+// ============================================================
+GAMES.wavelength = function(root) {
+  const st = {
+    pair: pickRandom(DATA.wavelength),
+    target: 0.2 + Math.random() * 0.6, // 0..1 along semicircle (0=left, 1=right)
+    needle: 0.5,
+    phase: 'peek', // 'peek' (心理師偷看), 'guess' (隊友轉盤), 'reveal' (揭曉計分)
+    red: 0, blue: 0, turn: 'red',
+    lastPts: null
+  };
+
+  function scoreFor(target, needle) {
+    const diff = Math.abs(target - needle);
+    if (diff <= 0.045) return 4;
+    if (diff <= 0.115) return 3;
+    if (diff <= 0.185) return 2;
+    return 0;
+  }
+
+  function drawDial() {
+    const canvas = document.getElementById('wl-canvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.min(380, canvas.parentElement.clientWidth - 8);
+    const h = Math.round(w * 0.58);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const cx = w / 2;
+    const cy = h - 18;
+    const r = Math.min(w * 0.45, h - 30);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Base semicircle background
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, Math.PI, 0, false);
+    ctx.closePath();
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#334155';
+    ctx.stroke();
+
+    // Target zones (visible in peek or reveal)
+    if (st.phase === 'peek' || st.phase === 'reveal') {
+      const zones = [
+        { half: 0.185, color: '#0ea5e9', label: '2' },
+        { half: 0.115, color: '#f59e0b', label: '3' },
+        { half: 0.045, color: '#f43f5e', label: '4' }
+      ];
+      zones.forEach(z => {
+        const a0 = Math.PI + Math.max(0, st.target - z.half) * Math.PI;
+        const a1 = Math.PI + Math.min(1, st.target + z.half) * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r - 2, a0, a1, false);
+        ctx.closePath();
+        ctx.fillStyle = z.color;
+        ctx.fill();
+      });
+      // Center bullseye marker text
+      const midA = Math.PI + st.target * Math.PI;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('4', cx + Math.cos(midA) * (r * 0.78), cy + Math.sin(midA) * (r * 0.78));
+    } else {
+      // Closed curtain with decorative arcs
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🔒 目標靶心已遮蔽（拖曳指針作答）', cx, cy - r * 0.45);
+    }
+
+    // Tick marks along outer rim
+    for (let i = 0; i <= 20; i++) {
+      const a = Math.PI + (i / 20) * Math.PI;
+      const inner = (i % 5 === 0) ? r - 12 : r - 6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.strokeStyle = 'rgba(248,250,252,0.35)';
+      ctx.lineWidth = (i % 5 === 0) ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // Needle (visible in guess and reveal)
+    if (st.phase === 'guess' || st.phase === 'reveal') {
+      const na = Math.PI + st.needle * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(na) * (r - 6), cy + Math.sin(na) * (r - 6));
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Knob handle at tip
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(na) * (r - 12), cy + Math.sin(na) * (r - 12), 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Center hub
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function bindDialDrag() {
+    const canvas = document.getElementById('wl-canvas');
+    if (!canvas) return;
+    let dragging = false;
+    function updateFromClient(clientX, clientY) {
+      if (st.phase !== 'guess') return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.bottom - 18;
+      let angle = Math.atan2(clientY - cy, clientX - cx);
+      if (angle > 0) angle = (clientX < cx) ? -Math.PI : 0;
+      const norm = Math.max(0.02, Math.min(0.98, (angle + Math.PI) / Math.PI));
+      st.needle = norm;
+      drawDial();
+    }
+    canvas.onpointerdown = (e) => {
+      if (st.phase !== 'guess') return;
+      dragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      updateFromClient(e.clientX, e.clientY);
+    };
+    canvas.onpointermove = (e) => { if (dragging) updateFromClient(e.clientX, e.clientY); };
+    canvas.onpointerup = () => { dragging = false; };
+  }
+
+  function render() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="grid-2">
+          <div class="${st.turn === 'red' ? 'card-rose' : 'card-sm'} text-center" onclick="window._g.setTurn('red')" style="cursor:pointer;">
+            <div class="text-xs font-bold text-rose">🔴 紅隊 ${st.turn === 'red' ? '（本回合）' : ''}</div>
+            <div class="text-3xl font-extrabold font-mono">${st.red}</div>
+          </div>
+          <div class="${st.turn === 'blue' ? 'card-sky' : 'card-sm'} text-center" onclick="window._g.setTurn('blue')" style="cursor:pointer;">
+            <div class="text-xs font-bold text-sky">🔵 藍隊 ${st.turn === 'blue' ? '（本回合）' : ''}</div>
+            <div class="text-3xl font-extrabold font-mono">${st.blue}</div>
+          </div>
+        </div>
+
+        <div class="card text-center">
+          <div class="flex justify-between items-center gap-2 mb-2">
+            <span class="badge badge-sky" style="font-size:0.85rem;padding:0.35rem 0.7rem;">⬅ ${esc(st.pair[0])}</span>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.newCard()">🎲 換題</button>
+            <span class="badge badge-rose" style="font-size:0.85rem;padding:0.35rem 0.7rem;">${esc(st.pair[1])} ➡</span>
+          </div>
+          <canvas id="wl-canvas" class="game-canvas my-2"></canvas>
+          ${st.phase === 'guess' ? `
+            <input class="range mt-1" type="range" min="2" max="98" value="${Math.round(st.needle*100)}"
+              oninput="window._g.slide(this.value)" />
+            <div class="text-xs text-muted">可直接拖曳轉盤指針，或滑動上方拉桿微調！</div>
+          ` : ''}
+          ${st.phase === 'reveal' ? `
+            <div class="card-amber mt-2">
+              <div class="text-2xl font-extrabold text-amber">${st.lastPts === 4 ? '🎯 正中紅心！+4 分！' : st.lastPts > 0 ? `✨ 命中得分！+${st.lastPts} 分` : '😅 擦肩而過！+0 分'}</div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="flex flex-col gap-2">
+          ${st.phase === 'peek' ? `
+            <div class="text-xs text-center text-amber">👀 僅限「出題心理師」偷看紅色 4 分靶心位置，想好提示詞後立刻蓋上！</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="window._g.hideAndGuess()">🔒 我記好了！蓋上並交給隊友猜</button>
+          ` : st.phase === 'guess' ? `
+            <button class="btn btn-emerald btn-lg w-full" onclick="window._g.reveal()">⚡ 鎖定指針並開牌計分！</button>
+          ` : `
+            <button class="btn btn-primary btn-lg w-full" onclick="window._g.nextRound()">➡ 換下一隊＆抽新題目</button>
+          `}
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm flex-1" onclick="Modal.rules('波長 Wavelength',['每回合 1 位隊員擔任「心理師」，偷看紅色 4 分靶心在兩極光譜中的位置（例：冷門 ↔ 熱門）。','心理師說出 1 個提示詞後按「蓋上」，隊友討論並拖曳指針到對應位置！','開牌計分：正中紅心 +4 分、橘區 +3 分、藍區 +2 分，先達 10 分隊伍獲勝！'])">📖 規則</button>
+          <button class="btn btn-ghost btn-sm flex-1" onclick="window._g.resetScore()">↺ 分數歸零</button>
+        </div>
+      </div>
+    `;
+    drawDial();
+    bindDialDrag();
+  }
+
+  window._g = {
+    setTurn(t) { AudioEngine.play('click'); st.turn = t; render(); },
+    newCard() {
+      AudioEngine.play('flip');
+      st.pair = pickRandom(DATA.wavelength);
+      st.target = 0.14 + Math.random() * 0.72;
+      st.needle = 0.5;
+      st.phase = 'peek';
+      render();
+    },
+    slide(v) { st.needle = Number(v) / 100; drawDial(); },
+    hideAndGuess() { AudioEngine.play('click'); st.phase = 'guess'; st.needle = 0.5; render(); },
+    reveal() {
+      st.phase = 'reveal';
+      st.lastPts = scoreFor(st.target, st.needle);
+      if (st.turn === 'red') st.red += st.lastPts; else st.blue += st.lastPts;
+      AudioEngine.play(st.lastPts >= 3 ? 'fanfare' : st.lastPts === 2 ? 'success' : 'fail');
+      render();
+    },
+    nextRound() {
+      AudioEngine.play('flip');
+      st.turn = st.turn === 'red' ? 'blue' : 'red';
+      st.pair = pickRandom(DATA.wavelength);
+      st.target = 0.14 + Math.random() * 0.72;
+      st.needle = 0.5;
+      st.phase = 'peek';
+      render();
+    },
+    resetScore() { AudioEngine.play('click'); st.red = 0; st.blue = 0; render(); }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 10: 印加寶藏 (Incan Gold — 5回合雙模式完整引擎)
+// ============================================================
+GAMES.incan_gold = function(root) {
+  const HAZARDS = [
+    { id: 'snake', name: '毒蛇', emoji: '🐍' },
+    { id: 'spider', name: '巨蛛', emoji: '🕷️' },
+    { id: 'mummy', name: '木乃伊', emoji: '🧟' },
+    { id: 'fire', name: '烈火', emoji: '🔥' },
+    { id: 'rock', name: '落石', emoji: '🪨' }
+  ];
+  const TREASURES = [1, 2, 3, 4, 5, 5, 7, 7, 9, 11, 11, 13, 14, 15, 17];
+  const ARTIFACT_VALS = [5, 7, 8, 10, 12];
+
+  const st = {
+    mode: 'auto', // 'auto' 全自動計分 | 'host' 純翻牌主持
+    round: 1,
+    deck: [],
+    removedHazards: [],
+    path: [],
+    groundGems: 0,
+    groundArtifacts: [],
+    seenHazards: {},
+    busted: false,
+    roundEnded: false,
+    players: [] // {name, bank, pocket, inTemple}
+  };
+
+  function initMatch() {
+    st.round = 1;
+    st.removedHazards = [];
+    st.players = AppState.players.map(name => ({ name, bank: 0, pocket: 0, inTemple: true }));
+    startRound();
+  }
+
+  function startRound() {
+    const cards = [];
+    TREASURES.forEach(v => cards.push({ type: 'treasure', val: v }));
+    HAZARDS.forEach(h => {
+      const rem = st.removedHazards.filter(x => x === h.id).length;
+      for (let i = 0; i < 3 - rem; i++) cards.push({ type: 'hazard', ...h });
+    });
+    for (let a = 0; a < st.round; a++) {
+      cards.push({ type: 'artifact', val: ARTIFACT_VALS[a], name: `古老神器(${ARTIFACT_VALS[a]}分)` });
+    }
+    st.deck = shuffle(cards);
+    st.path = [];
+    st.groundGems = 0;
+    st.groundArtifacts = [];
+    st.seenHazards = {};
+    st.busted = false;
+    st.roundEnded = false;
+    st.players.forEach(p => { p.pocket = 0; p.inTemple = true; });
+  }
+
+  function renderSetup() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(2)}
+        <div class="card flex flex-col gap-3">
+          <div class="font-bold text-sm text-amber">選擇遊玩模式</div>
+          <div class="grid-2">
+            <button class="btn ${st.mode === 'auto' ? 'btn-primary' : 'btn-ghost'}" onclick="window._g.setMode('auto')">💎 全自動計分版</button>
+            <button class="btn ${st.mode === 'host' ? 'btn-primary' : 'btn-ghost'}" onclick="window._g.setMode('host')">🃏 純翻牌主持版</button>
+          </div>
+          <div class="text-xs text-sub">
+            ${st.mode === 'auto'
+              ? '每翻一張牌後，手機直接幫留守玩家平分寶石、紀錄撤退者平分地上殘餘寶石與獨吞神器！'
+              : '適合搭配實體糖果/撲克籌碼遊玩：手機只當自動洗牌機，負責翻牌、計算平分與災害爆炸判定！'}
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('印加寶藏',['共進行 5 回合神廟探險。翻出寶石時，由還在神廟內的玩家平分，餘數留在地上！','每翻開一張牌前，大家同時暗暗決定「繼續探險」或「撤退回營地」（撤退者平分地上所有餘數寶石，若只有 1 人撤退還能獨吞地上神器！）。','若同一種災害（如兩隻毒蛇）在同回合出現第 2 張，神廟立刻崩塌！還沒撤退的人本回合口袋寶石全部歸零！'])">📖 規則</button>
+          <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">💎 進入第 1 座神廟</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlay() {
+    const activePlayers = st.players.filter(p => p.inTemple);
+    const lastCard = st.path[st.path.length - 1];
+    const dangerList = Object.entries(st.seenHazards).filter(([, c]) => c >= 1);
+
+    let lastCardHtml = `<div class="text-muted text-sm py-2">準備就緒！點擊下方「翻開下一張探險卡」進入神廟</div>`;
+    if (lastCard) {
+      if (lastCard.type === 'treasure') {
+        lastCardHtml = `<div style="font-size:2.6rem;">💎</div><div class="text-2xl font-extrabold text-emerald">發現 ${lastCard.val} 顆寶石！</div><div class="text-xs text-sub mt-1">${lastCard.note || ''}</div>`;
+      } else if (lastCard.type === 'artifact') {
+        lastCardHtml = `<div style="font-size:2.6rem;">🏺</div><div class="text-2xl font-extrabold text-amber">${esc(lastCard.name)}</div><div class="text-xs text-sub mt-1">僅限「唯一單獨撤退」的玩家能帶走！</div>`;
+      } else {
+        lastCardHtml = `<div style="font-size:2.6rem;">${lastCard.emoji}</div><div class="text-2xl font-extrabold text-rose">遭遇災害：${esc(lastCard.name)}！</div><div class="text-xs text-sub mt-1">${st.busted ? '💥 出現第 2 張相同災害！神廟崩塌，留守者全數空手而歸！' : '⚠️ 再翻出 1 張相同災害就會全滅！'}</div>`;
+      }
+    }
+
+    const finishedAll = st.round >= 5 && st.roundEnded;
+    const sorted = [...st.players].sort((a, b) => b.bank - a.bank);
+
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="flex items-center justify-between card-sm">
+          <span class="badge badge-amber">第 ${st.round} / 5 座神廟</span>
+          <span class="text-xs text-sub">地上殘餘：<strong class="text-emerald">${st.groundGems} 💎</strong> ${st.groundArtifacts.length ? `＋ <strong class="text-amber">${st.groundArtifacts.length} 🏺</strong>` : ''}</span>
+        </div>
+
+        <div class="${st.busted ? 'card-rose' : lastCard?.type === 'hazard' ? 'card-amber' : 'card'} text-center">
+          ${lastCardHtml}
+          ${dangerList.length ? `
+            <div class="flex flex-wrap justify-center gap-1 mt-3">
+              ${dangerList.map(([id, cnt]) => {
+                const h = HAZARDS.find(x => x.id === id);
+                return `<span class="badge ${cnt >= 2 ? 'badge-rose' : 'badge-amber'}">${h.emoji} ${h.name} ×${cnt}</span>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        ${!st.roundEnded ? `
+          <div class="flex gap-2">
+            <button class="btn btn-primary btn-lg flex-1" onclick="window._g.flip()">🃏 翻開下一張探險卡</button>
+            ${st.mode === 'auto' && st.path.length > 0 ? `<button class="btn btn-emerald btn-lg shrink-0" onclick="window._g.openRetreat()">🏃 有人撤退</button>` : ''}
+          </div>
+        ` : finishedAll ? `
+          <div class="card-emerald text-center">
+            <div class="text-xl font-extrabold text-emerald mb-2">🏆 五座神廟探險結束！最終排行</div>
+            <div class="flex flex-col gap-1">
+              ${sorted.map((p, i) => `<div class="list-row"><span class="font-bold text-sm">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1)+'.'} ${esc(p.name)}</span><span class="font-extrabold text-amber">${p.bank} 分</span></div>`).join('')}
+            </div>
+            <button class="btn btn-primary w-full mt-3" onclick="window._g.restart()">🔄 再開一場新探險</button>
+          </div>
+        ` : `
+          <button class="btn btn-emerald btn-lg w-full" onclick="window._g.nextRound()">➡ 進入第 ${st.round + 1} 座神廟</button>
+        `}
+
+        ${st.mode === 'auto' ? `
+          <div class="card">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-sm">🏕️ 探險隊狀態（留守 ${activePlayers.length} 人）</span>
+              <span class="text-xs text-muted">營地保險箱 / 本輪口袋</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              ${st.players.map(p => `
+                <div class="list-row">
+                  <div class="flex items-center gap-2">
+                    <span class="badge ${p.inTemple ? 'badge-emerald' : 'badge-slate'}">${p.inTemple ? '探險中' : '已撤退'}</span>
+                    <span class="font-bold text-sm">${esc(p.name)}</span>
+                  </div>
+                  <div class="text-xs font-mono">
+                    <strong class="text-amber">${p.bank} 🏦</strong>
+                    <span class="text-muted"> / </span>
+                    <strong class="${p.inTemple ? 'text-emerald' : 'text-muted'}">+${p.pocket} 💎</strong>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="card-sm text-center">
+            <button class="btn btn-secondary btn-sm w-full" onclick="window._g.hostEndRound()">🏕️ 本回合全體撤退，結束本座神廟</button>
+          </div>
+        `}
+
+        <div class="card-dark">
+          <div class="text-xs text-muted mb-1">已翻開路徑（${st.path.length} 張）</div>
+          <div class="flex flex-wrap gap-1">
+            ${st.path.map(c => `<span class="badge ${c.type === 'hazard' ? 'badge-rose' : c.type === 'artifact' ? 'badge-amber' : 'badge-emerald'}">${c.type === 'treasure' ? '💎'+c.val : c.type === 'artifact' ? '🏺'+c.val : c.emoji+c.name}</span>`).join('') || '<span class="text-xs text-muted">尚未翻牌</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    setMode(m) { AudioEngine.play('click'); st.mode = m; renderSetup(); },
+    start() { AudioEngine.play('bell'); initMatch(); renderPlay(); },
+    restart() { AudioEngine.play('click'); renderSetup(); },
+    flip() {
+      if (st.roundEnded || st.deck.length === 0) return;
+      const card = st.deck.pop();
+      if (card.type === 'treasure') {
+        AudioEngine.play('success');
+        if (st.mode === 'auto') {
+          const active = st.players.filter(p => p.inTemple);
+          const each = active.length ? Math.floor(card.val / active.length) : 0;
+          const rem = active.length ? (card.val % active.length) : card.val;
+          active.forEach(p => { p.pocket += each; });
+          st.groundGems += rem;
+          card.note = `留守 ${active.length} 人各得 ${each} 💎，地上留 ${rem} 💎`;
+        } else {
+          st.groundGems += card.val;
+          card.note = `請依留守人數平分 ${card.val} 顆，餘數放地上`;
+        }
+      } else if (card.type === 'artifact') {
+        AudioEngine.play('fanfare');
+        st.groundArtifacts.push(card.val);
+      } else {
+        st.seenHazards[card.id] = (st.seenHazards[card.id] || 0) + 1;
+        if (st.seenHazards[card.id] >= 2) {
+          st.busted = true;
+          st.roundEnded = true;
+          st.removedHazards.push(card.id);
+          st.players.forEach(p => { if (p.inTemple) { p.pocket = 0; p.inTemple = false; } });
+          flashBoom();
+        } else {
+          AudioEngine.play('warn');
+        }
+      }
+      st.path.push(card);
+      renderPlay();
+    },
+    openRetreat() {
+      AudioEngine.play('click');
+      const active = st.players.map((p, idx) => ({ ...p, idx })).filter(p => p.inTemple);
+      if (active.length === 0) return;
+      const body = `
+        <div class="text-xs text-sub mb-3">請勾選本輪決定「撤退回營地」的所有玩家，系統將自動平分地上殘餘的 <strong class="text-emerald">${st.groundGems} 顆寶石</strong>${st.groundArtifacts.length ? `（若剛好 1 人撤退將獨吞 ${st.groundArtifacts.reduce((a,b)=>a+b,0)} 分神器！）` : ''}：</div>
+        <div class="flex flex-col gap-2">
+          ${active.map(p => `
+            <label class="list-row" style="cursor:pointer;">
+              <span class="font-bold text-sm">${esc(p.name)}（口袋 ${p.pocket} 💎）</span>
+              <input type="checkbox" class="ig-retreat-cb" value="${p.idx}" style="width:1.3rem;height:1.3rem;accent-color:#10b981;" />
+            </label>
+          `).join('')}
+        </div>
+      `;
+      Modal.open('🏃 選擇本輪撤退玩家', body,
+        `<button class="btn btn-ghost btn-sm" onclick="Modal.close()">取消</button><button class="btn btn-emerald btn-sm" onclick="window._g.confirmRetreat()">確認撤退並分贓</button>`);
+    },
+    confirmRetreat() {
+      const cbs = Array.from(document.querySelectorAll('.ig-retreat-cb:checked')).map(el => Number(el.value));
+      Modal.close();
+      if (cbs.length === 0) return;
+      const share = Math.floor(st.groundGems / cbs.length);
+      st.groundGems = st.groundGems % cbs.length;
+      let artBonus = 0;
+      if (cbs.length === 1 && st.groundArtifacts.length > 0) {
+        artBonus = st.groundArtifacts.reduce((a, b) => a + b, 0);
+        st.groundArtifacts = [];
+      }
+      cbs.forEach(idx => {
+        const p = st.players[idx];
+        p.bank += p.pocket + share + artBonus;
+        p.pocket = 0;
+        p.inTemple = false;
+      });
+      AudioEngine.play(artBonus > 0 ? 'fanfare' : 'success');
+      if (st.players.every(p => !p.inTemple)) st.roundEnded = true;
+      renderPlay();
+    },
+    hostEndRound() { AudioEngine.play('bell'); st.roundEnded = true; renderPlay(); },
+    nextRound() { AudioEngine.play('flip'); st.round++; startRound(); renderPlay(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 11: 誰是臥底 (Undercover — 4分類詞庫 + 白板 + 投票判定)
+// ============================================================
+GAMES.undercover = function(root) {
+  const cats = Object.keys(DATA.undercover);
+  const st = { cat: cats[0], ucCount: 1, whiteCount: 0, customCiv: '', customUc: '', pair: null, players: [], phase: 'setup', winner: null, timerSec: 0, timer: null };
+
+  function renderSetup() {
+    const n = AppState.players.length;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(3)}
+        <div class="card flex flex-col gap-3">
+          <div>
+            <div class="text-xs text-muted mb-1">選擇詞庫分類</div>
+            <div class="flex flex-wrap gap-1">
+              ${cats.map(c => `<button class="pill ${st.cat === c ? 'active' : ''}" onclick="window._g.setCat('${esc(c)}')">${esc(c)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">🕵️ 臥底人數</span>
+            <div class="stepper">
+              <button onclick="window._g.chgUc(-1)">−</button>
+              <span id="uc-cnt">${st.ucCount}</span>
+              <button onclick="window._g.chgUc(1)">＋</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">⬜ 白板人數（沒拿到詞）</span>
+            <div class="stepper">
+              <button onclick="window._g.chgWh(-1)">−</button>
+              <span id="wh-cnt">${st.whiteCount}</span>
+              <button onclick="window._g.chgWh(1)">＋</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="text-xs text-muted">自訂詞組（留空則從「${esc(st.cat)}」隨機抽取）</div>
+          <div class="grid-2">
+            <input id="uc-c1" class="input" placeholder="平民詞（選填）" value="${esc(st.customCiv)}" />
+            <input id="uc-c2" class="input" placeholder="臥底詞（選填）" value="${esc(st.customUc)}" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('誰是臥底',['所有人依序防偷看領取自己的秘密詞語；平民拿到相同詞、臥底拿到相近詞、白板沒有詞。','輪流用一句話描述自己的詞（不能直接說出字面，也不能太明顯讓臥底聽懂！）。','每輪發言完一起投票，在螢幕點擊得票最高的人淘汰並驗證身分，直到平民勝或臥底存活到最後！'])">📖 規則</button>
+          <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🎭 開始防偷看發詞</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function checkWinner() {
+    const alive = st.players.filter(p => p.alive);
+    const aliveUc = alive.filter(p => p.role === 'uc').length;
+    const aliveWh = alive.filter(p => p.role === 'white').length;
+    const aliveCiv = alive.filter(p => p.role === 'civ').length;
+    if (aliveUc === 0 && aliveWh === 0) return { title: '🎉 平民陣營獲勝！', desc: '所有臥底與白板都已被成功揪出！', cls: 'card-emerald' };
+    if (alive.length <= 2 && (aliveUc > 0 || aliveWh > 0)) return { title: '🕵️ 臥底／白板陣營獲勝！', desc: '成功潛伏到最後關頭！', cls: 'card-rose' };
+    if (aliveUc >= aliveCiv && aliveCiv <= 1) return { title: '🕵️ 臥底陣營獲勝！', desc: '臥底人數已壓制平民！', cls: 'card-rose' };
+    return null;
+  }
+
+  function renderPlay() {
+    const win = st.winner;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${win ? `
+          <div class="${win.cls} text-center">
+            <div class="text-2xl font-extrabold">${esc(win.title)}</div>
+            <div class="text-sm text-sub mt-1">${esc(win.desc)}</div>
+            <div class="card-dark mt-3 text-sm">
+              平民詞：<strong class="text-emerald">${esc(st.pair[0])}</strong> ｜ 臥底詞：<strong class="text-rose">${esc(st.pair[1])}</strong>
+            </div>
+          </div>
+        ` : `
+          <div class="card-amber flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm text-amber">🗣️ 討論與投票淘汰</div>
+              <div class="text-xs text-sub">點擊下方玩家進行投票淘汰</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window._g.startSpeakTimer()">⏱️ ${st.timerSec > 0 ? st.timerSec + 's' : '30秒發言'}</button>
+          </div>
+        `}
+
+        <div class="flex flex-col gap-2">
+          ${st.players.map((p, i) => `
+            <div class="list-row" style="${p.alive ? '' : 'opacity:0.55;'}">
+              <div class="flex items-center gap-2">
+                <span class="badge ${p.alive ? 'badge-emerald' : 'badge-slate'}">${p.alive ? '存活' : '出局'}</span>
+                <span class="font-bold text-sm ${p.alive ? '' : 'line-through'}">${esc(p.name)}</span>
+                ${(!p.alive || win) ? `<span class="badge ${p.role === 'civ' ? 'badge-sky' : p.role === 'uc' ? 'badge-rose' : 'badge-amber'}">${p.role === 'civ' ? '平民' : p.role === 'uc' ? '臥底' : '白板'}</span>` : ''}
+              </div>
+              <div class="flex gap-1">
+                ${p.alive && !win ? `
+                  <button class="btn btn-ghost btn-sm" onclick="window._g.peek(${i})">👀</button>
+                  <button class="btn btn-rose btn-sm" onclick="window._g.eliminate(${i})">投票淘汰</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="flex gap-2">
+          ${!win ? `<button class="btn btn-ghost flex-1" onclick="window._g.revealAll()">🔍 提前揭曉</button>` : ''}
+          <button class="btn btn-primary flex-1" onclick="window._g.reset()">🔄 再玩一局</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    setCat(c) { AudioEngine.play('click'); st.cat = c; renderSetup(); },
+    chgUc(d) {
+      const max = Math.max(1, Math.floor((AppState.players.length - 1) / 2));
+      st.ucCount = Math.max(1, Math.min(max, st.ucCount + d));
+      document.getElementById('uc-cnt').textContent = st.ucCount;
+      AudioEngine.play('click');
+    },
+    chgWh(d) {
+      st.whiteCount = Math.max(0, Math.min(2, st.whiteCount + d));
+      document.getElementById('wh-cnt').textContent = st.whiteCount;
+      AudioEngine.play('click');
+    },
+    start() {
+      const n = AppState.players.length;
+      if (n < 3) { openRosterModal(); return; }
+      const c1 = (document.getElementById('uc-c1')?.value || '').trim();
+      const c2 = (document.getElementById('uc-c2')?.value || '').trim();
+      st.customCiv = c1; st.customUc = c2;
+      if (c1 && c2) {
+        st.pair = [c1, c2];
+      } else {
+        const raw = pickRandom(DATA.undercover[st.cat]);
+        st.pair = Math.random() < 0.5 ? [raw[0], raw[1]] : [raw[1], raw[0]];
+      }
+      const ucCnt = Math.min(st.ucCount, Math.max(1, n - 2));
+      const whCnt = Math.min(st.whiteCount, Math.max(0, n - ucCnt - 2));
+      const roles = [];
+      for (let i = 0; i < ucCnt; i++) roles.push('uc');
+      for (let i = 0; i < whCnt; i++) roles.push('white');
+      while (roles.length < n) roles.push('civ');
+      const shuffled = shuffle(roles);
+      st.players = AppState.players.map((name, i) => ({
+        name,
+        role: shuffled[i],
+        word: shuffled[i] === 'civ' ? st.pair[0] : shuffled[i] === 'uc' ? st.pair[1] : '（你是白板！沒有詞）',
+        alive: true
+      }));
+      st.winner = null;
+      st.timerSec = 0;
+
+      const cards = st.players.map(p => ({
+        html: p.role === 'white'
+          ? `<div style="font-size:2.8rem;">⬜</div><div class="text-2xl font-extrabold text-amber my-2">你是白板！</div><div class="text-sm text-sub">你沒有拿到詞語，請仔細聽別人的描述並假裝融入其中！</div>`
+          : `<div style="font-size:2.5rem;">🔑</div><div class="text-xs text-muted">你的秘密詞語</div><div class="text-4xl font-extrabold text-amber my-2">${esc(p.word)}</div><div class="text-xs text-sub">記在心裡，小心描述！</div>`
+      }));
+      PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('bell'); renderPlay(); } });
+    },
+    peek(i) {
+      AudioEngine.play('flip');
+      const p = st.players[i];
+      Modal.open(`🔒 ${p.name} 的詞語`, `<div class="text-center py-3"><div class="text-3xl font-extrabold text-amber">${esc(p.word)}</div></div>`,
+        '<button class="btn btn-primary btn-sm" onclick="Modal.close()">隱藏</button>');
+    },
+    eliminate(i) {
+      const p = st.players[i];
+      if (!p.alive) return;
+      p.alive = false;
+      const roleLabel = p.role === 'civ' ? '平民' : p.role === 'uc' ? '🕵️ 臥底' : '⬜ 白板';
+      st.winner = checkWinner();
+      AudioEngine.play(st.winner ? 'fanfare' : p.role === 'civ' ? 'fail' : 'success');
+      renderPlay();
+      Modal.open(`🗳️ ${p.name} 被投票淘汰！`,
+        `<div class="text-center py-2"><div class="text-sm text-muted">真實身分揭曉</div><div class="text-2xl font-extrabold ${p.role === 'civ' ? 'text-sky' : 'text-rose'} my-2">${roleLabel}</div>${p.role === 'white' ? '<div class="text-xs text-amber">💡 白板逆襲規則：若白板現在能直接猜中平民詞，可宣告白板逆轉勝！</div>' : ''}</div>`,
+        '<button class="btn btn-primary btn-sm" onclick="Modal.close()">繼續</button>');
+    },
+    startSpeakTimer() {
+      AppState.clearTimer(st.timer);
+      st.timerSec = 30;
+      AudioEngine.play('click');
+      renderPlay();
+      st.timer = AppState.addInterval(() => {
+        st.timerSec--;
+        if (st.timerSec <= 5 && st.timerSec > 0) AudioEngine.play('urgent');
+        if (st.timerSec <= 0) { AppState.clearTimer(st.timer); AudioEngine.play('bell'); }
+        renderPlay();
+      }, 1000);
+    },
+    revealAll() {
+      AudioEngine.play('fanfare');
+      st.winner = { title: '🔍 本局真相揭曉', desc: '所有人身分與詞語如下', cls: 'card-amber' };
+      renderPlay();
+    },
+    reset() { AppState.clearAllActive(); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 12: Ito 數字共識 (雙模式 + 互動排序翻牌驗證)
+// ============================================================
+GAMES.ito = function(root) {
+  const cats = Object.keys(DATA.itoThemes);
+  const st = { cat: cats[0], mode: 'phone', theme: pickRandom(DATA.itoThemes[cats[0]]), customTheme: '', items: [], revealedCount: 0, failedAt: -1 };
+
+  function renderSetup() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        ${renderRosterBarHtml(2)}
+        <div class="card flex flex-col gap-3">
+          <div class="grid-2">
+            <button class="btn ${st.mode === 'phone' ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('phone')">📱 手機發 1-100</button>
+            <button class="btn ${st.mode === 'poker' ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setMode('poker')">🃏 實體撲克題庫</button>
+          </div>
+          <div>
+            <div class="text-xs text-muted mb-1">主題分類</div>
+            <div class="flex flex-wrap gap-1 mb-2">
+              ${cats.map(c => `<button class="pill ${st.cat === c ? 'active' : ''}" onclick="window._g.setCat('${esc(c)}')">${esc(c)}</button>`).join('')}
+            </div>
+            <div class="card-amber">
+              <div class="text-xs text-amber font-bold">本局主題</div>
+              <div class="font-extrabold text-base text-main mt-1">${esc(st.theme)}</div>
+              <button class="btn btn-ghost btn-sm mt-2" onclick="window._g.rollTheme()">🎲 換一個主題</button>
+            </div>
+          </div>
+          <input id="ito-custom" class="input" placeholder="或輸入自訂主題（選填）" value="${esc(st.customTheme)}" />
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="Modal.rules('Ito 數字共識',['合作遊戲！每人秘密拿到 1 個 1～100 的數字（不能說出數字）。','依據本局主題，大家各自用一個「比喻」形容自己的數字大小（例：主題是動物大小，拿到 5 說『螞蟻』、拿到 95 說『藍鯨』）。','討論完後在螢幕上把大家「由小到大」排好隊，逐張翻牌驗證！全部遞增就通關成功！'])">📖 規則</button>
+          ${st.mode === 'phone'
+            ? `<button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🔢 發 1-100 秘密數字</button>`
+            : `<button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.rollTheme()">🎲 抽下一題（實體牌模式）</button>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOrder() {
+    const allDone = st.revealedCount >= st.items.length;
+    const isWin = allDone && st.failedAt === -1;
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-amber text-center">
+          <div class="text-xs text-amber font-bold">本局主題</div>
+          <div class="font-extrabold text-base text-main mt-1">${esc(st.theme)}</div>
+          <div class="text-xs text-sub mt-1">請依大家的比喻，用 ▲▼ 把玩家「由小到大」排隊，再逐張翻牌驗證！</div>
+        </div>
+
+        ${isWin ? `<div class="card-emerald text-center"><div class="text-2xl font-extrabold text-emerald">🎉 完美共識！全員由小到大通關成功！</div></div>` : ''}
+        ${st.failedAt !== -1 ? `<div class="card-rose text-center"><div class="text-xl font-extrabold text-rose">💥 順序翻車啦！第 ${st.failedAt + 1} 張比前一張還小！</div></div>` : ''}
+
+        <div class="flex flex-col gap-2">
+          ${st.items.map((it, i) => {
+            const rev = i < st.revealedCount;
+            const bad = i === st.failedAt;
+            return `
+              <div class="list-row" style="${bad ? 'border-color:#f43f5e;background:rgba(244,63,94,0.18);' : rev ? 'border-color:#10b981;' : ''}">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-slate">第 ${i + 1} 小</span>
+                  <span class="font-bold text-sm">${esc(it.player)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${rev ? `<span class="text-2xl font-extrabold font-mono ${bad ? 'text-rose' : 'text-emerald'}">${it.num}</span>` : `
+                    <button class="btn btn-ghost btn-sm" style="padding:0.2rem 0.45rem;min-height:1.8rem;" onclick="window._g.move(${i},-1)">▲</button>
+                    <button class="btn btn-ghost btn-sm" style="padding:0.2rem 0.45rem;min-height:1.8rem;" onclick="window._g.move(${i},1)">▼</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="flex gap-2">
+          ${!allDone ? `<button class="btn btn-primary btn-lg flex-1" onclick="window._g.revealNext()">🃏 翻開第 ${st.revealedCount + 1} 張驗證</button>` : ''}
+          <button class="btn btn-secondary ${allDone ? 'w-full' : ''}" onclick="window._g.reset()">🔄 下一題</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    setMode(m) { AudioEngine.play('click'); st.mode = m; renderSetup(); },
+    setCat(c) { AudioEngine.play('click'); st.cat = c; st.theme = pickRandom(DATA.itoThemes[c]); renderSetup(); },
+    rollTheme() { AudioEngine.play('flip'); st.theme = pickRandom(DATA.itoThemes[st.cat]); renderSetup(); },
+    startDeal() {
+      if (AppState.players.length < 2) { openRosterModal(); return; }
+      const ct = (document.getElementById('ito-custom')?.value || '').trim();
+      st.customTheme = ct;
+      if (ct) st.theme = ct;
+      const nums = shuffle(Array.from({ length: 100 }, (_, i) => i + 1)).slice(0, AppState.players.length);
+      st.items = AppState.players.map((p, i) => ({ player: p, num: nums[i] }));
+      st.revealedCount = 0;
+      st.failedAt = -1;
+
+      const cards = st.items.map(it => ({
+        html: `<div class="text-xs text-muted">主題：${esc(st.theme)}</div>
+               <div class="text-xs text-muted mt-3">你的秘密數字（1–100）</div>
+               <div class="text-5xl font-extrabold font-mono text-amber my-2">${it.num}</div>
+               <div class="text-xs text-sub">想想看要用什麼比喻形容這個數字大小！</div>`
+      }));
+      PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('bell'); renderOrder(); } });
+    },
+    move(i, d) {
+      if (st.revealedCount > 0) return;
+      const ni = i + d;
+      if (ni < 0 || ni >= st.items.length) return;
+      [st.items[i], st.items[ni]] = [st.items[ni], st.items[i]];
+      AudioEngine.play('click');
+      renderOrder();
+    },
+    revealNext() {
+      if (st.revealedCount >= st.items.length) return;
+      const idx = st.revealedCount;
+      st.revealedCount++;
+      if (idx > 0 && st.items[idx].num < st.items[idx - 1].num && st.failedAt === -1) {
+        st.failedAt = idx;
+        AudioEngine.play('fail');
+      } else if (st.revealedCount === st.items.length && st.failedAt === -1) {
+        AudioEngine.play('fanfare');
+      } else {
+        AudioEngine.play('success');
+      }
+      renderOrder();
+    },
+    reset() { st.theme = pickRandom(DATA.itoThemes[st.cat]); renderSetup(); }
+  };
+  renderSetup();
+};
+
+// ============================================================
+// GAME 13: 傳炸彈接龍 (Pass the Bomb — 隨機暗雷 + 閃紅燈爆炸)
+// ============================================================
+GAMES.pass_bomb = function(root) {
+  const st = { range: 'mid', topic: pickRandom(DATA.bombTopics), running: false, exploded: false, endTime: 0, totalMs: 0, tickTimer: null };
+  const RANGES = {
+    fast: { label: '極速 (10-20秒)', min: 10, max: 20 },
+    short: { label: '短 (15-30秒)', min: 15, max: 30 },
+    mid: { label: '中 (25-45秒)', min: 25, max: 45 },
+    long: { label: '長 (40-65秒)', min: 40, max: 65 }
+  };
+
+  function scheduleTick() {
+    if (!st.running) return;
+    const rem = st.endTime - Date.now();
+    if (rem <= 0) {
+      st.running = false;
+      st.exploded = true;
+      flashBoom();
+      render();
+      return;
+    }
+    const ratio = rem / st.totalMs;
+    const bombEl = document.getElementById('pb-bomb');
+    if (bombEl) {
+      bombEl.classList.remove('animate-shake-mild', 'animate-shake-intense');
+      bombEl.classList.add(ratio < 0.35 ? 'animate-shake-intense' : 'animate-shake-mild');
+    }
+    AudioEngine.play(ratio < 0.3 ? 'urgent' : 'tick');
+    const nextDelay = Math.max(150, Math.round(140 + ratio * 520));
+    st.tickTimer = AppState.addTimeout(scheduleTick, nextDelay);
+  }
+
+  function render() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="${st.exploded ? 'card-rose' : 'card-amber'} text-center p-5">
+          <div class="badge ${st.exploded ? 'badge-rose' : 'badge-amber'} mb-2">接龍主題</div>
+          <div class="text-2xl font-extrabold text-main my-1">${esc(st.topic)}</div>
+          <div id="pb-bomb" class="${st.running ? 'animate-shake-mild' : ''}" style="font-size:4.5rem;margin:0.8rem 0;display:inline-block;">
+            ${st.exploded ? '💥' : '💣'}
+          </div>
+          <div class="text-sm font-bold ${st.exploded ? 'text-rose' : st.running ? 'text-amber' : 'text-sub'}">
+            ${st.exploded ? 'BOOM！炸彈引爆！拿著手機的人受罰！' : st.running ? '🔥 炸彈已點燃！講完一個詞立刻傳給下一位！' : '按下「點燃引信」開始隨機倒數（不顯示剩餘秒數！）'}
+          </div>
+        </div>
+
+        ${!st.running ? `
+          <div class="card">
+            <div class="text-xs text-muted mb-2">隨機引爆時間區間</div>
+            <div class="grid-2">
+              ${Object.entries(RANGES).map(([k, v]) => `<button class="btn ${st.range === k ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="window._g.setRange('${k}')">${v.label}</button>`).join('')}
+            </div>
+          </div>
+          <button class="btn btn-rose btn-lg w-full pulse-glow" onclick="window._g.ignite()">🔥 點燃引信，開始傳炸彈！</button>
+          <div class="flex gap-2">
+            <button class="btn btn-secondary flex-1" onclick="window._g.rollTopic()">🎲 換一個接龍主題</button>
+            <button class="btn btn-ghost flex-1" onclick="Modal.rules('傳炸彈接龍',['先抽出本輪主題（例如：露營用品、兩個字食物），按下「點燃引信」。','拿到手機的人說出 1 個符合主題且不重複的詞，立刻把手機傳給下一位！','越靠近爆炸滴答聲越快、炸彈晃越劇烈！炸彈引爆時手機在誰手上就輸了！'])">📖 規則</button>
+          </div>
+        ` : `
+          <button class="btn btn-secondary btn-lg w-full" onclick="window._g.stop()">⏹ 緊急拆彈停止</button>
+        `}
+      </div>
+    `;
+  }
+
+  window._g = {
+    setRange(r) { AudioEngine.play('click'); st.range = r; render(); },
+    rollTopic() { AudioEngine.play('flip'); st.topic = pickRandom(DATA.bombTopics); st.exploded = false; render(); },
+    ignite() {
+      AppState.clearAllActive();
+      const cfg = RANGES[st.range];
+      const sec = cfg.min + Math.random() * (cfg.max - cfg.min);
+      st.totalMs = sec * 1000;
+      st.endTime = Date.now() + st.totalMs;
+      st.running = true;
+      st.exploded = false;
+      render();
+      scheduleTick();
+    },
+    stop() {
+      AppState.clearAllActive();
+      st.running = false;
+      AudioEngine.play('click');
+      render();
+    }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 14: 對抗接龍 (AB隊各5詞・限4字可諧音・每人2詞換人・5分+20秒雙計時)
+// ============================================================
+GAMES.team_chain = function(root) {
+  const st = {
+    teamA: [], // {word, done}
+    teamB: [],
+    activeTeam: 'A',
+    globalSec: 300, // 預設 5 分鐘
+    turnSec: 20,    // 預設 20 秒單人計時
+    wordsThisPlayer: 0, // 每人講 2 詞換隊友
+    running: false,
+    timer: null,
+    finished: false
+  };
+
+  function dealWords() {
+    const pick = shuffle(DATA.teamChainWords).slice(0, 10);
+    st.teamA = pick.slice(0, 5).map(w => ({ word: w, done: false }));
+    st.teamB = pick.slice(5, 10).map(w => ({ word: w, done: false }));
+    st.activeTeam = 'A';
+    st.globalSec = 300;
+    st.turnSec = 20;
+    st.wordsThisPlayer = 0;
+    st.running = false;
+    st.finished = false;
+  }
+  dealWords();
+
+  function render() {
+    const doneA = st.teamA.filter(x => x.done).length;
+    const doneB = st.teamB.filter(x => x.done).length;
+    const curList = st.activeTeam === 'A' ? st.teamA : st.teamB;
+    const winMsg = doneA >= 5 ? '🏆 A 隊搶先消完 5 詞獲勝！'
+      : doneB >= 5 ? '🏆 B 隊搶先消完 5 詞獲勝！'
+      : st.finished ? (doneA > doneB ? '🏆 時間到！A 隊獲勝！' : doneB > doneA ? '🏆 時間到！B 隊獲勝！' : '🤝 時間到！AB 兩隊平手！')
+      : '';
+
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="card-dark text-xs text-sub flex flex-wrap gap-1 justify-center">
+          <span class="badge badge-amber">限 4 字詞</span>
+          <span class="badge badge-sky">可諧音</span>
+          <span class="badge badge-emerald">每人 2 詞換隊友</span>
+          <span class="badge badge-rose">5 分鐘全局 / 20 秒單人</span>
+        </div>
+
+        ${winMsg ? `<div class="card-emerald text-center"><div class="text-xl font-extrabold text-emerald">${winMsg}</div><div class="text-xs text-sub mt-1">A隊 ${doneA}/5 詞 ｜ B隊 ${doneB}/5 詞</div></div>` : ''}
+
+        <div class="grid-2">
+          <div class="card text-center">
+            <div class="text-xs text-muted">全局剩餘時間</div>
+            <div id="tc-global" class="text-3xl font-extrabold font-mono ${st.globalSec <= 30 ? 'text-rose' : 'text-amber'}">${fmtTime(st.globalSec)}</div>
+          </div>
+          <div class="${st.turnSec <= 5 ? 'card-rose' : 'card-sky'} text-center">
+            <div class="text-xs text-sub">單人倒數（已講 ${st.wordsThisPlayer}/2 詞）</div>
+            <div id="tc-turn" class="text-3xl font-extrabold font-mono">${st.turnSec}s</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn ${st.activeTeam === 'A' ? 'btn-rose' : 'btn-ghost'}" onclick="window._g.switchTeam('A')">🔴 A 隊 (${doneA}/5)</button>
+          <button class="btn ${st.activeTeam === 'B' ? 'btn-sky' : 'btn-ghost'}" onclick="window._g.switchTeam('B')">🔵 B 隊 (${doneB}/5)</button>
+        </div>
+
+        <div class="${st.activeTeam === 'A' ? 'card-rose' : 'card-sky'}">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-sm">${st.activeTeam === 'A' ? '🔴 A 隊目標 5 詞' : '🔵 B 隊目標 5 詞'}（點擊已答出消詞）</span>
+            <span class="text-xs text-sub">每人 2 詞換人</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${curList.map((item, i) => `
+              <button class="list-row w-full" style="${item.done ? 'opacity:0.45;' : ''}" onclick="window._g.toggleWord('${st.activeTeam}',${i})">
+                <span class="font-extrabold text-base ${item.done ? 'line-through text-emerald' : 'text-main'}">${i + 1}. ${esc(item.word)}</span>
+                <span class="badge ${item.done ? 'badge-emerald' : 'badge-amber'}">${item.done ? '✓ 已消詞' : '點擊消詞'}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button id="tc-toggle" class="btn btn-primary btn-lg" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停計時' : '▶ 開始雙計時'}</button>
+          <button class="btn btn-emerald btn-lg" onclick="window._g.nextPerson()">🏃 換隊友（重設20s）</button>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.openEdit()">✏️ 自訂 AB 詞組</button>
+          <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.reshuffle()">🎲 重抽 10 詞開新局</button>
+          <button class="btn btn-ghost btn-sm" onclick="Modal.rules('對抗接龍',['分為 A 隊與 B 隊，系統發給兩隊各 5 個四字目標詞彙。','規則限制：接龍詞語限 4 字（可使用諧音！），每人最多連續答 2 個詞就必須換同隊下一位接棒！','單人倒數 20 秒內未接出即換隊或交棒；先消完己方 5 詞，或 5 分鐘全局時間到時消詞較多的一隊獲勝！'])">📖 規則</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) {
+        AppState.clearTimer(st.timer);
+        st.running = false;
+      } else {
+        if (st.finished) return;
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.globalSec--;
+          st.turnSec--;
+          const gEl = document.getElementById('tc-global');
+          const tEl = document.getElementById('tc-turn');
+          if (gEl) gEl.textContent = fmtTime(st.globalSec);
+          if (tEl) tEl.textContent = st.turnSec + 's';
+          if (st.turnSec <= 5 && st.turnSec > 0) AudioEngine.play('urgent');
+          if (st.turnSec <= 0) {
+            AudioEngine.play('warn');
+            st.turnSec = 20;
+            st.wordsThisPlayer = 0;
+            st.activeTeam = st.activeTeam === 'A' ? 'B' : 'A';
+            render();
+          }
+          if (st.globalSec <= 0) {
+            AppState.clearTimer(st.timer);
+            st.running = false;
+            st.finished = true;
+            flashBoom();
+            render();
+          }
+        }, 1000);
+      }
+      render();
+    },
+    switchTeam(t) {
+      AudioEngine.play('click');
+      st.activeTeam = t;
+      st.turnSec = 20;
+      st.wordsThisPlayer = 0;
+      render();
+    },
+    nextPerson() {
+      AudioEngine.play('flip');
+      st.turnSec = 20;
+      st.wordsThisPlayer = 0;
+      render();
+    },
+    toggleWord(team, idx) {
+      const arr = team === 'A' ? st.teamA : st.teamB;
+      arr[idx].done = !arr[idx].done;
+      if (arr[idx].done) {
+        st.wordsThisPlayer++;
+        st.turnSec = 20;
+        AudioEngine.play('success');
+        if (arr.every(x => x.done)) {
+          AppState.clearTimer(st.timer);
+          st.running = false;
+          st.finished = true;
+          AudioEngine.play('fanfare');
+        } else if (st.wordsThisPlayer >= 2) {
+          st.wordsThisPlayer = 0;
+          AudioEngine.play('bell');
+        }
+      } else {
+        AudioEngine.play('click');
+      }
+      render();
+    },
+    reshuffle() {
+      AppState.clearAllActive();
+      AudioEngine.play('flip');
+      dealWords();
+      render();
+    },
+    openEdit() {
+      AudioEngine.play('click');
+      const aStr = st.teamA.map(x => x.word).join('\n');
+      const bStr = st.teamB.map(x => x.word).join('\n');
+      Modal.open('✏️ 自訂 AB 兩隊 5 詞', `
+        <div class="grid-2">
+          <div>
+            <div class="text-xs font-bold text-rose mb-1">A 隊（每行 1 詞，共 5 詞）</div>
+            <textarea id="tc-edit-a" class="input" rows="6">${esc(aStr)}</textarea>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-sky mb-1">B 隊（每行 1 詞，共 5 詞）</div>
+            <textarea id="tc-edit-b" class="input" rows="6">${esc(bStr)}</textarea>
+          </div>
+        </div>
+      `, '<button class="btn btn-primary btn-sm" onclick="window._g.saveEdit()">套用詞組</button>');
+    },
+    saveEdit() {
+      const aLines = (document.getElementById('tc-edit-a')?.value || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5);
+      const bLines = (document.getElementById('tc-edit-b')?.value || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5);
+      if (aLines.length) st.teamA = aLines.map(w => ({ word: w, done: false }));
+      if (bLines.length) st.teamB = bLines.map(w => ({ word: w, done: false }));
+      Modal.close();
+      AudioEngine.play('success');
+      render();
+    }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 15: 經典撲克主持包 (6合1單牌主持工具 + 計分器 + 計時器)
+// ============================================================
+GAMES.poker_kit = function(root) {
+  const st = { activeId: DATA.pokerKit[0].id, sec: 90, running: false, timer: null, scores: {} };
+  AppState.players.forEach(p => { st.scores[p] = 0; });
+
+  function render() {
+    const g = DATA.pokerKit.find(x => x.id === st.activeId) || DATA.pokerKit[0];
+    AppState.players.forEach(p => { if (st.scores[p] == null) st.scores[p] = 0; });
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="pill-bar">
+          ${DATA.pokerKit.map(item => `<button class="pill ${item.id === st.activeId ? 'active' : ''}" onclick="window._g.sel('${item.id}')">${item.emoji} ${esc(item.name.split('（')[0])}</button>`).join('')}
+        </div>
+
+        <div class="card-amber">
+          <div class="flex justify-between items-start gap-2">
+            <div class="text-lg font-extrabold text-main">${g.emoji} ${esc(g.name)}</div>
+            <span class="badge badge-amber">${esc(g.players)}</span>
+          </div>
+          <div class="text-sm text-amber mt-1">${esc(g.summary)}</div>
+          <div class="divider"></div>
+          <div class="flex flex-col gap-2 text-xs text-sub">
+            ${g.rules.map((r, i) => `<div class="flex gap-2 items-start"><span class="badge badge-slate shrink-0">${i+1}</span><span>${esc(r)}</span></div>`).join('')}
+          </div>
+          <div class="card-dark text-xs text-emerald mt-3">💡 露營實戰小撇步：${esc(g.tips)}</div>
+        </div>
+
+        <div class="card flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted">⏱️ 主持輔助計時器</div>
+            <div id="pk-clock" class="text-3xl font-extrabold font-mono text-amber">${fmtTime(st.sec)}</div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸' : '▶'}</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.setSec(60)">60s</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.setSec(90)">90s</button>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.setSec(120)">2分</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-sm">🏆 通用玩家計分／愛心紀錄</span>
+            <button class="btn btn-ghost btn-sm" onclick="window._g.resetScores()">↺ 歸零</button>
+          </div>
+          <div class="flex flex-col gap-1">
+            ${AppState.players.map((p, idx) => `
+              <div class="list-row">
+                <span class="font-bold text-sm">${esc(p)}</span>
+                <div class="flex items-center gap-2">
+                  <button class="btn btn-rose btn-sm" style="padding:0.2rem 0.55rem;min-height:1.85rem;" onclick="window._g.chg(${idx},-1)">−</button>
+                  <span class="font-extrabold font-mono text-amber" style="min-width:1.8rem;text-align:center;">${st.scores[p]}</span>
+                  <button class="btn btn-emerald btn-sm" style="padding:0.2rem 0.55rem;min-height:1.85rem;" onclick="window._g.chg(${idx},1)">＋</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window._g = {
+    sel(id) { AudioEngine.play('click'); st.activeId = id; render(); },
+    setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = s; AudioEngine.play('click'); render(); },
+    toggleTimer() {
+      AudioEngine.play('click');
+      if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
+      else {
+        if (st.sec <= 0) st.sec = 90;
+        st.running = true;
+        st.timer = AppState.addInterval(() => {
+          st.sec--;
+          const el = document.getElementById('pk-clock');
+          if (el) el.textContent = fmtTime(st.sec);
+          if (st.sec <= 5 && st.sec > 0) AudioEngine.play('urgent');
+          if (st.sec <= 0) { AppState.clearTimer(st.timer); st.running = false; AudioEngine.play('bell'); render(); }
+        }, 1000);
+      }
+      render();
+    },
+    chg(idx, d) { const p = AppState.players[idx]; st.scores[p] = (st.scores[p] || 0) + d; AudioEngine.play('click'); render(); },
+    resetScores() { AudioEngine.play('click'); AppState.players.forEach(p => { st.scores[p] = 0; }); render(); }
+  };
+  render();
+};
+
+// ============================================================
+// GAME 16: 萬用營地轉盤 (Canvas 物理減速 + 一鍵匯入玩家名單)
+// ============================================================
+GAMES.wheel = function(root) {
+  const PRESETS = {
+    players: () => [...AppState.players],
+    chores: () => ['洗碗大隊', '收天幕帳篷', '倒垃圾分類', '準備宵夜泡麵', '免做！當大爺', '幫大家倒飲料'],
+    penalty: () => ['模仿動物叫5秒', '講一個冷笑話', '誇獎右邊的人', '比愛心合照', '單腳站10秒', '平安無事過關'],
+    nextGame: () => ['誰是臥底', '間諜危機', '波長', '印加寶藏', 'Ito 數字共識', '傳炸彈接龍', '對抗接龍', '營火大王']
+  };
+  const COLORS = ['#f59e0b', '#10b981', '#0ea5e9', '#f43f5e', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#fb923c'];
+
+  const st = {
+    items: [...AppState.players],
+    angle: 0,
+    spinning: false,
+    result: null,
+    history: []
+  };
+
+  function drawWheel() {
+    const canvas = document.getElementById('wh-canvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const size = Math.min(340, canvas.parentElement.clientWidth - 8);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size / 2 - 18;
+    const n = Math.max(1, st.items.length);
+    const step = (Math.PI * 2) / n;
+
+    ctx.clearRect(0, 0, size, size);
+
+    // Outer glow ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.stroke();
+
+    // Slices
+    for (let i = 0; i < n; i++) {
+      const a0 = st.angle + i * step;
+      const a1 = a0 + step;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Label
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + step / 2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0f172a';
+      const label = st.items[i] || '';
+      const fontSize = n > 10 ? 11 : n > 6 ? 13 : 15;
+      ctx.font = `800 ${fontSize}px sans-serif`;
+      const display = label.length > 8 ? label.slice(0, 7) + '…' : label;
+      ctx.fillText(display, r - 12, 0);
+      ctx.restore();
+    }
+
+    // Center button cap
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '800 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GO', cx, cy);
+
+    // Top pointer triangle (pointing down at -PI/2)
+    ctx.beginPath();
+    ctx.moveTo(cx, 24);
+    ctx.lineTo(cx - 12, 3);
+    ctx.lineTo(cx + 12, 3);
+    ctx.closePath();
+    ctx.fillStyle = '#f43f5e';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  }
+
+  function render() {
+    root.innerHTML = `
+      <div class="fade-in flex flex-col gap-3">
+        <div class="pill-bar">
+          <button class="pill active" onclick="window._g.preset('players')">👥 匯入玩家名單 (${AppState.players.length})</button>
+          <button class="pill" onclick="window._g.preset('chores')">🧹 誰去洗碗收帳</button>
+          <button class="pill" onclick="window._g.preset('penalty')">😜 營地小互動</button>
+          <button class="pill" onclick="window._g.preset('nextGame')">🎲 下一款玩啥</button>
+        </div>
+
+        <div class="card text-center">
+          <canvas id="wh-canvas" class="game-canvas" onclick="window._g.spin()" style="cursor:pointer;"></canvas>
+          ${st.result ? `
+            <div class="card-amber fade-in mt-3">
+              <div class="text-xs text-amber font-bold">🎉 轉盤結果</div>
+              <div class="text-2xl font-extrabold text-main mt-1">${esc(st.result)}</div>
+            </div>
+          ` : `<div class="text-xs text-muted mt-2">點擊轉盤或下方按鈕開始旋轉！</div>`}
+          <button id="wh-spin-btn" class="btn btn-primary btn-lg w-full mt-3" ${st.spinning ? 'disabled' : ''} onclick="window._g.spin()">🎡 開始旋轉轉盤！</button>
+        </div>
+
+        <div class="card">
+          <div class="font-bold text-sm mb-2">✏️ 編輯轉盤選項（目前 ${st.items.length} 項）</div>
+          <div class="flex gap-2 mb-2">
+            <input id="wh-new" class="input flex-1" placeholder="新增選項..." onkeydown="if(event.key==='Enter')window._g.addItem()" />
+            <button class="btn btn-emerald btn-sm shrink-0" onclick="window._g.addItem()">＋ 新增</button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            ${st.items.map((it, idx) => `
+              <span class="chip">${esc(it)} <button style="color:#fb7185;font-weight:800;margin-left:0.2rem;" onclick="window._g.delItem(${idx})">✕</button></span>
+            `).join('')}
+          </div>
+        </div>
+
+        ${st.history.length ? `
+          <div class="card-dark text-xs text-muted">
+            近期紀錄：${st.history.slice(0, 6).map(esc).join(' → ')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+    drawWheel();
+  }
+
+  window._g = {
+    preset(key) {
+      if (st.spinning) return;
+      AudioEngine.play('click');
+      st.items = PRESETS[key]();
+      st.result = null;
+      render();
+    },
+    addItem() {
+      const inp = document.getElementById('wh-new');
+      const v = (inp?.value || '').trim();
+      if (!v || st.items.length >= 20) return;
+      st.items.push(v);
+      AudioEngine.play('click');
+      render();
+    },
+    delItem(idx) {
+      if (st.spinning || st.items.length <= 2) { AudioEngine.play('warn'); return; }
+      st.items.splice(idx, 1);
+      AudioEngine.play('click');
+      render();
+    },
+    spin() {
+      if (st.spinning || st.items.length < 2) return;
+      st.spinning = true;
+      st.result = null;
+      const btn = document.getElementById('wh-spin-btn');
+      if (btn) btn.disabled = true;
+
+      const startAngle = st.angle;
+      const extraSpins = 6 + Math.random() * 4;
+      const totalRot = extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const duration = 3800;
+      const startTime = performance.now();
+      const n = st.items.length;
+      const step = (Math.PI * 2) / n;
+      let lastSlice = -1;
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Cubic ease-out
+        const ease = 1 - Math.pow(1 - t, 3);
+        st.angle = startAngle + totalRot * ease;
+
+        // Pointer is at -PI/2 (top)
+        const norm = (((-Math.PI / 2 - st.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const curSlice = Math.floor(norm / step) % n;
+        if (curSlice !== lastSlice) {
+          lastSlice = curSlice;
+          AudioEngine.play('wheelTick');
+        }
+        drawWheel();
+
+        if (t < 1) {
+          AppState.addRaf(frame);
+        } else {
+          st.spinning = false;
+          st.result = st.items[curSlice];
+          st.history.unshift(st.result);
+          AudioEngine.play('fanfare');
+          render();
+        }
+      }
+      AppState.addRaf(frame);
+    }
+  };
+  render();
+};
+
+// ============================================================
+// 6. 啟動初始化
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  AudioEngine.init();
+  AppState.init();
+  AppState.savePlayers();
+  navigateTo('lobby');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') Modal.close();
+  });
+});
+
+  </script>
+</body>
+</html>
