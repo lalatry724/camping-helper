@@ -696,6 +696,10 @@ canvas.game-canvas {
 .wh-name { min-width: 0; overflow-wrap: anywhere; }
 .wh-dot { width: 1.35rem; height: 1.35rem; flex-shrink: 0; border-radius: 50%; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #0f172a; }
 .wh-opt.on .wh-dot { border-color: transparent; }
+#game-frame.secret > #game-strip, #game-frame.secret > #game-rules { display: none; }
+.rules-head { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left; }
+.rules-btn { flex-shrink: 0; padding: 0.4rem 0.65rem; border-radius: 0.65rem; background: var(--bg-elev); font-size: 0.78rem; font-weight: 700; }
+.rules-closed { padding: 0.55rem 0.7rem 0.55rem 1rem; }
 .ros-row { padding: 0.25rem 0.4rem 0.25rem 0.1rem; gap: 0.3rem; border: 1px solid transparent; }
 .ros-row.on { border-color: #64748b; }
 .ros-row:not(.on) .name-input { color: var(--text-muted); }
@@ -807,6 +811,7 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
 //   rules    玩法步驟，一步一句
 //   tips     小撇步（可不寫）
 //   play     搭配的手機功能，['功能代號', '子項目']（可不寫）
+// 上方的滑動列表、規則卡和離開前的詢問由 GameFrame 統一處理，新遊戲會自動套用。
 // 玩法和基本資料會顯示在遊戲右上角的 📖 裡；主頁的篩選和編輯頁也是用這份資料。
 // 這裡的先後就是主頁的預設順序。使用者可以在編輯頁調整，只存在他自己的手機。
 const GAME_LIST = [
@@ -1181,6 +1186,7 @@ const Roster = {
   members: [],        // { name, on }
   before: null,       // 打開名單時每個人有沒有勾
   resetArmed: false,
+  pending: false,
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(this.KEY));
@@ -1213,9 +1219,21 @@ const Roster = {
     const next = this.ticked();
     const changed = next.join('\n') !== AppState.players.join('\n');
     this.save();
-    AppState.players = next;
-    AppState.savePlayers();
+    this.pending = changed;
+    if (refresh && changed && GameFrame.ask) {
+      Modal.open('名單改了', '<div class="text-sm text-sub">要用新的名單重開這一局嗎？也可以先玩完，下一局再換。</div>',
+        '<button class="btn btn-primary btn-sm" onclick="Modal.close()">先玩完這局</button><button class="btn btn-ghost btn-sm" onclick="navigateTo(AppState.currentView)">重開這一局</button>');
+      return;
+    }
+    this.applyPending();
     if (refresh && (changed || !gameById(AppState.currentView))) navigateTo(AppState.currentView);
+  },
+  // 玩到一半改名單，要等這一局結束或離開才換
+  applyPending() {
+    if (!this.pending) return;
+    this.pending = false;
+    AppState.players = this.ticked();
+    AppState.savePlayers();
   },
   change(sound = 'click') {
     this.save();
@@ -1354,12 +1372,15 @@ const PassReveal = {
   state: null,
   start(containerEl, { players, cards, title, subtitle, onComplete }) {
     this.state = { containerEl, players, cards, title, subtitle, onComplete, idx: 0, shown: false };
+    GameFrame.begin();
+    GameFrame.secret(true);
     this.render();
   },
   render() {
     const s = this.state;
     if (!s) return;
     if (s.idx >= s.players.length) {
+      GameFrame.secret(false);
       s.onComplete();
       return;
     }
@@ -1420,7 +1441,7 @@ function gameById(id) {
 
 function go(viewId) {
   AudioEngine.play('click');
-  navigateTo(viewId);
+  if (!GameFrame.confirmLeave(viewId)) navigateTo(viewId);
 }
 
 // viewId：lobby（主頁）、PAGES 裡的頁面，或 GAME_LIST 裡的遊戲 id
@@ -1435,6 +1456,8 @@ function navigateTo(viewId) {
   const game = gameById(viewId);
   let title = '🏕️ 露營桌遊助手';
   let sub = `${GAME_LIST.length} 款遊戲・沒訊號也能玩`;
+  Roster.applyPending();
+  if (!game) GameFrame.hide();
   if (isLobby) {
     renderLobby();
   } else if (page) {
@@ -1442,8 +1465,7 @@ function navigateTo(viewId) {
     sub = page.sub;
     page.render(main);
   } else {
-    if (game.play) GAMES[game.play[0]](main, game.play[1]);
-    else main.innerHTML = `<div class="fade-in flex flex-col gap-3">${gameInfoHtml(game)}</div>`;
+    GameFrame.show(main, game);
   }
   if (game) setGameHeader(game);
   else setHeader(title, sub);
@@ -1742,12 +1764,22 @@ const GameOrder = {
 // ---------- 遊戲的玩法和基本資料 ----------
 function gameRules(g) {
   const kit = g.play && g.play[0] === 'poker_kit' ? DATA.pokerKit.find(k => k.id === g.play[1]) : null;
-  return { rules: g.rules || (kit ? kit.rules : []), tips: g.tips || (kit ? kit.tips : '') };
+  return { rules: g.rules || (kit ? kit.rules : []), tips: g.tips || (kit ? kit.tips : ''), summary: kit ? kit.summary : g.desc };
 }
 
 function gameInfoHtml(g) {
   const { rules, tips } = gameRules(g);
   const n = AppState.players.length;
+  return `
+    ${gameFits(g, n) ? '' : `<div class="card-amber text-sm mb-3">目前名單有 ${n} 人，這款適合 ${rangeText(g.people)} 人。</div>`}
+    <ol class="flex flex-col gap-2 mb-3">
+      ${rules.map((r, i) => `<li class="flex gap-2 items-start text-sm"><span class="badge badge-amber shrink-0">${i + 1}</span><span class="flex-1">${esc(r)}</span></li>`).join('')}
+    </ol>
+    ${tips ? `<div class="card-dark text-sm text-sub mb-3">💡 ${esc(tips)}</div>` : ''}
+    ${gameFactsHtml(g)}`;
+}
+
+function gameFactsHtml(g) {
   const facts = [
     ['可參與人數', `${rangeText(g.people)} 人`],
     ['一局時間', `約 ${rangeText(g.minutes)} 分鐘`],
@@ -1759,13 +1791,7 @@ function gameInfoHtml(g) {
     ['主持人', g.host],
     ['類型和難度', `${g.type}・${g.level}`]
   ];
-  return `
-    ${gameFits(g, n) ? '' : `<div class="card-amber text-sm mb-3">目前名單有 ${n} 人，這款適合 ${rangeText(g.people)} 人。</div>`}
-    <ol class="flex flex-col gap-2 mb-3">
-      ${rules.map((r, i) => `<li class="flex gap-2 items-start text-sm"><span class="badge badge-amber shrink-0">${i + 1}</span><span class="flex-1">${esc(r)}</span></li>`).join('')}
-    </ol>
-    ${tips ? `<div class="card-dark text-sm text-sub mb-3">💡 ${esc(tips)}</div>` : ''}
-    <dl class="card-dark facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  return `<dl class="card-dark facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
 function showRules(id) {
@@ -1773,6 +1799,124 @@ function showRules(id) {
   AudioEngine.play('click');
   Modal.open(`📖 ${g.name}的玩法`, gameInfoHtml(g), '<button class="btn btn-primary btn-sm" onclick="Modal.close()">我知道了</button>');
 }
+
+// ---------- 遊戲頁的共用外框：上面滑動換遊戲、規則卡、下面才是遊戲本身 ----------
+// 每款遊戲都自動套用。遊戲只要在這幾個時候說一聲：
+//   GameFrame.setup()        回到設定畫面
+//   GameFrame.begin()        開始玩了：規則自動縮小，離開前會先問（發牌和倒數會自動呼叫）
+//   GameFrame.over()         這一局結束，離開不用再問
+//   GameFrame.secret(true)   正在看秘密：藏起滑動列表和規則
+const GameFrame = {
+  KEY: 'camping_helper_rules_v1',
+  closed: [],         // 使用者把規則縮小的遊戲，下次打開還是縮小
+  game: null,
+  open: true,
+  begun: false,
+  ask: false,
+  sameKit: false,     // 上一頁也是用同一套工具的遊戲（撲克那幾款）
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY));
+      if (Array.isArray(d)) this.closed = d.map(String);
+    } catch (e) {}
+  },
+  show(main, game) {
+    this.sameKit = this.isKit(game) && this.game !== game;
+    this.game = game;
+    this.open = !this.closed.includes(game.id);
+    this.begun = this.ask = false;
+    main.innerHTML = `
+      <div id="game-frame" class="flex flex-col gap-3">
+        <div id="game-strip" class="pill-bar">
+          ${GameOrder.list().map(g => `<button class="pill ${g === game ? 'active' : ''}" ${g === game ? 'aria-current="page"' : ''} onclick="GameFrame.pick('${g.id}')">${g.emoji} ${esc(g.name.split('（')[0])}</button>`).join('')}
+        </div>
+        <div id="game-rules"></div>
+        <div id="game-body"></div>
+      </div>`;
+    this.paint();
+    const strip = document.getElementById('game-strip');
+    const now = strip.querySelector('.active');
+    strip.scrollLeft = now.offsetLeft - strip.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2;
+    const body = document.getElementById('game-body');
+    if (game.play) GAMES[game.play[0]](body, game.play[1]);
+    else body.innerHTML = gameFactsHtml(game);
+  },
+  isKit(g) {
+    return !!(this.game && g && this.game.play && g.play && g.play[1] && this.game.play[0] === g.play[0]);
+  },
+  hide() {
+    this.game = null;
+    this.ask = false;
+  },
+  pick(id) {
+    if (id !== this.game.id) go(id);
+  },
+  paint() {
+    const box = document.getElementById('game-rules');
+    const g = this.game;
+    if (!box || !g) return;
+    const n = AppState.players.length;
+    const { rules, tips, summary } = gameRules(g);
+    box.className = 'card-amber' + (this.open ? '' : ' rules-closed');
+    box.innerHTML = `
+      <button class="rules-head" aria-expanded="${this.open}" onclick="GameFrame.toggle()">
+        <span class="flex-1 min-w-0 ${this.open ? 'text-lg' : 'text-sm'} font-extrabold text-main">${g.emoji} ${esc(g.name)}</span>
+        <span class="badge badge-amber">${rangeText(g.people)}人</span>
+        <span class="rules-btn">${this.open ? '縮小 ▲' : '看規則 ▼'}</span>
+      </button>
+      ${this.open ? `
+        <div class="text-sm text-amber mt-1">${esc(summary)}</div>
+        <div class="text-xs text-muted mt-1">約 ${rangeText(g.minutes)} 分鐘・${esc(propsText(g))}・${g.age} 歲以上${g.quiet ? '' : '・會吵'}</div>
+        ${gameFits(g, n) ? '' : `<div class="text-xs text-rose font-bold mt-1">目前名單有 ${n} 人，這款適合 ${rangeText(g.people)} 人。</div>`}
+        <div class="divider"></div>
+        <div class="flex flex-col gap-2 text-xs text-sub">
+          ${rules.map((r, i) => `<div class="flex gap-2 items-start"><span class="badge badge-slate shrink-0">${i + 1}</span><span>${esc(r)}</span></div>`).join('')}
+        </div>
+        ${tips ? `<div class="card-dark text-xs text-emerald mt-3">💡 露營實戰小撇步：${esc(tips)}</div>` : ''}` : ''}`;
+  },
+  toggle() {
+    AudioEngine.play('click');
+    this.open = !this.open;
+    if (!this.begun) {
+      this.closed = this.closed.filter(id => id !== this.game.id);
+      if (!this.open) this.closed.push(this.game.id);
+      try { localStorage.setItem(this.KEY, JSON.stringify(this.closed)); } catch (e) {}
+    }
+    this.paint();
+  },
+  setup() {
+    this.over();
+    this.secret(false);
+    Roster.applyPending();
+  },
+  begin(ask = true) {
+    if (!this.game) return;
+    this.ask = ask;
+    if (this.begun) return;
+    this.begun = true;
+    if (!this.open) return;
+    this.open = false;
+    this.paint();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+  over() {
+    this.ask = false;
+  },
+  secret(on) {
+    const el = document.getElementById('game-frame');
+    if (!el || el.classList.contains('secret') === on) return;
+    el.classList.toggle('secret', on);
+    if (on) window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+  // 玩到一半要去 viewId：先問。回傳 true 代表已經跳出視窗
+  confirmLeave(viewId) {
+    if (!this.game || !this.ask || viewId === this.game.id) return false;
+    if (this.isKit(gameById(viewId)) && ![...AppState.activeTimers].some(t => t.type === 'clock')) return false;
+    Modal.open('要離開這一局嗎？', '<div class="text-sm text-sub">現在離開，這一局的進度會不見。</div>',
+      `<button class="btn btn-primary btn-sm" onclick="Modal.close()">繼續玩</button><button class="btn btn-ghost btn-sm" onclick="navigateTo('${viewId}')">離開</button>`);
+    return true;
+  }
+};
 
 // ---------- 本次露營的日期（名單和人數在 AppState.players） ----------
 const Trip = {
@@ -2055,6 +2199,7 @@ Clock.ringing = new Set();
 function gameClock(opts) {
   const entry = { type: 'clock', clock: new Clock(opts) };
   AppState.activeTimers.add(entry);
+  GameFrame.begin();
   entry.clock.start();
   return entry;
 }
@@ -2442,6 +2587,7 @@ GAMES.spyfall = function(root) {
   const st = { spyCount: 1, minutes: 6, loc: null, assignments: [], timeLeft: 360, running: false, timer: null, crossed: new Set(), revealed: false };
 
   function renderSetup() {
+    GameFrame.setup();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(3)}
@@ -2465,7 +2611,6 @@ GAMES.spyfall = function(root) {
           <div class="text-xs text-muted">內建 ${DATA.spyfall.length} 個台灣生活與露營場景，每人各自擁有專屬職業。</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('spyfall')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🕵️ 開始發牌</button>
         </div>
       </div>
@@ -2599,6 +2744,7 @@ GAMES.spyfall = function(root) {
       AppState.clearTimer(st.timer);
       st.running = false;
       st.revealed = true;
+      GameFrame.over();
       renderPlay();
     },
     reset() {
@@ -2616,6 +2762,7 @@ GAMES.insider = function(root) {
   const st = { minutes: 5, customWord: '', word: '', master: '', insider: '', phase: 1, totalSec: 300, leftSec: 300, elapsed: 0, running: false, timer: null, revealed: false };
 
   function renderSetup() {
+    GameFrame.setup();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(4)}
@@ -2634,7 +2781,6 @@ GAMES.insider = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('insider')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">👁️ 發牌開始</button>
         </div>
       </div>
@@ -2746,6 +2892,7 @@ GAMES.insider = function(root) {
       AppState.clearTimer(st.timer);
       st.running = false;
       st.revealed = true;
+      GameFrame.over();
       renderPlay();
     },
     reset() { AppState.clearAllActive(); renderSetup(); }
@@ -2802,7 +2949,6 @@ GAMES.bluffer = function(root) {
             <button class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始 60 秒盤問'}</button>
             <button class="btn btn-ghost btn-sm" onclick="window._g.resetTimer()">↺ 重置</button>
             ${Music.button()}
-            <button class="btn btn-ghost btn-sm" onclick="showRules('bluffer')">📖 規則</button>
           </div>
         </div>
       </div>
@@ -2810,7 +2956,7 @@ GAMES.bluffer = function(root) {
   }
 
   window._g = {
-    setMode(m) { AudioEngine.play('click'); st.mode = m; render(); },
+    setMode(m) { AudioEngine.play('click'); if (!st.running) GameFrame.setup(); st.mode = m; render(); },
     rollCond() { AudioEngine.play('flip'); st.ruleCond = pickRandom(pokerConds); render(); },
     rollPrompt() { AudioEngine.play('flip'); st.prompt = pickRandom(DATA.blufferPrompts); render(); },
     toggleTimer() {
@@ -2822,12 +2968,12 @@ GAMES.bluffer = function(root) {
         st.timer = gameClock({
           sec: st.sec, full: 60, el: 'bf-clock',
           onTick: left => { st.sec = left; },
-          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); render(); }
+          onEnd: () => { st.sec = 0; st.running = false; GameFrame.over(); flashBoom(); render(); }
         });
       }
       render();
     },
-    resetTimer() { AppState.clearTimer(st.timer); st.running = false; st.sec = 60; render(); },
+    resetTimer() { AppState.clearTimer(st.timer); st.running = false; st.sec = 60; GameFrame.over(); render(); },
     startPhone() {
       if (AppState.players.length < 3) { openRosterModal(); return; }
       st.fact = pickRandom(DATA.blufferFacts);
@@ -2868,6 +3014,7 @@ GAMES.bluffer = function(root) {
     },
     revealPhone() {
       AudioEngine.play('fanfare');
+      GameFrame.over();
       const box = document.getElementById('bf-ans');
       if (box) {
         box.innerHTML = `<div class="card-rose fade-in text-center"><div class="text-xs text-muted">本局唬爛王</div><div class="text-2xl font-extrabold text-rose my-1">🤥 ${esc(AppState.players[st.blufferIdx])}</div><div class="text-xs text-sub mt-2">真相：${esc(st.fact.detail)}</div></div>`;
@@ -2884,6 +3031,7 @@ GAMES.secret_mission = function(root) {
   const st = { missions: [], scores: {}, started: false };
 
   function renderSetup() {
+    GameFrame.setup();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(3)}
@@ -2892,7 +3040,6 @@ GAMES.secret_mission = function(root) {
           <div class="text-sm text-sub">系統會從 ${DATA.secretMissions.length} 個安全有趣的營地任務中，替每位玩家秘密分配 1 個專屬任務（也可搭配撲克牌 1~13 對應編號）。完成任務即可得分！</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('secret_mission')">📖 規則</button>
           <button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🎯 開始秘密派發任務</button>
         </div>
       </div>
@@ -2985,6 +3132,7 @@ GAMES.two_rooms = function(root) {
   }
 
   function renderSetup() {
+    GameFrame.setup();
     const n = AppState.players.length;
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
@@ -3078,6 +3226,7 @@ GAMES.two_rooms = function(root) {
       PassReveal.start(root, { players: AppState.players, cards, onComplete: () => { AudioEngine.play('bell'); renderPlay(); } });
     },
     skipDeal() {
+      GameFrame.begin();
       AudioEngine.play('click');
       st.assignments = []; st.round = 1; st.sec = st.roundTimes[0]; st.running = false; st.revealed = false;
       renderPlay();
@@ -3103,9 +3252,9 @@ GAMES.two_rooms = function(root) {
     },
     nextRound() {
       if (st.round < 3) this.setRound(st.round + 1);
-      else { flashBoom(); st.revealed = true; renderPlay(); }
+      else { flashBoom(); st.revealed = true; GameFrame.over(); renderPlay(); }
     },
-    reveal() { AudioEngine.play('fanfare'); st.revealed = true; renderPlay(); },
+    reveal() { AudioEngine.play('fanfare'); st.revealed = true; GameFrame.over(); renderPlay(); },
     reset() { AppState.clearAllActive(); renderSetup(); }
   };
   renderSetup();
@@ -3127,6 +3276,7 @@ GAMES.mini_avalon = function(root) {
   const st = { assignments: [], results: [null, null, null, null, null], curQ: 0, voting: null, revealed: false };
 
   function renderSetup() {
+    GameFrame.setup();
     const n = AppState.players.length;
     const clamped = Math.max(5, Math.min(10, n));
     const evils = EVIL_COUNT[clamped];
@@ -3143,7 +3293,6 @@ GAMES.mini_avalon = function(root) {
           <div class="text-xs text-muted mt-2">✨ 內建「手機秘密任務投票器」，免帶成功/破壞任務卡，防偷看傳一輪直接開票！</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('mini_avalon')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">⚔️ 開始秘密發牌</button>
         </div>
       </div>
@@ -3205,6 +3354,7 @@ GAMES.mini_avalon = function(root) {
 
   function renderVote() {
     const v = st.voting;
+    GameFrame.secret(v.done < v.total);
     if (v.done >= v.total) {
       const n = Math.max(5, Math.min(10, st.assignments.length));
       const need2 = (n >= 7 && st.curQ === 3);
@@ -3274,7 +3424,7 @@ GAMES.mini_avalon = function(root) {
       renderVote();
     },
     backToBoard() { AudioEngine.play('click'); renderBoard(); },
-    reveal() { AudioEngine.play('fanfare'); st.revealed = true; renderBoard(); },
+    reveal() { AudioEngine.play('fanfare'); st.revealed = true; GameFrame.over(); renderBoard(); },
     reset() { AppState.clearAllActive(); renderSetup(); }
   };
   renderSetup();
@@ -3325,7 +3475,6 @@ GAMES.masquerade = function(root) {
         <div class="card">
           <div class="flex justify-between items-center mb-2">
             <span class="font-bold text-sm">🎭 撲克牌角色技能速查表</span>
-            <button class="btn btn-ghost btn-sm" onclick="showRules('masquerade')">📖 規則</button>
           </div>
           <div class="flex flex-col gap-2">
             ${DATA.masqueradeRoles.map(r => `
@@ -3343,16 +3492,19 @@ GAMES.masquerade = function(root) {
   window._g = {
     chgCoin(idx, d) {
       const p = AppState.players[idx];
+      GameFrame.begin();
       st.coins[p] = Math.max(0, (st.coins[p] || 0) + d);
       AudioEngine.play(st.coins[p] >= 13 ? 'fanfare' : 'click');
       render();
     },
     chgCourt(d) {
+      GameFrame.begin();
       st.court = Math.max(0, st.court + d);
       AudioEngine.play('click');
       render();
     },
     resetCoins() {
+      GameFrame.setup();
       AudioEngine.play('click');
       AppState.players.forEach(p => { st.coins[p] = 6; });
       st.court = 0;
@@ -3401,7 +3553,6 @@ GAMES.campfire_king = function(root) {
         <button class="btn btn-primary btn-lg w-full" onclick="window._g.drawAll()">🎲 抽取大王＋幸運星＋指令</button>
         <div class="flex gap-2">
           <button class="btn btn-secondary flex-1" onclick="window._g.drawCmdOnly()">🃏 只換一則指令</button>
-          <button class="btn btn-ghost flex-1" onclick="showRules('campfire_king')">📖 規則</button>
         </div>
       </div>
     `;
@@ -3410,6 +3561,7 @@ GAMES.campfire_king = function(root) {
   window._g = {
     setMode(m) { AudioEngine.play('click'); st.mode = m; if (st.cmd) st.cmd = pickRandom(DATA.campfireCommands[st.mode]); render(); },
     drawAll() {
+      GameFrame.begin(false);
       AudioEngine.play('fanfare');
       const pool = shuffle(AppState.players);
       st.king = pool[0] || '玩家 1';
@@ -3418,6 +3570,7 @@ GAMES.campfire_king = function(root) {
       render();
     },
     drawCmdOnly() {
+      GameFrame.begin(false);
       AudioEngine.play('flip');
       if (!st.king) { st.king = '撲克鬼牌'; st.star = '指定號碼'; }
       st.cmd = pickRandom(DATA.campfireCommands[st.mode]);
@@ -3436,7 +3589,7 @@ GAMES.wavelength = function(root) {
     pair: pickRandom(DATA.wavelength),
     target: 0.2 + Math.random() * 0.6, // 0..1 along semicircle (0=left, 1=right)
     needle: 0.5,
-    phase: 'peek', // 'peek' (心理師偷看), 'guess' (隊友轉盤), 'reveal' (揭曉計分)
+    phase: 'ready', // 'ready' (等心理師拿手機), 'peek' (心理師偷看), 'guess' (隊友轉盤), 'reveal' (揭曉計分)
     red: 0, blue: 0, turn: 'red',
     lastPts: null
   };
@@ -3584,6 +3737,7 @@ GAMES.wavelength = function(root) {
   }
 
   function render() {
+    GameFrame.secret(st.phase === 'peek');
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         <div class="grid-2">
@@ -3617,7 +3771,10 @@ GAMES.wavelength = function(root) {
         </div>
 
         <div class="flex flex-col gap-2">
-          ${st.phase === 'peek' ? `
+          ${st.phase === 'ready' ? `
+            <div class="text-xs text-center text-sub">把手機交給出題的「心理師」，其他人先不要看。</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="window._g.peek()">👀 我是心理師，偷看靶心</button>
+          ` : st.phase === 'peek' ? `
             <div class="text-xs text-center text-amber">👀 僅限「出題心理師」偷看紅色 4 分靶心位置，想好提示詞後立刻蓋上！</div>
             <button class="btn btn-primary btn-lg w-full" onclick="window._g.hideAndGuess()">🔒 我記好了！蓋上並交給隊友猜</button>
           ` : st.phase === 'guess' ? `
@@ -3627,7 +3784,6 @@ GAMES.wavelength = function(root) {
           `}
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-ghost btn-sm flex-1" onclick="showRules('wavelength')">📖 規則</button>
           <button class="btn btn-ghost btn-sm flex-1" onclick="window._g.resetScore()">↺ 分數歸零</button>
         </div>
       </div>
@@ -3643,9 +3799,10 @@ GAMES.wavelength = function(root) {
       st.pair = pickRandom(DATA.wavelength);
       st.target = 0.14 + Math.random() * 0.72;
       st.needle = 0.5;
-      st.phase = 'peek';
+      st.phase = 'ready';
       render();
     },
+    peek() { AudioEngine.play('flip'); GameFrame.begin(); st.phase = 'peek'; render(); },
     slide(v) { st.needle = Number(v) / 100; drawDial(); },
     hideAndGuess() { AudioEngine.play('click'); st.phase = 'guess'; st.needle = 0.5; render(); },
     reveal() {
@@ -3661,7 +3818,7 @@ GAMES.wavelength = function(root) {
       st.pair = pickRandom(DATA.wavelength);
       st.target = 0.14 + Math.random() * 0.72;
       st.needle = 0.5;
-      st.phase = 'peek';
+      st.phase = 'ready';
       render();
     },
     resetScore() { AudioEngine.play('click'); st.red = 0; st.blue = 0; render(); }
@@ -3725,6 +3882,7 @@ GAMES.incan_gold = function(root) {
   }
 
   function renderSetup() {
+    GameFrame.setup();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(2)}
@@ -3741,7 +3899,6 @@ GAMES.incan_gold = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('incan_gold')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">💎 進入第 1 座神廟</button>
         </div>
       </div>
@@ -3765,6 +3922,7 @@ GAMES.incan_gold = function(root) {
     }
 
     const finishedAll = st.round >= 5 && st.roundEnded;
+    if (finishedAll) GameFrame.over();
     const sorted = [...st.players].sort((a, b) => b.bank - a.bank);
 
     root.innerHTML = `
@@ -3843,7 +4001,7 @@ GAMES.incan_gold = function(root) {
 
   window._g = {
     setMode(m) { AudioEngine.play('click'); st.mode = m; renderSetup(); },
-    start() { AudioEngine.play('bell'); initMatch(); renderPlay(); },
+    start() { AudioEngine.play('bell'); initMatch(); GameFrame.begin(); renderPlay(); },
     restart() { AudioEngine.play('click'); renderSetup(); },
     flip() {
       if (st.roundEnded || st.deck.length === 0) return;
@@ -3932,6 +4090,7 @@ GAMES.undercover = function(root) {
   const st = { cat: cats[0], ucCount: 1, whiteCount: 0, customCiv: '', customUc: '', pair: null, players: [], phase: 'setup', winner: null, timerSec: 0, timer: null };
 
   function renderSetup() {
+    GameFrame.setup();
     const n = AppState.players.length;
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
@@ -3967,7 +4126,6 @@ GAMES.undercover = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('undercover')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🎭 開始防偷看發詞</button>
         </div>
       </div>
@@ -4093,6 +4251,7 @@ GAMES.undercover = function(root) {
       p.alive = false;
       const roleLabel = p.role === 'civ' ? '平民' : p.role === 'uc' ? '🕵️ 臥底' : '⬜ 白板';
       st.winner = checkWinner();
+      if (st.winner) GameFrame.over();
       AudioEngine.play(st.winner ? 'fanfare' : p.role === 'civ' ? 'fail' : 'success');
       renderPlay();
       Modal.open(`🗳️ ${p.name} 被投票淘汰！`,
@@ -4113,6 +4272,7 @@ GAMES.undercover = function(root) {
     revealAll() {
       AudioEngine.play('fanfare');
       st.winner = { title: '🔍 本局真相揭曉', desc: '所有人身分與詞語如下', cls: 'card-amber' };
+      GameFrame.over();
       renderPlay();
     },
     reset() { AppState.clearAllActive(); renderSetup(); }
@@ -4128,6 +4288,7 @@ GAMES.ito = function(root) {
   const st = { cat: cats[0], mode: 'phone', theme: pickRandom(DATA.itoThemes[cats[0]]), customTheme: '', items: [], revealedCount: 0, failedAt: -1 };
 
   function renderSetup() {
+    GameFrame.setup();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(2)}
@@ -4150,7 +4311,6 @@ GAMES.ito = function(root) {
           <input id="ito-custom" class="input" placeholder="或輸入自訂主題（選填）" value="${esc(st.customTheme)}" />
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="showRules('ito')">📖 規則</button>
           ${st.mode === 'phone'
             ? `<button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🔢 發 1-100 秘密數字</button>`
             : `<button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.rollTheme()">🎲 抽下一題（實體牌模式）</button>`}
@@ -4162,6 +4322,7 @@ GAMES.ito = function(root) {
   function renderOrder() {
     const allDone = st.revealedCount >= st.items.length;
     const isWin = allDone && st.failedAt === -1;
+    if (allDone) GameFrame.over();
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         <div class="card-amber text-center">
@@ -4302,7 +4463,6 @@ GAMES.pass_bomb = function(root) {
           <button class="btn btn-rose btn-lg w-full pulse-glow" onclick="window._g.ignite()">🔥 點燃引信，開始傳炸彈！</button>
           <div class="flex gap-2">
             <button class="btn btn-secondary flex-1" onclick="window._g.rollTopic()">🎲 換一個接龍主題</button>
-            <button class="btn btn-ghost flex-1" onclick="showRules('pass_bomb')">📖 規則</button>
             ${Music.button()}
           </div>
         ` : `
@@ -4325,12 +4485,13 @@ GAMES.pass_bomb = function(root) {
       st.exploded = false;
       gameClock({
         endAt: st.endTime, secret: true, alarm: 0,
-        onEnd: () => { st.running = false; st.exploded = true; flashBoom(); render(); }
+        onEnd: () => { st.running = false; st.exploded = true; GameFrame.over(); flashBoom(); render(); }
       });
       render();
       scheduleTick();
     },
     stop() {
+      GameFrame.over();
       AppState.clearAllActive();
       st.running = false;
       AudioEngine.play('click');
@@ -4428,7 +4589,6 @@ GAMES.team_chain = function(root) {
         <div class="flex gap-2">
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.openEdit()">✏️ 自訂 AB 詞組</button>
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.reshuffle()">🎲 重抽 10 詞開新局</button>
-          <button class="btn btn-ghost btn-sm" onclick="showRules('team_chain')">📖 規則</button>
           ${Music.button()}
         </div>
       </div>
@@ -4464,6 +4624,7 @@ GAMES.team_chain = function(root) {
             st.globalSec = 0;
             st.running = false;
             st.finished = true;
+            GameFrame.over();
             flashBoom();
             render();
           }
@@ -4495,6 +4656,7 @@ GAMES.team_chain = function(root) {
           AppState.clearTimer(st.timer);
           st.running = false;
           st.finished = true;
+          GameFrame.over();
           AudioEngine.play('fanfare');
         } else if (st.wordsThisPlayer >= 2) {
           st.wordsThisPlayer = 0;
@@ -4506,6 +4668,7 @@ GAMES.team_chain = function(root) {
       render();
     },
     reshuffle() {
+      GameFrame.setup();
       AppState.clearAllActive();
       AudioEngine.play('flip');
       dealWords();
@@ -4544,32 +4707,21 @@ GAMES.team_chain = function(root) {
 // ============================================================
 // GAME 15: 經典撲克主持包 (6合1單牌主持工具 + 計分器 + 計時器)
 // ============================================================
-GAMES.poker_kit = function(root, startId) {
-  const st = { activeId: startId || DATA.pokerKit[0].id, sec: 90, running: false, timer: null, scores: {} };
-  AppState.players.forEach(p => { st.scores[p] = 0; });
+let PokerScores = {};
+GAMES.poker_kit = function(root) {
+  // 在這幾款撲克遊戲之間換來換去，分數會留著
+  if (!GameFrame.sameKit) PokerScores = {};
+  const st = { sec: 90, running: false, timer: null, scores: PokerScores };
+  // 有分數或正在計時，離開前要先問
+  const mark = () => {
+    if (st.running || Object.values(st.scores).some(Boolean)) GameFrame.begin();
+    else GameFrame.setup();
+  };
 
   function render() {
-    const g = DATA.pokerKit.find(x => x.id === st.activeId) || DATA.pokerKit[0];
     AppState.players.forEach(p => { if (st.scores[p] == null) st.scores[p] = 0; });
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
-        <div class="pill-bar">
-          ${DATA.pokerKit.map(item => `<button class="pill ${item.id === st.activeId ? 'active' : ''}" onclick="window._g.sel('${item.id}')">${item.emoji} ${esc(item.name.split('（')[0])}</button>`).join('')}
-        </div>
-
-        <div class="card-amber">
-          <div class="flex justify-between items-start gap-2">
-            <div class="text-lg font-extrabold text-main">${g.emoji} ${esc(g.name)}</div>
-            <span class="badge badge-amber">${esc(g.players)}</span>
-          </div>
-          <div class="text-sm text-amber mt-1">${esc(g.summary)}</div>
-          <div class="divider"></div>
-          <div class="flex flex-col gap-2 text-xs text-sub">
-            ${g.rules.map((r, i) => `<div class="flex gap-2 items-start"><span class="badge badge-slate shrink-0">${i+1}</span><span>${esc(r)}</span></div>`).join('')}
-          </div>
-          <div class="card-dark text-xs text-emerald mt-3">💡 露營實戰小撇步：${esc(g.tips)}</div>
-        </div>
-
         <div class="card flex items-center justify-between">
           <div>
             <div class="text-xs text-muted mb-1">⏱️ 主持輔助計時器</div>
@@ -4607,8 +4759,7 @@ GAMES.poker_kit = function(root, startId) {
   }
 
   window._g = {
-    sel(id) { AudioEngine.play('click'); st.activeId = id; setGameHeader(gameById(id)); render(); },
-    setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = st.full = s; AudioEngine.play('click'); render(); },
+    setSec(s) { AppState.clearTimer(st.timer); st.running = false; st.sec = st.full = s; AudioEngine.play('click'); mark(); render(); },
     toggleTimer() {
       AudioEngine.play('click');
       if (st.running) { AppState.clearTimer(st.timer); st.running = false; }
@@ -4619,14 +4770,15 @@ GAMES.poker_kit = function(root, startId) {
         st.timer = gameClock({
           sec: st.sec, full: st.full, el: 'pk-clock',
           onTick: left => { st.sec = left; },
-          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); render(); }
+          onEnd: () => { st.sec = 0; st.running = false; flashBoom(); mark(); render(); }
         });
       }
       render();
     },
-    chg(idx, d) { const p = AppState.players[idx]; st.scores[p] = (st.scores[p] || 0) + d; AudioEngine.play('click'); render(); },
-    resetScores() { AudioEngine.play('click'); AppState.players.forEach(p => { st.scores[p] = 0; }); render(); }
+    chg(idx, d) { const p = AppState.players[idx]; st.scores[p] = (st.scores[p] || 0) + d; AudioEngine.play('click'); mark(); render(); },
+    resetScores() { AudioEngine.play('click'); AppState.players.forEach(p => { st.scores[p] = 0; }); mark(); render(); }
   };
+  if (Object.values(st.scores).some(Boolean)) mark();
   render();
 };
 
@@ -5211,6 +5363,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Trip.load();
   Draw.load();
   GameOrder.load();
+  GameFrame.load();
   Music.load();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Clock.refresh(); });
   navigateTo('lobby');

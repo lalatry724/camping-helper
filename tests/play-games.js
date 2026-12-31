@@ -48,7 +48,7 @@ for (const id of IDS.filter((_, i) => i % 4 === part)) {
       p.w.navigateTo(id === 'poker_kit' ? 'neighbor' : id);
       for (let i = 0; i < 250; i++) {
         const modal = p.$('#modal-root:not(.hidden)');
-        const list = [...(modal || p.$('#app-main')).querySelectorAll('button:not([disabled]), canvas, input[type=checkbox]')];
+        const list = [...(modal || p.$('#game-body') || p.$('#app-main')).querySelectorAll('button:not([disabled]), canvas, input[type=checkbox]')];
         assert.ok(list.length, id + ' 畫面上沒有按鈕可按');
         const b = list[Math.floor(rnd() * list.length)];
         labels.add(b.textContent.trim().slice(0, 12));

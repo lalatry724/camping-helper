@@ -206,7 +206,8 @@ test('遊戲的倒數用同一套音樂和提醒，離開遊戲就安靜', async
   assert.ok(music(T).length > 100);
   p.button('+1 分鐘').click();
   assert.equal(p.text('#sf-clock'), '01:29');
-  p.w.go('lobby');
+  p.$('#btn-back').click();
+  p.button('離開').click();
   const end = T.audioNow();
   T.advance(200000);
   assert.ok(T.sounds.every(s => s.start <= end + 0.1 || s.stop <= end + 0.1));
