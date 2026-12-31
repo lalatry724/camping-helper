@@ -41,6 +41,7 @@ test('新增：一次多個、重複會說、本來隱藏的會勾回來；可�
   add(p, '穿山甲、水豚,穿山甲、 大象 、青蛙、<b>怪</b>');
   assert.ok(chip(p, '穿山甲') && chip(p, '水豚') && chip(p, '<b>怪< b>'));
   assert.match(main(p), /加了 3 題/);
+  assert.equal(p.$('.wh-opt .wh-name').textContent, '穿山甲', '自己加的排前面');
   assert.match(main(p), /已經有了，沒有重複加：「大象」（動物）/);
   assert.match(main(p), /勾回來了：「青蛙」/);
   assert.equal(p.$('#wd-list b'), null);

@@ -2180,8 +2180,9 @@ const Words = {
   // 列出來的題目：平常是目前這一類，搜尋時是整個題庫
   rows() {
     const q = this.find.trim().toLowerCase();
-    if (!q) return WordBank.items(this.bank, this.cat).map(x => ({ ...x, cat: this.cat }));
-    return WordBank.cats(this.bank).flatMap(cat => WordBank.items(this.bank, cat).map(x => ({ ...x, cat }))).filter(x => x.key.toLowerCase().includes(q));
+    const cats = q ? WordBank.cats(this.bank) : [this.cat];
+    const all = cats.flatMap(cat => WordBank.items(this.bank, cat).map(x => ({ ...x, cat }))).filter(x => x.key.toLowerCase().includes(q));
+    return [...all.filter(x => x.own), ...all.filter(x => !x.own)];   // 自己加的放前面，剛加完就看得到
   },
   render() {
     const main = document.getElementById('app-main');
