@@ -687,7 +687,8 @@ canvas.game-canvas {
 .cl-bar { height: 0.45rem; border-radius: 999px; background: rgba(2, 6, 23, 0.6); overflow: hidden; }
 .cl-bar > div { height: 100%; border-radius: 999px; background: var(--emerald); }
 /* 主頁工具、連結、玩法 */
-.wh-result { min-height: 2.6rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: var(--amber-light); overflow-wrap: anywhere; line-height: 1.2; }
+.wh-result { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 95%; padding: 0.6rem 1.2rem; border-radius: 1rem; background: rgba(2, 6, 23, 0.94); border: 2px solid var(--amber); font-size: 1.6rem; font-weight: 800; color: var(--amber-light); overflow-wrap: anywhere; line-height: 1.2; pointer-events: none; }
+.wh-result:empty { display: none; }
 .wh-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .wh-opt { display: inline-flex; align-items: center; max-width: 100%; border-radius: 999px; border: 1px solid #475569; color: var(--text-muted); }
 .wh-opt.on { background: rgba(51, 65, 85, 0.75); border-color: #64748b; color: var(--text-main); }
@@ -3930,7 +3931,8 @@ GAMES.wheel = function(root) {
     const canvas = document.getElementById('wh-canvas');
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const size = Math.max(200, Math.min(290, canvas.parentElement.clientWidth - 8));
+    // 螢幕矮的時候轉盤縮小一點，下面的選項才看得到
+    const size = Math.max(200, Math.min(290, canvas.parentElement.clientWidth - 8, Math.round(window.innerHeight * 0.34)));
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     canvas.style.width = size + 'px';
@@ -4019,9 +4021,11 @@ GAMES.wheel = function(root) {
           ${Object.entries(LISTS).map(([k, l]) => `<button class="pill ${k === st.list ? 'active' : ''}" onclick="window._g.useList('${k}')">${l.label}</button>`).join('')}
         </div>
         <div class="card-sm text-center">
-          <canvas id="wh-canvas" class="game-canvas" onclick="window._g.spin()" style="cursor:pointer;"></canvas>
-          <div id="wh-result" class="wh-result" aria-live="polite">${st.result ? `🎉 ${esc(st.result)}` : ''}</div>
-          <button id="wh-spin-btn" class="btn btn-primary w-full" ${st.spinning || n < 2 ? 'disabled' : ''} onclick="window._g.spin()">${n < 2 ? '至少勾 2 個才能轉' : `🎡 開始轉（${n} 個）`}</button>
+          <div class="relative">
+            <canvas id="wh-canvas" class="game-canvas" onclick="window._g.spin()" style="cursor:pointer;"></canvas>
+            <div id="wh-result" class="wh-result" aria-live="polite">${st.result ? `🎉 ${esc(st.result)}` : ''}</div>
+          </div>
+          <button id="wh-spin-btn" class="btn btn-primary w-full mt-2" ${st.spinning || n < 2 ? 'disabled' : ''} onclick="window._g.spin()">${n < 2 ? '至少勾 2 個才能轉' : `🎡 開始轉（${n} 個）`}</button>
         </div>
         <div class="card-sm">
           <div class="flex items-center justify-between mb-2">
