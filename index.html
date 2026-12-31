@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>露營桌遊助手</title>
+  <title>露營幫手</title>
   <meta name="camping-helper-page" content="1" />
-  <meta name="description" content="露營清單和團康遊戲，沒有訊號也能用。" />
+  <meta name="description" content="露營資訊、個人清單和團康遊戲，沒有訊號也能用。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="露營桌遊助手" />
+  <meta name="apple-mobile-web-app-title" content="露營幫手" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -686,7 +686,20 @@ canvas.game-canvas {
 .cl-del { width: 2.75rem; height: 2.75rem; flex-shrink: 0; color: var(--text-muted); font-size: 0.95rem; }
 .cl-bar { height: 0.45rem; border-radius: 999px; background: rgba(2, 6, 23, 0.6); overflow: hidden; }
 .cl-bar > div { height: 100%; border-radius: 999px; background: var(--emerald); }
-.cl-undo { position: sticky; bottom: max(env(safe-area-inset-bottom), 0.75rem); z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-size: 0.875rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+/* 分頁列、工具、遊戲列表 */
+.tab-bar { position: sticky; bottom: 0; z-index: 40; display: flex; background: rgba(15, 23, 42, 0.97); border-top: 1px solid #1e293b; padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.tab.active { color: var(--amber-light); box-shadow: inset 0 2px 0 var(--amber); }
+.tool-btn { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 1rem; padding: 0.7rem 0.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; min-width: 0; }
+.tool-btn:active, .link-row:active { background: var(--bg-card-hover); }
+.game-row { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 0.8rem; width: 100%; }
+.link-row { color: inherit; text-decoration: none; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1rem; font-size: 0.875rem; }
+.facts dt { color: var(--text-muted); white-space: nowrap; }
+.facts dd { font-weight: 600; }
+.play-bar { position: sticky; bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appearance: none; color-scheme: dark; }
+.cl-undo { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 4.25rem); z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.85rem; background: var(--bg-elev); border: 1px solid #64748b; font-size: 0.875rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .update-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 1rem; background: var(--emerald-bg); border-bottom: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.875rem; }
 
   </style>
@@ -698,12 +711,12 @@ canvas.game-canvas {
   <div class="app-shell">
     <header class="app-header safe-top">
       <div class="header-left">
-        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="AudioEngine.play('click');navigateTo('lobby')" aria-label="返回大廳">
+        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="goBack()" aria-label="返回">
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
-          <div id="header-title" class="header-title">🏕️ 露營桌遊助手</div>
-          <div id="header-sub" class="header-sub">露營清單・16 合 1</div>
+          <div id="header-title" class="header-title">🏕️ 露營幫手</div>
+          <div id="header-sub" class="header-sub"></div>
         </div>
       </div>
       <div class="header-right">
@@ -722,9 +735,108 @@ canvas.game-canvas {
         <div class="mt-2">電腦請用 Chrome、Edge 或 Safari 打開這個檔案。</div>
       </div>
     </main>
+    <nav id="tab-bar" class="tab-bar hidden" aria-label="主要分頁"></nav>
   </div>
 
   <script>
+// ============================================================
+// 遊戲清單（要加新遊戲，改這裡就好）
+// ============================================================
+// 一款遊戲一筆，複製一筆來改即可。沒有搭配的手機功能時不用寫 play，會只顯示玩法。
+//   id       英文代號，不要重複
+//   name / emoji / desc   名稱、圖示、一句話介紹
+//   type     類型：推理、合作、吹牛、反應、運氣、互動
+//   people   可參與人數 [最少, 最多]
+//   minutes  一局時間（分鐘）[最短, 最長]
+//   props    需要道具，不需要就留空 []；可有可無的寫在 propsNote
+//   kids     親子友善：true / false
+//   age      建議幾歲以上
+//   phone    手機怎麼用
+//   place    場地
+//   quiet    夜間安靜時段適不適合：true / false
+//   host     需不需要主持人
+//   level    難度：簡單、普通、進階
+//   rules    玩法步驟，一步一句
+//   tips     小撇步（可不寫）
+//   play     搭配的手機功能，['功能代號', '子項目']（可不寫）
+const GAME_LIST = [
+  { id: 'spyfall', name: '間諜危機', emoji: '🕵️', desc: '找出唯一不知道地點的間諜', type: '推理',
+    people: [4, 10], minutes: [10, 15], props: [], kids: false, age: 10, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '不用', level: '普通',
+    rules: ['系統秘密抽選 1 個場景，所有平民都知道地點與各自職業，唯獨間諜不知道地點。', '大家輪流互相提問（例：這裡適合帶小孩嗎？），問太露骨會被間諜猜出地點！', '時間到或有人提議投票時，抓出間諜平民勝；若間諜隨時搶先猜對地點則間諜逆轉勝！'], play: ['spyfall'] },
+  { id: 'insider', name: '局內人', emoji: '👁️', desc: '一起猜出題目，再抓出偷帶風向的人', type: '推理',
+    people: [4, 10], minutes: [10, 15], props: [], kids: true, age: 8, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '手機會選一位玩家當', level: '普通',
+    rules: ['系統秘密分派 1 位主持人、1 位局內人，其餘為平民。只有主持人與局內人知道秘密題目！', '階段一（猜詞）：所有人向主持人問「是／否／不知道」問題，在限時內猜出題目。局內人要偷偷引導大家猜中，卻不能太明顯！', '階段二（抓內鬼）：猜中後立刻進入等時長倒數，大家討論並投票揪出誰是偷帶風向的「局內人」!'], play: ['insider'] },
+  { id: 'undercover', name: '誰是臥底', emoji: '🎭', desc: '描述自己的詞，找出拿到不同詞的人', type: '推理',
+    people: [3, 12], minutes: [10, 20], props: [], kids: true, age: 8, phone: '輪流看詞，之後放中間投票', place: '圍坐', quiet: true, host: '不用', level: '簡單',
+    rules: ['所有人依序防偷看領取自己的秘密詞語；平民拿到相同詞、臥底拿到相近詞、白板沒有詞。', '輪流用一句話描述自己的詞（不能直接說出字面，也不能太明顯讓臥底聽懂！）。', '每輪發言完一起投票，在螢幕點擊得票最高的人淘汰並驗證身分，直到平民勝或臥底存活到最後！'], tips: '有「親子簡單」題庫，和小朋友玩時可以選這一類。', play: ['undercover'] },
+  { id: 'wavelength', name: '波長', emoji: '📡', desc: '用一個提示，讓隊友猜中轉盤上的位置', type: '合作',
+    people: [2, 12], minutes: [15, 30], props: [], kids: true, age: 8, phone: '出題的人看完，交給隊友拖指針', place: '圍坐', quiet: true, host: '不用', level: '簡單',
+    rules: ['每回合 1 位隊員擔任「心理師」，偷看紅色 4 分靶心在兩極光譜中的位置（例：冷門 ↔ 熱門）。', '心理師說出 1 個提示詞後按「蓋上」，隊友討論並拖曳指針到對應位置！', '開牌計分：正中紅心 +4 分、橘區 +3 分、藍區 +2 分，先達 10 分隊伍獲勝！'], play: ['wavelength'] },
+  { id: 'incan_gold', name: '印加寶藏', emoji: '💎', desc: '繼續拿寶石，還是見好就收？', type: '運氣',
+    people: [3, 10], minutes: [15, 30], props: [], kids: true, age: 8, phone: '一個人操作，大家一起看', place: '圍坐', quiet: true, host: '一位玩家幫忙操作手機', level: '簡單',
+    rules: ['共進行 5 回合神廟探險。翻出寶石時，由還在神廟內的玩家平分，餘數留在地上！', '每翻開一張牌前，大家同時暗暗決定「繼續探險」或「撤退回營地」（撤退者平分地上所有餘數寶石，若只有 1 人撤退還能獨吞地上神器！）。', '若同一種災害（如兩隻毒蛇）在同回合出現第 2 張，神廟立刻崩塌！還沒撤退的人本回合口袋寶石全部歸零！'], play: ['incan_gold'] },
+  { id: 'ito', name: 'Ito 數字共識', emoji: '🔢', desc: '用比喻把秘密數字由小排到大', type: '合作',
+    people: [3, 10], minutes: [10, 15], props: [], kids: true, age: 8, phone: '輪流看數字，之後放中間排順序', place: '圍坐', quiet: true, host: '不用', level: '簡單',
+    rules: ['合作遊戲！每人秘密拿到 1 個 1～100 的數字（不能說出數字）。', '依據本局主題，大家各自用一個「比喻」形容自己的數字大小（例：主題是動物大小，拿到 5 說『螞蟻』、拿到 95 說『藍鯨』）。', '討論完後在螢幕上把大家「由小到大」排好隊，逐張翻牌驗證！全部遞增就通關成功！'], play: ['ito'] },
+  { id: 'pass_bomb', name: '傳炸彈接龍', emoji: '💣', desc: '說出符合主題的詞，趕快傳給下一位', type: '反應',
+    people: [3, 12], minutes: [1, 2], props: [], kids: true, age: 6, phone: '拿在手上一直傳', place: '圍坐', quiet: false, host: '不用', level: '簡單',
+    rules: ['先抽出本輪主題（例如：露營用品、兩個字食物），按下「點燃引信」。', '拿到手機的人說出 1 個符合主題且不重複的詞，立刻把手機傳給下一位！', '越靠近爆炸滴答聲越快、炸彈晃越劇烈！炸彈引爆時手機在誰手上就輸了！'], tips: '怕手機摔到，可以把手機放中間，改傳水壺或紙杯。', play: ['pass_bomb'] },
+  { id: 'team_chain', name: '對抗接龍', emoji: '⚡', desc: '兩隊搶先用四字詞接完五個目標', type: '反應',
+    people: [4, 12], minutes: [5, 10], props: [], kids: false, age: 9, phone: '一個人操作，放中間計時', place: '圍坐，分兩隊', quiet: false, host: '一位玩家幫忙操作手機', level: '普通',
+    rules: ['分為 A 隊與 B 隊，系統發給兩隊各 5 個四字目標詞彙。', '規則限制：接龍詞語限 4 字（可使用諧音！），每人最多連續答 2 個詞就必須換同隊下一位接棒！', '單人倒數 20 秒內未接出即換隊或交棒；先消完己方 5 詞，或 5 分鐘全局時間到時消詞較多的一隊獲勝！'], play: ['team_chain'] },
+  { id: 'bluffer', name: '誰在唬爛', emoji: '🤥', desc: '有人說真話，有人現場亂編，抓出來', type: '吹牛',
+    people: [3, 10], minutes: [10, 20], props: [], propsNote: '有撲克牌可以多一種玩法', kids: false, age: 10, phone: '輪流看題目，或放中間出題', place: '圍坐', quiet: true, host: '不用', level: '普通',
+    rules: ['撲克模式：每人抽一張撲克牌自己看，依螢幕條件決定自己這局要講真話還是現場唬爛。', '大家輪流講故事並互相拷問，最後一起投票抓誰在唬爛，全部亮牌驗證！', '純手機冷知識版：只有 1 位唬爛王不知道解釋，其他人輪流講出真實原因，抓出胡說八道的那個人！'], play: ['bluffer'] },
+  { id: 'secret_mission', name: '秘密任務大作戰', emoji: '🎯', desc: '一邊聊天烤肉，一邊偷偷完成任務', type: '互動',
+    people: [3, 12], minutes: [20, 30], props: [], kids: true, age: 8, phone: '輪流看任務，之後收起來', place: '不限，邊做別的事邊玩', quiet: true, host: '不用', level: '簡單',
+    rules: ['每位玩家透過防偷看發牌領取 1 個專屬「秘密營地任務」。', '接下來 20~30 分鐘的自由聊天、烤肉或玩其他桌遊期間，偷偷想辦法達成任務！', '達成後可向主持人宣告得分（+1分），並立刻補抽下一個新任務；若被別人看穿猜中任務則失敗換新任務！'], play: ['secret_mission'] },
+  { id: 'two_rooms', name: '兩房一彈極速版', emoji: '🚪', desc: '兩區交換人質，炸彈客要找到總統', type: '推理',
+    people: [6, 16], minutes: [10, 15], props: [], propsNote: '有撲克牌可以代替手機發身分', kids: false, age: 10, phone: '輪流看身分，之後由一人計時', place: '要有能分開站的兩區', quiet: false, host: '一位玩家幫忙計時', level: '普通',
+    rules: ['每人秘密拿到身分。藍隊有總統，紅隊有炸彈客，再把所有人分到兩區。', '共 3 回合，分別是 3、2、1 分鐘。每回合可以聊天、試探，或私下告訴別人自己的身分。', '時間到時，兩區各選一位領袖，由領袖派出畫面上指定人數的人質，換到另一區。', '第 3 回合換完後亮身分：總統和炸彈客在同一區，紅隊贏；不在同一區，藍隊贏。'], play: ['two_rooms'] },
+  { id: 'mini_avalon', name: '微縮阿瓦隆', emoji: '⚔️', desc: '好人出任務，壞人混進來搞破壞', type: '推理',
+    people: [5, 10], minutes: [20, 40], props: [], kids: false, age: 12, phone: '輪流看身分、輪流投票', place: '圍坐', quiet: true, host: '不用', level: '進階',
+    rules: ['系統秘密發牌：梅林可以看到所有壞人名單，但不能暴露自己，否則最後會被刺客暗殺逆轉！', '每回合由隊長提名指定人數出任務，半數以上同意即出隊。', '點擊「秘密任務投票」，讓出隊成員輪流點擊「成功」或「破壞」（好人只能按成功），開票零破壞即任務成功！', '五戰三勝：好人先拿 3 勝進入刺客猜梅林階段；壞人先拿 3 敗則直接獲勝。'], play: ['mini_avalon'] },
+  { id: 'masquerade', name: '假面舞會吹牛版', emoji: '👑', desc: '偷換牌、宣告身分，先拿到 13 枚金幣', type: '吹牛',
+    people: [4, 10], minutes: [15, 30], props: ['撲克牌'], kids: false, age: 12, phone: '放中間當計分板和角色表', place: '有桌子比較好', quiet: true, host: '不用', level: '進階',
+    rules: ['用實體撲克牌 A~8 對應下方角色，每人 1 張暗牌蓋在面前，起始各 6 金幣。', '輪到你時三選一：① 偷偷看自己牌；② 把自己跟別人的牌拿到桌下「偷換（或不換）」再放回；③ 直接宣告「我是某某角色！」發動技能！', '若有人質疑並喊「我才是！」，兩人同時翻牌：是真的就發動技能，吹牛失敗者罰 1 金幣進法院罰金池！'], play: ['masquerade'] },
+  { id: 'campfire_king', name: '營火大王和幸運星', emoji: '🔥', desc: '抽出大王和幸運星，完成好笑的指令', type: '互動',
+    people: [3, 12], minutes: [5, 15], props: [], kids: true, age: 5, phone: '一個人操作並唸出指令', place: '圍坐', quiet: false, host: '一位玩家幫忙操作手機', level: '簡單',
+    rules: ['點擊抽取按鈕，系統自動從玩家名單抽出 1 位營火大王與 1 位幸運星（不會重複）。', '大王可以直接宣讀螢幕上的安全趣味指令，或自行微調讓幸運星完成！', '若用實體撲克牌：鬼牌當大王、點數對應座位號，只需按「只換一則指令」即可！'], play: ['campfire_king'] },
+  // 下面 6 款的玩法文字放在 DATA.pokerKit
+  { id: 'neighbor', name: '害鄰居（印地安撲克）', emoji: '🤯', desc: '牌貼在額頭上，只看得到別人的牌', type: '運氣',
+    people: [3, 10], minutes: [5, 10], props: ['撲克牌'], kids: true, age: 6, phone: '可不用，要計分再打開', place: '圍坐', quiet: true, host: '不用', level: '簡單', play: ['poker_kit', 'neighbor'] },
+  { id: 'suit_team', name: '花色找隊友', emoji: '🤝', desc: '不能說出花色，靠試探找到隊友', type: '互動',
+    people: [4, 12], minutes: [3, 5], props: ['撲克牌'], kids: true, age: 6, phone: '計時用', place: '要有能走動的空地', quiet: false, host: '一位玩家幫忙計時', level: '簡單', play: ['poker_kit', 'suit_team'] },
+  { id: 'wink_killer', name: '眨眼殺手', emoji: '😉', desc: '殺手用眨眼讓人出局，趕快抓到他', type: '推理',
+    people: [5, 12], minutes: [5, 15], props: ['撲克牌'], kids: true, age: 7, phone: '不用', place: '圍坐，要看得到彼此的臉', quiet: false, host: '不用', level: '簡單', play: ['poker_kit', 'wink_killer'] },
+  { id: 'mind_sync', name: '心靈同步', emoji: '🧠', desc: '全程不說話，把牌由小到大出完', type: '合作',
+    people: [2, 8], minutes: [10, 20], props: ['撲克牌'], kids: true, age: 8, phone: '可不用，要計分再打開', place: '有桌子比較好', quiet: true, host: '不用', level: '簡單', play: ['poker_kit', 'mind_sync'] },
+  { id: 'secret_rank', name: '秘密階級', emoji: '🎩', desc: '從別人對你的態度，猜出自己的牌', type: '互動',
+    people: [4, 10], minutes: [5, 10], props: ['撲克牌'], kids: true, age: 6, phone: '計時用', place: '要有能走動的空地', quiet: false, host: '一位玩家幫忙計時', level: '簡單', play: ['poker_kit', 'secret_rank'] },
+  { id: 'single_bluff', name: '單牌吹牛', emoji: '🃏', desc: '只有一張牌，敢不敢往上喊？', type: '吹牛',
+    people: [3, 8], minutes: [5, 10], props: ['撲克牌'], kids: true, age: 8, phone: '可不用，要計分再打開', place: '圍坐', quiet: true, host: '不用', level: '簡單', play: ['poker_kit', 'single_bluff'] }
+];
+const TOOL_LIST = {
+  wheel: { name: '轉盤', emoji: '🎡' },
+  poker_kit: { name: '撲克牌遊戲', emoji: '🃏' }
+};
+
+// ============================================================
+// 露營資訊的外部連結（要加連結，改這裡就好）
+// ============================================================
+const LINK_LIST = [
+  { title: '🏕️ 找營區', links: [
+    { name: '觀光署露營場資訊平台', desc: '用名稱或縣市查合法登記的露營場', url: 'https://camp.tad.gov.tw/CMA/web_page/CMA010100.jsp' },
+    { name: '愛露營', desc: '用日期、地區和營位類型找空位並訂位', url: 'https://m.icamping.app/' },
+    { name: '露營樂', desc: '找營區、查空位並訂位', url: 'https://app.easycamp.com.tw/' }
+  ] },
+  { title: '🌦️ 查天氣', links: [
+    { name: '中央氣象署', desc: '選縣市和鄉鎮，看營地附近的預報', url: 'https://www.cwa.gov.tw/V8/C/' },
+    { name: '雷達回波圖', desc: '看雨現在下到哪裡', url: 'https://www.cwa.gov.tw/V8/C/W/OBS_Radar.html' },
+    { name: '民生示警平台', desc: '查大雨、強風、土石流等警報', url: 'https://alerts.ncdr.nat.gov.tw/web/' }
+  ] }
+];
+
 const DATA = {"spyfall":[{"loc":"露營區","roles":["營主","烤肉大廚","搭帳棚新手","半夜打呼的鄰居","抓蟲小朋友","攝影師","忘記帶睡袋的人","營火吉他手"]},{"loc":"台灣夜市","roles":["鹽酥雞老闆","撈金魚攤主","外國觀光客","美食部落客","迷路小孩","射氣球神槍手","收垃圾阿姨","排隊買珍奶的客人"]},{"loc":"高鐵站","roles":["高鐵列車長","趕車上班族","便當販賣員","站務人員","返鄉大學生","保全警衛","推行李的旅客","找插座的人"]},{"loc":"溫泉飯店","roles":["櫃檯經理","房務阿姨","泡湯老爺爺","自助餐廚師","救生員","按摩師傅","蜜月夫妻","迷路找湯屋的客人"]},{"loc":"超市賣場","roles":["收銀員","試吃阿姨","補貨店員","採買媽媽","偷塞零食的小孩","店長","生鮮區師傅","特價搶購客"]},{"loc":"醫院急診室","roles":["主治醫師","護理師","掛號櫃檯","救護車司機","陪病家屬","實習醫生","藥劑師","腳扭傷的病人"]},{"loc":"電影院","roles":["售票員","爆米花店員","放映師","帶錯廳的觀眾","影評人","約會情侶","清潔人員","踢椅背的小孩"]},{"loc":"豪華郵輪","roles":["船長","自助餐主廚","魔術師","暈船乘客","甲板救生員","免稅店店員","樂團主唱","貴婦旅客"]},{"loc":"動物園","roles":["動物飼育員","獸醫","校外教學老師","拿著地圖的爸爸","賣氣球小販","導覽志工","愛拍照遊客","偷看企鵝的小孩"]},{"loc":"高山山屋","roles":["高山協作","山屋管理員","百岳老手","抽筋的新手","高山攝影師","氣象觀測員","煮泡麵的山友","裝備控"]},{"loc":"國小操場","roles":["體育老師","校長","躲避球王","保健室阿姨","福利社老闆","值日生","遲到的學生","場邊加油家長"]},{"loc":"KTV 包廂","roles":["麥霸","服務生","只吃牛肉麵的人","點歌 DJ","破音歌手","壽星","喝醉睡著的朋友","負責切歌的人"]},{"loc":"太空站","roles":["指揮官","太空工程師","植物學家","任務醫生","太空觀光客","通訊官","維修技師","偷帶零食的太空人"]},{"loc":"百貨公司","roles":["櫃姐","電梯小姐","美食街廚師","提滿袋子的爸爸","保全人員","樓管","週年慶排隊客","玩具區小孩"]},{"loc":"咖啡廳","roles":["咖啡師","用筆電的自由工作者","甜點師傅","網美拍照客","常客大叔","打工大學生","開會上班族","找插座的客人"]},{"loc":"國際機場","roles":["機長","空服員","海關人員","免稅店員","行李託運員","差點遲到的旅客","地勤人員","導遊"]},{"loc":"棒球場","roles":["投手","捕手","主審裁判","啦啦隊員","賣啤酒工讀生","球評主播","撿界外球的球迷","總教練"]},{"loc":"圖書館","roles":["圖書館員","準備大考的學生","打瞌睡的大叔","說故事志工","找漫畫的小孩","歷史研究員","管秩序阿姨","偷吃餅乾的人"]},{"loc":"遊樂園","roles":["雲霄飛車操作員","穿玩偶裝的員工","尖叫遊客","賣棉花糖店員","園區清潔員","迷路家長","快通VIP","鬼屋扮鬼員工"]},{"loc":"海邊沙灘","roles":["救生員","衝浪教練","堆沙堡小孩","賣烤香腸攤販","日光浴遊客","潛水客","香蕉船船長","忘記擦防曬的人"]},{"loc":"火鍋店","roles":["外場服務生","切肉師傅","瘋狂挖冰淇淋的小孩","沾醬達人","店長","挑食的客人","聚餐壽星","加湯工讀生"]},{"loc":"警察局","roles":["分局長","值班員警","報案民眾","鑑識人員","交通警察","筆錄書記","迷路被送來的小孩","送飲料的外送員"]},{"loc":"火車區間車","roles":["列車長","通勤上班族","低頭滑手機學生","博愛座阿公","查票員","推行李的旅客","差點坐過站的人","便當販賣員"]},{"loc":"露營車營地","roles":["露營車車主","營地管理員","戶外咖啡手","帶柴犬的家庭","星空攝影師","修電線的師傅","借打火機的鄰居","煎牛排大廚"]}],"insiderWords":["帳篷","睡袋","營火","頭燈","蚊香","冰桶","烤肉架","蛋捲桌","月亮椅","天幕","打火機","棉花糖","泡麵","手電筒","指南針","防蚊液","雨衣","瑞士刀","保溫瓶","吊床","珍珠奶茶","臭豆腐","鹽酥雞","牛肉麵","小籠包","芒果冰","雞排","地瓜球","火鍋","蛋餅","高鐵","腳踏車","熱氣球","潛水艇","雲霄飛車","摩天輪","救護車","垃圾車","滑板車","露營車","企鵝","長頸鹿","無尾熊","水豚","貓頭鷹","章魚","刺蝟","變色龍","獨角仙","螢火蟲","牙刷","雨傘","遙控器","鬧鐘","吹風機","吸塵器","微波爐","電風扇","行李箱","耳機","吉他","魔術方塊","撲克牌","溜溜球"],"blufferPrompts":["說出你人生中最糗的一次旅行或露營經驗","描述一件你小時候曾經深信不疑的荒謬事情","說出你遇過最誇張的動物或昆蟲接觸經驗","講一個你曾經把東西搞丟、最後在神奇地方找到的故事","分享一次你吃過最難忘（或最雷）的料理經驗","描述你曾經做過最離譜的一個夢","說出你人生中曾經中獎或超幸運的一次經驗","講一個你半夜被嚇到、結果發現是烏龍的故事","說出你最拿手的一道菜以及它的秘密步驟","分享一次你跟陌生人發生超尷尬對話的經過","描述一件你買過最後悔的衝動購物戰利品","說出你學生時期差點被老師抓包的一件事","講一個你曾經迷路最久的誇張經驗","分享一個你家裡最特別的習慣或家規","說出你曾經熬夜做過最瘋狂的一件事","描述你遇過最離奇的天氣突變經驗","分享一次你誤把陌生人認成朋友的尷尬瞬間","講一件你以為大家都會、結果只有你會（或不會）的怪技能","說出你曾經在戶外玩過最瘋狂的遊戲","分享一個你最害怕但說出來大家會笑的東西"],"blufferFacts":[{"title":"章魚有三顆心臟與九個大腦","detail":"兩顆心臟負責鰓、一顆負責全身，八條觸手各有獨立神經節。"},{"title":"蜂蜜放三千年都不會壞","detail":"考古學家在古埃及金字塔挖出的蜂蜜，因為低水分高糖分依然可食用。"},{"title":"無尾熊的指紋跟人類幾乎一樣","detail":"連在顯微鏡下都很難分辨無尾熊與人類的指紋。"},{"title":"企鵝求婚時會送石頭","detail":"雄性阿德利企鵝會精挑細選最光滑圓潤的小石頭送給心儀對象築巢。"},{"title":"香蕉其實是一種漿果，草莓反而不是","detail":"植物學上香蕉和西瓜屬於漿果，而草莓的種子在外面所以不算真漿果。"},{"title":"袋熊的大便是正方體的","detail":"澳洲袋熊的腸道構造特殊，會排出方塊狀便便，放在岩石上不會滾走做記號。"},{"title":"海獺睡覺時會牽手","detail":"為了防止在海面上漂散，海獺睡覺會手牽手或把自己包進海帶裡。"},{"title":"長頸鹿的舌頭是紫黑色的","detail":"長達 45 公分的舌頭富含黑色素，可以防止長時間伸出吃樹葉時曬傷。"},{"title":"貓咪其實嚐不出甜味","detail":"貓科動物基因中缺少甜味受體，牠們喜歡冰淇淋是因為裡面的脂肪與香味。"},{"title":"牛其實有好朋友，分開會焦慮","detail":"研究顯示乳牛有固定的閨蜜，分開時心跳會加快、壓力荷爾蒙上升。"},{"title":"火烈鳥原本是灰白色的","detail":"牠們是吃太多含蝦紅素的藻類和豐年蝦，羽毛才逐漸變粉紅。"},{"title":"蝸牛一次可以睡上三年","detail":"遇到極度乾燥或寒冷氣候時，蝸牛會分泌黏液封住殼口進入長期休眠。"},{"title":"北極熊的皮膚其實是黑色的","detail":"毛是透明中空折射出白色，黑皮膚則能更有效吸收陽光熱能。"},{"title":"台灣高鐵的車廂裡有超過 300 條感測線","detail":"其實真正冷知識：高鐵列車頭的鴨嘴造型是模仿翠鳥的鳥喙來減少音爆。"},{"title":"鯊魚比樹木出現得更早","detail":"鯊魚在地球上已經存在約 4 億年，比最早的陸地樹木早了約 5 千萬年。"},{"title":"烏鴉能記住人類的臉長達數年","detail":"甚至會把「討厭的人」特徵告訴同伴和下一代。"},{"title":"金星上的一天比一年還長","detail":"金星自轉一圈要 243 地球日，但繞太陽公轉一圈只要 225 地球日。"},{"title":"海星沒有大腦也沒有血液","detail":"牠們用海水代替血液在體內循環輸送養分。"}],"secretMissions":["讓任一位玩家主動對你說出「謝謝」","在不被察覺的情況下，自然地遞一杯水或零食給別人","成功引導話題聊到「烤肉」或「宵夜」","讓某一位玩家在聊天中說出「好冷」或「好熱」","自然地跟任一位玩家借一樣物品超過 10 秒鐘","讓在場至少 3 個人同時笑出來","成功讓某人說出「真的假的」或「太扯了吧」","讓任一位玩家主動問你「現在幾點」或看手錶/手機時間","跟坐在你最遠的那個人成功擊掌一次","在對話中自然帶出「蚊子」或「星星」兩個字之一，且沒人懷疑你","稱讚兩位不同玩家的裝備、穿著或某個優點","讓某一位玩家幫你拿或遞一樣東西","成功發起一次大家一起舉杯「乾杯」","讓任一位玩家說出你的名字（或綽號）兩次","在聊天中問出某個人最喜歡的食物是什麼","成功讓大家一起抬頭看天空（或天花板）","模仿一個別人的小動作（例如摸頭髮、翹腳）持續 5 秒不被發現","讓某位玩家主動跟你分享一個小故事或旅遊經驗","自然地伸一次大懶腰，並且讓另一個人跟著打哈欠或伸懶腰","用「對了，說到這個…」成功切換一次聊天話題","成功猜中任一位玩家手裡拿的是什麼飲料或零食","讓某一位玩家對你比出「讚」或「OK」的手勢","在 10 分鐘內對三位不同的人點頭微笑打招呼","成功讓小朋友（或最年輕的玩家）教你一個詞或動作","引導大家討論「明天早餐要吃什麼」","站起來走動換一個座位（或繞營火/桌子一圈）坐回原位","成功讓某人唱出一句歌（或哼一段旋律）","讓某位玩家回答一個跟「動物」有關的問題","在聊天中自然地說出一個冷笑話","讓任一位玩家幫你拍一張照（或一起合照）"],"masqueradeRoles":[{"card":"A","name":"法官","icon":"⚖️","power":"拿走目前「法院罰金池」裡的所有金幣！"},{"card":"2","name":"國王","icon":"👑","power":"直接從銀行領取 3 枚金幣。"},{"card":"3","name":"皇后","icon":"👸","power":"直接從銀行領取 2 枚金幣。"},{"card":"4","name":"小偷","icon":"🦊","power":"從你左邊和右邊兩位玩家各偷走 1 枚金幣！"},{"card":"5","name":"主教","icon":"⛪","power":"從目前「最富有」的玩家手上拿走 2 枚金幣。"},{"card":"6","name":"巫師","icon":"🧙","power":"跟任一位玩家「交換全部財產」（金幣全數互換）！"},{"card":"7","name":"騙子","icon":"🎭","power":"如果你目前擁有 10 枚以上金幣，直接宣告獲勝！否則拿 1 幣。"},{"card":"8","name":"農夫","icon":"🌾","power":"從銀行領取 1 枚金幣（若有 2 位農夫同時生效則各拿 2 枚）。"}],"campfireCommands":{"family":["幸運星要用誇張的表情跟大家說「我超愛露營！」","幸運星請模仿一種露營區會出現的動物叫聲 5 秒鐘","大王與幸運星一起想一個超帥的雙人擊掌動作並現場表演","幸運星要輪流稱讚在場每一位玩家一個優點（至少講 3 人）","幸運星請分享今天到目前為止最開心的一件事","全場跟著幸運星做三個超搞笑的伸展操動作","幸運星用「慢動作」示範怎麼吃一口超燙的烤棉花糖","請幸運星說出一個讓大家笑出來的冷笑話或謎語","幸運星閉上眼睛，靠聲音猜出是哪一位玩家在叫自己的名字","幸運星用 10 秒鐘念出 5 種「紅色的食物」","大王指定一首兒歌或流行歌，幸運星哼 5 秒讓大家猜歌名","幸運星跟右邊的人比賽「眨眼不笑」10 秒鐘","請幸運星扮演「營地氣象主播」，用專業口吻播報今晚天氣","幸運星指定一位大人與一位小朋友一起比愛心合照","幸運星挑戰單腳站立 10 秒鐘，同時雙手畫圈","請幸運星說出如果中了樂透頭獎，第一件想買的露營裝備","幸運星用「外星語」自我介紹 5 秒鐘，由大王負責翻譯","幸運星跟左邊的人玩三戰兩勝「黑白猜」","請幸運星從身邊找出一件物品，當成電視購物推銷 10 秒鐘","全場一起替幸運星倒數 5 秒，幸運星擺出最威風的英雄姿勢","幸運星講出自己最愛吃的三種夜市小吃","大王和幸運星互換位子坐一回合","幸運星用手指在空中寫一個字，讓大王猜是什麼字","請幸運星表演「半夜聽到蚊子在耳邊飛」的崩潰表情"],"party":["幸運星坦白回答：手機相簿裡最近拍的一張照片是什麼？（可口述）","幸運星用 15 秒鐘真心誇獎大王，誇到大王害羞為止","幸運星說出一個自己曾經做過、現在想起來還是會腳趾摳地的糗事","幸運星接下來 2 回合講話結尾都要加上「喵～」或「報告長官！」","幸運星跟大王對視 10 秒不能笑，先笑的人要幫對方倒飲料","幸運星分享自己買過最盤、但還是很愛的一件東西","幸運星接受大王一題「真心話」拷問（限安全不踩線問題）","幸運星要在 10 秒內講出 5 個台灣縣市名＋對應名產","幸運星即興用饒舌（Rap）節奏唸出今天露營吃了什麼","幸運星幫大王服務一次（遞飲料、遞紙巾或搧風 10 秒）","幸運星選現場一位玩家，說出對他「第一印象 vs 現在印象」的反差","幸運星挑戰用台語（或台灣國語）流利唸完「露營烤肉配冰啤酒超爽的啦」","幸運星說出一個沒人知道的小怪癖","幸運星跟左邊玩家同時比出 1~5 根手指，一樣就兩人一起舉杯慶祝，不一樣則重來直到默契成功（最多3次）","幸運星現場清唱 10 秒 KTV 必點神曲","幸運星擔任下一局遊戲的「專屬計時員兼氣氛組」","幸運星說出如果明天突然不用上班上課，最想立刻飛去哪裡","幸運星表演「剛睡醒發現帳篷漏水」的 5 秒內心戲","大王出一個四字成語，幸運星只能比手畫腳讓大家在 20 秒內猜中","幸運星為今晚這場露營取一個超浮誇的電影大片片名"]},"wavelength":[["冷門","熱門"],["便宜","昂貴"],["可愛","恐怖"],["健康","超不健康"],["露營必帶","帶了超蠢"],["小孩最愛","大人最愛"],["超簡單","難到爆"],["安靜","吵死人"],["好聞","臭爆"],["冰的才好吃","熱的才好吃"],["軟綿綿","硬梆梆"],["超實用","純屬裝飾"],["短暫","永恆"],["高科技","超原始"],["英雄","反派"],["乾淨","超髒"],["浪漫","超煞風景"],["甜到爆","苦到哭"],["早上做很正常","半夜做超怪"],["輕如羽毛","重如泰山"],["名過其實","被嚴重低估"],["超級無聊","刺激爆表"],["禮貌","超沒禮貌"],["文青","超俗氣"],["適合約會","約會大忌"],["常見動物","稀有神獸"],["台灣味","異國風"],["省電","超耗電"],["容易弄丟","絕對不會丟"],["適合送禮","最雷交換禮物"],["慢吞吞","快如閃電"],["小巧可愛","巨大無比"],["需要天賦","靠努力就行"],["安全","超危險"],["童年回憶","現代流行"],["清爽","油膩"],["悲劇","喜劇"],["理性","感性"],["誠實","超會唬爛"],["宅在家","戶外咖"],["超級脆","超有嚼勁"],["適合冬天","適合夏天"],["高調浮誇","低調內斂"],["值得排隊","排隊是傻子"],["聰明","呆萌"],["經典不敗","一時跟風"],["很有飽足感","吃不飽"],["好停車","地獄級難停"],["超好睡","讓人失眠"],["日常用品","末日神器"]],"undercover":{"經典派對":[["牛奶","豆漿"],["漢堡","三明治"],["可樂","雪碧"],["蜘蛛人","蝙蝠俠"],["KTV","電影院"],["牙刷","牙膏"],["雨傘","雨衣"],["吉他","烏克麗麗"],["眼鏡","隱形眼鏡"],["枕頭","抱枕"],["手機","平板"],["高鐵","火車"],["火鍋","燒烤"],["魔術師","小丑"],["警察","保全"],["健身房","公園"],["咖啡","奶茶"],["手錶","鬧鐘"],["電風扇","冷氣"],["拖鞋","涼鞋"]],"露營日常":[["帳篷","天幕"],["睡袋","棉被"],["營火","烤肉架"],["頭燈","手電筒"],["蚊香","防蚊液"],["冰桶","冰箱"],["月亮椅","板凳"],["露營車","民宿"],["泡麵","拌麵"],["棉花糖","軟糖"],["指南針","地圖"],["登山杖","雨傘"],["營釘","螺絲"],["吊床","沙發"],["星空","煙火"]],"美食飲料":[["鹽酥雞","雞排"],["珍珠奶茶","冬瓜茶"],["臭豆腐","炸豆腐"],["牛肉麵","陽春麵"],["小籠包","水煎包"],["蛋餅","蔥油餅"],["滷肉飯","雞肉飯"],["芒果冰","紅豆冰"],["披薩","蔥抓餅"],["壽司","飯糰"],["薯條","洋蔥圈"],["地瓜球","QQ蛋"],["布丁","豆花"],["可頌","菠蘿麵包"]],"親子簡單":[["老虎","獅子"],["企鵝","北極熊"],["蘋果","水梨"],["草莓","櫻桃"],["恐龍","鱷魚"],["消防車","救護車"],["飛機","直升機"],["太陽","月亮"],["西瓜","哈密瓜"],["貓咪","狗狗"],["蝴蝶","蜜蜂"],["海豚","鯨魚"],["餅乾","糖果"],["滑梯","盪鞦韆"]]},"itoThemes":{"親子簡單":["動物的體型大小（1最小 → 100最大）","動物的奔跑速度（1最慢 → 100最快）","食物的甜度排行（1完全不甜 → 100甜到牙痛）","小朋友收到會多開心的禮物（1超失望 → 100開心到飛起來）","遊樂園設施的刺激程度（1超溫和 → 100嚇破膽）","水果的受歡迎程度（1沒人愛 → 100人見人愛）","交通工具的速度（1最慢 → 100最快）","卡通人物或英雄的戰鬥力（1最弱 → 100宇宙最強）","東西的重量排行（1超輕 → 100超重）","生物的可愛程度（1不可愛 → 100萌到融化）","天氣的舒服程度（1超討厭 → 100超舒服）","學校或幼稚園裡最喜歡的活動（1最無聊 → 100最期待）"],"露營生活":["露營忘記帶會有多崩潰的東西（1沒差 → 100直接回家）","露營宵夜的罪惡感與爽度（1超清淡 → 100罪惡爆表超爽）","在深山裡遇到會有多害怕的生物（1超可愛 → 100拔腿狂奔）","帶去荒島求生最有用的物品（1完全廢物 → 100保命神裝）","露營區半夜聽到最毛骨悚然的聲音（1超催眠 → 100嚇到睡不著）","最棒的台灣夜市小吃排行（1還好 → 100必吃神級）","出遊塞車時最能打發時間的事（1超無聊 → 100時間瞬移）","收帳篷時最讓人崩潰的突發狀況（1小事 → 100想直接丟掉）","炎熱夏天最消暑的方法（1無感 → 100瞬間冰鎮）","寒流露營最保暖的神器（1沒用 → 100暖到流汗）","最不想跟鄰居借的東西（1很正常 → 100超尷尬）","野炊料理的困難度（1泡熱水就行 → 100米其林等級）"],"創意爆笑":["超能力的實用程度（1超廢 → 100統治世界）","遲到時說出來最扯的藉口（1超合理 → 100沒人會信）","中樂透後最浮誇的花錢方式（1超節儉 → 100財富自由爆買）","讓人一秒理智斷線的日常小事（1無感 → 100原地爆炸）","交換禮物抽到會笑出來還是哭出來（1超想退貨 → 100全場羨慕）","世界末日來臨時第一件會做的事（1超淡定 → 100超瘋狂）","這輩子最難戒掉的習慣或誘惑（1隨時戒 → 100根本戒不掉）","電影或動漫裡最經典的台詞/場景帥度（1普通 → 100起雞皮疙瘩）","如果能變成一種東西，最想變什麼（1超慘 → 100爽翻天）","讓人覺得「這個人一定很有錢」的行為（1平價 → 100超級富豪）","最尷尬的社死瞬間（1微尷尬 → 100想移居火星）","最夢幻的職業排行（1超累 → 100夢寐以求）"]},"bombTopics":["露營用品或裝備","兩個字的食物","紅色的東西","會飛的生物或物體","台灣的縣市或地名","便利商店買得到的東西","動物名稱","水果名稱","飲料名稱","圓形的物品","夜市小吃","運動項目","交通工具","卡通或動漫角色","廚房裡找得到的東西","綠色的東西","海裡的生物","學校裡有的東西","需要插電的家電","冬天會穿或用的東西","可以放進口袋的物品","三個字的食物","圓滾滾的動物","國家名稱","樂器名稱","有輪子的東西","早餐店菜單","冰淇淋或飲料口味","黃色的東西","昆蟲名稱","家裡客廳有的東西","洗澡會用到的東西","文具用品","超級英雄或反派","職業名稱","有尾巴的動物","白色物品","甜的食物","烤肉會烤的食材","電影名稱","四個字的成語","身體部位","品牌名稱","玩具或桌遊","植物或花朵"],"teamChainWords":["營火晚會","烤肉派對","滿天星斗","防蚊液噴","月亮椅子","蛋捲桌子","自動充氣","手沖咖啡","冰涼啤酒","棉花糖烤","夜衝露營","高山雲海","蟲鳴鳥叫","帳篷搭好","天幕拉緊","營釘敲好","珍珠奶茶","臭豆腐香","鹽酥雞排","牛肉麵館","芒果刨冰","地瓜球脆","小籠湯包","滷肉飯碗","高鐵南下","環島旅行","溫泉泡湯","海邊戲水","夜市套圈","摩天輪轉","雲霄飛車","動物園區","一舉兩得","畫龍點睛","不可思議","全力以赴","心花怒放","手忙腳亂","天馬行空","大顯身手","千奇百怪","五花八門","水落石出","半途而廢","出口成章","四面八方","目瞪口呆","同心協力","百發百中","自言自語","見機行事","拔腿就跑","東張西望","破涕為笑","神氣活現","笑口常開","驚天動地","喜出望外","眼明手快","風和日麗","晴空萬里","雷聲大作","傾盆大雨","微風徐徐","睡到自然","吃飽喝足","玩到翻掉","笑到肚子","超級好吃","完全斷網","深山秘境","親子同樂","早睡早起","半夜打呼","宵夜泡麵","冰塊融化","手電筒光","螢火蟲飛","收帳曬乾","下次再來"],"pokerKit":[{"id":"neighbor","name":"害鄰居（印地安撲克）","emoji":"🤯","players":"3-10人","summary":"每個人把一張牌貼在額頭上，只看得到別人的牌、看不到自己的！","rules":["每人發 1 張牌，不看牌面直接貼在自己額頭上（數字朝外）。","大家看一圈別人額頭上的牌，依序決定「跟注」或「棄牌」— 數字最大的人贏！","進階規則：可宣告「誰的牌比我大/小」，或點數 1 (A) 最大、2 最小。","也可以玩『誰最小誰受罰』：每個人猜自己是不是最小的，可以有 1 次換牌機會！"],"tips":"超適合在營火旁笑成一團，小朋友拿到 2 還自信滿滿最爆笑！"},{"id":"suit_team","name":"花色找隊友","emoji":"🤝","players":"4-12人","summary":"紅黑或四花色分組，不准說出自己的花色，靠默契或提問找到隊友！","rules":["依人數挑出等量花色（例如紅心 vs 黑桃，或四花色各 2-3 張）每人發 1 張秘密看。","設定 90 秒自由走動聊天，不能直接講花色或顏色，但可以約定暗號或互相試探。","進階玩法：黑桃是『找同伴』、紅心是『混進人群裝隊友』，時間到站隊計分！"],"tips":"非常適合剛搭完帳篷、不同家庭之間的破冰活動！"},{"id":"wink_killer","name":"眨眼殺手","emoji":"😉","players":"5-12人","summary":"抽到 A（或鬼牌）的人是殺手！用眨眼暗殺別人，被眨到要 3 秒後優雅陣亡。","rules":["挑出 1 張黑桃 A 當殺手、1 張紅心 K 當偵探，其餘為平民，每人抽 1 張不公開。","所有人圍成一圈自然聊天，殺手只要對某人『偷偷眨眼』，那人就中招！","中招者心裡默數 3 秒後大喊「我陣亡了！」並亮牌退出。","活著的平民或偵探可以舉手『指認殺手』，抓對好人勝；殺手淘汰到剩 2 人則殺手勝！"],"tips":"晚上露營燈光微暗，眨眼超難抓、氣氛超級刺激！"},{"id":"mind_sync","name":"心靈同步（The Mind 撲克版）","emoji":"🧠","players":"2-8人","summary":"全員禁言！不能講話也不能比數字，靠眼神把大家的撲克牌由小到大依序打出。","rules":["使用同花色 1~13（或混牌並約定花色大小：梅花<方塊<紅心<黑桃）。","第 1 關每人發 1 張、第 2 關每人發 2 張… 依此類推。","全場不准開口或用手指暗示，覺得自己手上的牌是目前最小的人就直接拍出！","如果有人手上還有更小的牌，就扣 1 顆愛心並亮出所有更小的牌；全員無失誤出完就過關！"],"tips":"零道具門檻的超級神作，大人小孩都能瞬間進入心流！"},{"id":"secret_rank","name":"秘密階級（頭頂階級）","emoji":"👑","players":"4-10人","summary":"牌貼額頭，大家用對待「國王→平民→僕人」的態度跟你互動，猜猜自己是幾號？","rules":["每人發 1 張牌不看直接貼額頭：J/Q/K 是貴族大老、6~10 是普通朋友、A~5 是小弟小妹。","開始 2 分鐘營地派對自由聊天！遇到大牌要畢恭畢敬拍馬屁，遇到小牌可以禮貌敷衍或使喚。","時間到後，請大家依序猜出自己的階級區間（高/中/低），甚至精準排隊由大到小！"],"tips":"破冰神招！看著大人突然對拿到 K 的 4 歲小朋友鞠躬哈腰超好笑。"},{"id":"single_bluff","name":"單牌吹牛（One-Card Bluff）","emoji":"🃏","players":"3-8人","summary":"每人只有一張暗牌，輪流喊「我的點數比上家大」或直接吹牛喊更大點數！","rules":["每人發 1 張暗牌自己偷看（點數大小 2 < 3 < ... < K < A）。","首家喊出一個點數（可說真話也能吹牛，例如手上拿 4 卻喊「我拿 9！」）。","下家二選一：① 喊一個「更嚴格更大」的點數繼續傳；② 喊「抓！我不信！」直接開上家的牌。","開牌後：上家真的小於所喊點數 → 上家扣 1 分；上家沒吹牛（大於等於）→ 抓人者扣 1 分！"],"tips":"30 秒就學會、節奏極快，每一張臉都是心理戰！"}]};
 
 // ============================================================
@@ -854,13 +966,16 @@ const AudioEngine = {
 // ============================================================
 // 2. AppState (跨遊戲名單記憶 + 計時器/RAF 自動清理 + 共用工具)
 // ============================================================
-const DEFAULT_PLAYERS = ['爸爸', '媽媽', '小明', '小華', '阿強', '美美'];
+const DEFAULT_PLAYERS = ['玩家 1', '玩家 2', '玩家 3', '玩家 4', '玩家 5', '玩家 6'];
+const MAX_PLAYERS = 30;
 const STORAGE_KEY_PLAYERS = 'camping_assistant_players_v2';
 
 const AppState = {
   currentView: 'lobby',
-  lobbyFilter: 'all',
-  lobbySearch: '',
+  currentArg: null,
+  backTo: 'lobby',
+  lastGame: null,
+  lobbyScroll: 0,
   activeTimers: new Set(),
   activeRafs: new Set(),
   players: [],
@@ -1026,7 +1141,7 @@ function renderRosterModalBody() {
   `).join('');
 
   const body = `
-    <div class="text-xs text-muted mb-2">名單會自動儲存在手機本機（localStorage），所有 16 款遊戲與轉盤共用！</div>
+    <div class="text-xs text-muted mb-2">名單只存在這支手機，遊戲、抽籤和轉盤都用這一份。</div>
     <div class="flex gap-2 mb-3">
       <input id="roster-new-input" class="input flex-1" type="text" placeholder="輸入玩家名字或暱稱..." onkeydown="if(event.key==='Enter')rosterAdd()" />
       <button class="btn btn-primary btn-sm shrink-0" onclick="rosterAdd()">＋ 新增</button>
@@ -1051,7 +1166,7 @@ function rosterAdd() {
   if (!val) return;
   // 支援逗號/頓號/空白一次批次新增
   const parts = val.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
-  parts.forEach(p => { if (AppState.players.length < 20) AppState.players.push(p); });
+  parts.forEach(p => { if (AppState.players.length < MAX_PLAYERS) AppState.players.push(p); });
   AppState.savePlayers();
   AudioEngine.play('click');
   renderRosterModalBody();
@@ -1096,10 +1211,8 @@ function rosterDone() {
   AudioEngine.play('success');
   if (typeof window._rosterOnChanged === 'function') {
     window._rosterOnChanged();
-  } else if (AppState.currentView === 'lobby') {
-    renderLobby();
   } else {
-    navigateTo(AppState.currentView);
+    navigateTo(AppState.currentView, AppState.currentArg);
   }
 }
 
@@ -1176,123 +1289,497 @@ const PassReveal = {
 };
 
 // ============================================================
-// 5. 遊戲目錄與導覽路由
+// 5. 分頁和導覽
 // ============================================================
-const GAME_CATALOG = [
-  { id: 'spyfall', name: '間諜危機', en: 'Spyfall', emoji: '🕵️', cat: 'phone', tag: '推理發牌', players: '4-10人', desc: '找出唯一不知道地點的間諜' },
-  { id: 'insider', name: '局內人', en: 'Insider', emoji: '👁️', cat: 'phone', tag: '推理發牌', players: '4-10人', desc: '猜出題目後揪出偷帶風向的內鬼' },
-  { id: 'undercover', name: '誰是臥底', en: 'Undercover', emoji: '🎭', cat: 'phone', tag: '經典派對', players: '3-12人', desc: '分類題庫＋白板＋投票淘汰判定' },
-  { id: 'wavelength', name: '波長', en: 'Wavelength', emoji: '📡', cat: 'phone', tag: '心靈默契', players: '2-12人', desc: '兩極光譜＋可拖曳指針靶心轉盤' },
-  { id: 'incan_gold', name: '印加寶藏', en: 'Incan Gold', emoji: '💎', cat: 'phone', tag: '風險決策', players: '3-10人', desc: '見好就收還是深入神廟？雙模式' },
-  { id: 'ito', name: 'Ito 數字共識', en: 'Ito', emoji: '🔢', cat: 'phone', tag: '合作默契', players: '3-10人', desc: '用比喻把秘密數字由小到大排隊' },
-  { id: 'pass_bomb', name: '傳炸彈接龍', en: 'Pass Bomb', emoji: '💣', cat: 'timer', tag: '計時反應', players: '3-12人', desc: '隨機暗雷＋震動閃紅燈引爆特效' },
-  { id: 'team_chain', name: '對抗接龍', en: 'AB Chain', emoji: '⚡', cat: 'timer', tag: '分隊對決', players: '4-12人', desc: 'AB隊各5詞・限4字諧音・雙計時' },
-  { id: 'bluffer', name: '誰在唬爛', en: 'Bluffer', emoji: '🤥', cat: 'poker', tag: '撲克配角', players: '3-10人', desc: '指定牌面說真話，抓出胡謅王' },
-  { id: 'secret_mission', name: '秘密任務大作戰', en: 'Missions', emoji: '🎯', cat: 'poker', tag: '撲克配角', players: '3-12人', desc: '邊聊天烤肉邊偷解營地微任務' },
-  { id: 'two_rooms', name: '兩房一彈極速版', en: '2R1B Fast', emoji: '🚪', cat: 'poker', tag: '撲克配角', players: '6-16人', desc: '紅黑牌分陣營・極速換人質倒數' },
-  { id: 'mini_avalon', name: '微縮阿瓦隆', en: 'Mini Avalon', emoji: '⚔️', cat: 'poker', tag: '撲克配角', players: '5-10人', desc: '防偷看梅林發牌＋秘密投票計票' },
-  { id: 'masquerade', name: '假面舞會吹牛版', en: 'Mascarade', emoji: '👑', cat: 'poker', tag: '撲克配角', players: '4-10人', desc: '撲克角色技能速查＋金幣計分板' },
-  { id: 'campfire_king', name: '營火大王＆幸運星', en: 'Camp King', emoji: '🔥', cat: 'poker', tag: '撲克配角', players: '3-12人', desc: '親子溫馨／派對雙模式營地指令' },
-  { id: 'poker_kit', name: '經典撲克主持包', en: '6-in-1 Kit', emoji: '🃏', cat: 'poker', tag: '6合1單牌', players: '3-12人', desc: '害鄰居・眨眼殺手・心靈同步等' },
-  { id: 'wheel', name: '萬用營地轉盤', en: 'Camp Wheel', emoji: '🎡', cat: 'tool', tag: '營地工具', players: '不限人數', desc: 'Canvas 物理轉盤・一鍵匯入名單' }
+const TABS = [
+  { id: 'info', name: '資訊', emoji: '🧭', title: '🧭 露營資訊', sub: '查營區和天氣' },
+  { id: 'checklist', name: '清單', emoji: '📋', title: '📋 露營清單', sub: '打勾只存在這支手機' },
+  { id: 'lobby', name: '遊戲', emoji: '🎲', title: '🎲 團康遊戲', sub: '遊戲、抽籤和轉盤' }
 ];
+const TAB_KEY = 'camping_helper_tab_v1';
 
-function navigateTo(viewId) {
+function gameById(id) {
+  return GAME_LIST.find(g => g.id === id);
+}
+
+function goTab(id) {
+  AudioEngine.play('click');
+  navigateTo(id);
+}
+
+function goBack() {
+  AudioEngine.play('click');
+  if (AppState.backTo === 'game') navigateTo('game', AppState.lastGame);
+  else navigateTo('lobby');
+}
+
+// viewId：info、checklist、lobby、trip、draw、game（arg 是遊戲 id）、或 GAMES 裡的功能代號
+function navigateTo(viewId, arg = null) {
   AppState.clearAllActive();
   Modal.close();
+  const fromList = AppState.currentView === 'lobby';
+  if (fromList) AppState.lobbyScroll = window.scrollY || 0;
   AppState.currentView = viewId;
-  const btnBack = document.getElementById('btn-back');
-  const titleEl = document.getElementById('header-title');
-  const subEl = document.getElementById('header-sub');
+  AppState.currentArg = arg;
+  const main = document.getElementById('app-main');
+  const tab = TABS.find(t => t.id === viewId);
+  let title, sub;
 
-  if (viewId === 'lobby') {
-    btnBack.classList.add('hidden');
-    titleEl.textContent = '🏕️ 露營桌遊助手';
-    subEl.textContent = '露營清單・16 合 1';
-    renderLobby();
-  } else if (viewId === 'checklist') {
-    btnBack.classList.remove('hidden');
-    titleEl.textContent = '📋 露營清單';
-    subEl.textContent = '打勾會存在這支手機';
-    Checklist.open();
+  if (tab) {
+    title = tab.title;
+    sub = tab.sub;
+    try { localStorage.setItem(TAB_KEY, viewId); } catch (e) {}
+    if (viewId === 'lobby') renderLobby();
+    else if (viewId === 'checklist') Checklist.open();
+    else renderInfo();
+  } else if (viewId === 'trip') {
+    AppState.backTo = 'lobby';
+    title = '🏕️ 本次露營';
+    sub = '只存在這支手機';
+    Trip.render();
+  } else if (viewId === 'draw') {
+    AppState.backTo = 'lobby';
+    title = '🎫 人名抽籤';
+    sub = `從 ${AppState.players.length} 人裡抽`;
+    Draw.render();
+  } else if (viewId === 'game') {
+    const g = gameById(arg);
+    AppState.backTo = 'lobby';
+    AppState.lastGame = arg;
+    title = `${g.emoji} ${g.name}`;
+    sub = gameSummary(g);
+    renderGamePage(g);
   } else {
-    const meta = GAME_CATALOG.find(g => g.id === viewId);
-    btnBack.classList.remove('hidden');
-    titleEl.textContent = meta ? `${meta.emoji} ${meta.name}` : '遊戲';
-    subEl.textContent = meta ? `${meta.tag}・${meta.players}` : '';
-    const fn = GAMES[viewId];
-    if (fn) fn(document.getElementById('app-main'));
+    const g = GAME_LIST.find(x => x.play && x.play[0] === viewId && (!arg || x.play[1] === arg));
+    const tool = TOOL_LIST[viewId];
+    const last = gameById(AppState.lastGame);
+    const from = last && last.play && last.play[0] === viewId ? last : null;
+    title = tool ? `${tool.emoji} ${tool.name}` : `${g.emoji} ${g.name}`;
+    sub = tool ? '' : gameSummary(g);
+    AppState.backTo = 'lobby';
+    if (from) AppState.backTo = 'game';
+    GAMES[viewId](main, arg);
   }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.getElementById('header-title').textContent = title;
+  document.getElementById('header-sub').textContent = sub;
+  document.getElementById('btn-back').classList.toggle('hidden', !!tab);
+  renderTabBar(tab ? viewId : null);
+  window.scrollTo({ top: viewId === 'lobby' ? (AppState.lobbyScroll || 0) : 0, behavior: 'instant' });
 }
 
-function setLobbyFilter(cat) {
-  AudioEngine.play('click');
-  AppState.lobbyFilter = cat;
-  renderLobby();
+function renderTabBar(activeId) {
+  const bar = document.getElementById('tab-bar');
+  bar.classList.toggle('hidden', !activeId);
+  bar.innerHTML = TABS.map(t => `
+    <button class="tab ${t.id === activeId ? 'active' : ''}" ${t.id === activeId ? 'aria-current="page"' : ''} onclick="goTab('${t.id}')">
+      <span style="font-size:1.25rem;line-height:1;">${t.emoji}</span><span>${t.name}</span>
+    </button>`).join('');
 }
+
+// ---------- 露營資訊 ----------
+function renderInfo() {
+  document.getElementById('app-main').innerHTML = `
+    <div class="fade-in flex flex-col gap-3">
+      ${LINK_LIST.map(group => `
+        <div class="card-sm">
+          <div class="font-bold text-base mb-2">${esc(group.title)}</div>
+          <div class="flex flex-col gap-1">
+            ${group.links.map(l => `
+              <a class="list-row link-row" href="${esc(l.url)}" target="_blank" rel="noopener">
+                <span class="min-w-0"><span class="font-bold text-sm">${esc(l.name)}</span><br><span class="text-xs text-muted">${esc(l.desc)}</span></span>
+                <span class="text-amber shrink-0">↗</span>
+              </a>`).join('')}
+          </div>
+        </div>`).join('')}
+      <div class="text-xs text-muted text-center">這些是外部網站，要有網路才打得開。</div>
+      ${Offline.downloadHtml()}
+      <div id="offline-status" class="card-dark text-center text-xs text-sub">${Offline.statusHtml()}</div>
+    </div>`;
+}
+
+// ---------- 遊戲列表 ----------
+function rangeText([min, max]) {
+  return min === max ? String(min) : `${min}–${max}`;
+}
+function propsText(g) {
+  return g.props.length ? g.props.join('、') : '不用道具';
+}
+function gameSummary(g) {
+  return `${rangeText(g.people)} 人・${rangeText(g.minutes)} 分鐘`;
+}
+function gameFits(g, n) {
+  return n >= g.people[0] && n <= g.people[1];
+}
+
+const GameFilter = {
+  people: '',     // ''、'trip'（本次人數）或數字
+  minutes: '',    // 一局最多幾分鐘
+  kids: false,
+  noProps: false,
+  quiet: false,
+  search: '',
+  peopleCount() {
+    if (this.people === 'trip') return AppState.players.length;
+    return this.people ? Number(this.people) : null;
+  },
+  match(g) {
+    const n = this.peopleCount();
+    if (n && !gameFits(g, n)) return false;
+    if (this.minutes && g.minutes[1] > Number(this.minutes)) return false;
+    if (this.kids && !g.kids) return false;
+    if (this.noProps && g.props.length) return false;
+    if (this.quiet && !g.quiet) return false;
+    const q = this.search.trim().toLowerCase();
+    return !q || [g.name, g.desc, g.type, g.level, g.id, ...g.props].join(' ').toLowerCase().includes(q);
+  },
+  active() {
+    return !!(this.people || this.minutes || this.kids || this.noProps || this.quiet || this.search.trim());
+  },
+  set(key, value) {
+    this[key] = value;
+    AudioEngine.play('click');
+    renderLobby();
+  },
+  clear() {
+    Object.assign(this, { people: '', minutes: '', kids: false, noProps: false, quiet: false, search: '' });
+    AudioEngine.play('click');
+    renderLobby();
+  }
+};
 
 function setLobbySearch(val) {
-  AppState.lobbySearch = val;
+  GameFilter.search = val;
   renderLobbyGrid();
 }
 
 function renderLobby() {
-  const main = document.getElementById('app-main');
-  const filters = [
-    { id: 'all', label: `全部 (${GAME_CATALOG.length})` },
-    { id: 'phone', label: '📱 純手機 (6)' },
-    { id: 'poker', label: '🃏 撲克配角 (7)' },
-    { id: 'timer', label: '⏱️ 計時反應 (2)' },
-    { id: 'tool', label: '🎡 工具 (1)' }
-  ];
-  main.innerHTML = `
-    <div class="fade-in flex flex-col gap-3">
-      ${Checklist.lobbyCardHtml()}
-      ${renderRosterBarHtml(2)}
+  const f = GameFilter;
+  const n = AppState.players.length;
+  const opt = (value, label, cur) => `<option value="${value}" ${String(cur) === String(value) ? 'selected' : ''}>${label}</option>`;
+  const toggle = (key, label) => `<button class="pill ${f[key] ? 'active' : ''}" aria-pressed="${f[key]}" onclick="GameFilter.set('${key}', ${!f[key]})">${label}</button>`;
+  document.getElementById('app-main').innerHTML = `
+    <div class="flex flex-col gap-3">
+      <div class="grid-3">
+        <button class="tool-btn" onclick="AudioEngine.play('click');navigateTo('trip')"><span class="game-emoji">🏕️</span><span class="font-bold text-sm">本次露營</span><span class="text-xs text-amber">${esc(Trip.summary())}</span></button>
+        <button class="tool-btn" onclick="AudioEngine.play('click');navigateTo('draw')"><span class="game-emoji">🎫</span><span class="font-bold text-sm">人名抽籤</span><span class="text-xs text-muted">抽一位或多位</span></button>
+        <button class="tool-btn" onclick="AudioEngine.play('click');AppState.lastGame=null;navigateTo('wheel')"><span class="game-emoji">🎡</span><span class="font-bold text-sm">轉盤</span><span class="text-xs text-muted">名單或自訂</span></button>
+      </div>
+      <input class="input" type="search" placeholder="🔍 搜尋遊戲，例如：臥底、合作" value="${esc(f.search)}" oninput="setLobbySearch(this.value)" />
       <div class="flex gap-2">
-        <input class="input flex-1" type="search" placeholder="🔍 搜尋遊戲名稱（例：臥底、阿瓦隆、接龍）"
-          value="${esc(AppState.lobbySearch)}" oninput="setLobbySearch(this.value)" />
+        <select class="select flex-1 min-w-0" aria-label="人數" onchange="GameFilter.set('people', this.value)">
+          ${opt('', '人數不限', f.people)}${opt('trip', `本次 ${n} 人`, f.people)}${[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16].map(x => opt(x, x + ' 人', f.people)).join('')}
+        </select>
+        <select class="select flex-1 min-w-0" aria-label="一局時間" onchange="GameFilter.set('minutes', this.value)">
+          ${opt('', '時間不限', f.minutes)}${[10, 15, 20, 30].map(x => opt(x, x + ' 分鐘內', f.minutes)).join('')}
+        </select>
       </div>
-      <div class="pill-bar">
-        ${filters.map(f => `<button class="pill ${AppState.lobbyFilter === f.id ? 'active' : ''}" onclick="setLobbyFilter('${f.id}')">${f.label}</button>`).join('')}
+      <div class="flex flex-wrap gap-2">
+        ${toggle('kids', '👨‍👩‍👧 親子友善')}${toggle('noProps', '🎒 不用道具')}${toggle('quiet', '🤫 安靜可玩')}
       </div>
-      <div id="lobby-grid" class="grid-2"></div>
+      <div id="lobby-grid" class="flex flex-col gap-2"></div>
       <div id="offline-status" class="card-dark text-center text-xs text-sub mt-2">${Offline.statusHtml()}</div>
-      ${Offline.downloadHtml()}
-    </div>
-  `;
+    </div>`;
   renderLobbyGrid();
 }
 
 function renderLobbyGrid() {
   const grid = document.getElementById('lobby-grid');
   if (!grid) return;
-  const q = AppState.lobbySearch.trim().toLowerCase();
-  const list = GAME_CATALOG.filter(g => {
-    const matchCat = AppState.lobbyFilter === 'all' || g.cat === AppState.lobbyFilter;
-    const matchQ = !q || g.name.toLowerCase().includes(q) || g.en.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
-  const badgeClass = { phone: 'badge-sky', poker: 'badge-amber', timer: 'badge-rose', tool: 'badge-emerald' };
-  if (list.length === 0) {
-    grid.innerHTML = '<div class="card text-center text-sm text-muted" style="grid-column:1/-1;">找不到符合條件的遊戲，試試看清空搜尋條件。</div>';
-    return;
-  }
-  grid.innerHTML = list.map(g => `
-    <button class="game-card" onclick="AudioEngine.play('click');navigateTo('${g.id}')">
-      <div class="flex items-start justify-between gap-1">
+  const list = GAME_LIST.filter(g => GameFilter.match(g));
+  grid.innerHTML = `
+    <div class="flex items-center justify-between text-xs text-muted" style="min-height:1.6rem;">
+      <span>${list.length === GAME_LIST.length ? `共 ${list.length} 款遊戲` : `找到 ${list.length} 款，共 ${GAME_LIST.length} 款`}</span>
+      ${GameFilter.active() ? '<button class="text-amber font-bold" style="padding:0.3rem;" onclick="GameFilter.clear()">清除篩選</button>' : ''}
+    </div>
+    ${list.map(g => `
+      <button class="game-card game-row" onclick="AudioEngine.play('click');navigateTo('game','${g.id}')">
         <span class="game-emoji">${g.emoji}</span>
-        <span class="badge ${badgeClass[g.cat] || 'badge-slate'}">${esc(g.tag)}</span>
-      </div>
-      <div>
-        <div class="font-extrabold text-sm text-main">${esc(g.name)}</div>
-        <div class="text-xs text-muted mt-1" style="line-height:1.35;">${esc(g.desc)}</div>
-      </div>
-      <div class="text-xs text-amber font-semibold">${esc(g.players)}</div>
-    </button>
-  `).join('');
+        <span class="flex-1 min-w-0">
+          <span class="flex items-center justify-between gap-2"><span class="font-extrabold text-base">${esc(g.name)}</span><span class="badge badge-slate shrink-0">${esc(g.type)}</span></span>
+          <span class="text-xs text-sub" style="display:block;">${esc(g.desc)}</span>
+          <span class="flex flex-wrap gap-1 mt-2">
+            <span class="badge badge-sky">${rangeText(g.people)} 人</span>
+            <span class="badge badge-sky">${rangeText(g.minutes)} 分鐘</span>
+            <span class="badge ${g.props.length ? 'badge-amber' : 'badge-slate'}">${esc(propsText(g))}</span>
+            ${g.kids ? '<span class="badge badge-emerald">親子友善</span>' : ''}
+            ${g.quiet ? '<span class="badge badge-violet">安靜可玩</span>' : ''}
+          </span>
+        </span>
+      </button>`).join('')}
+    ${list.length ? '' : '<div class="card text-center text-sm text-muted">沒有符合的遊戲，試試放寬人數或時間。</div>'}`;
 }
+
+// ---------- 單一遊戲的介紹頁 ----------
+function gameRules(g) {
+  const kit = g.play && g.play[0] === 'poker_kit' ? DATA.pokerKit.find(k => k.id === g.play[1]) : null;
+  return { rules: g.rules || (kit ? kit.rules : []), tips: g.tips || (kit ? kit.tips : '') };
+}
+
+function renderGamePage(g) {
+  const { rules, tips } = gameRules(g);
+  const n = AppState.players.length;
+  const facts = [
+    ['可參與人數', `${rangeText(g.people)} 人`],
+    ['一局時間', `約 ${rangeText(g.minutes)} 分鐘`],
+    ['需要道具', propsText(g) + (g.propsNote ? `（${g.propsNote}）` : '')],
+    ['親子友善', `${g.kids ? '是' : '比較適合大人'}，建議 ${g.age} 歲以上`],
+    ['夜間安靜時段', g.quiet ? '可以玩，小聲說話就好' : '會吵到別人，早點玩'],
+    ['場地', g.place],
+    ['手機', g.phone],
+    ['主持人', g.host],
+    ['類型和難度', `${g.type}・${g.level}`]
+  ];
+  document.getElementById('app-main').innerHTML = `
+    <div class="fade-in flex flex-col gap-3">
+      <div class="text-base text-sub">${esc(g.desc)}</div>
+      ${gameFits(g, n) ? '' : `<div class="card-amber text-sm">本次露營有 ${n} 人，這款適合 ${rangeText(g.people)} 人。<button class="text-amber font-bold" style="text-decoration:underline;" onclick="navigateTo('trip')">改名單</button></div>`}
+      <div class="card">
+        <div class="font-bold text-base mb-2">玩法</div>
+        <ol class="flex flex-col gap-2">
+          ${rules.map((r, i) => `<li class="flex gap-2 items-start text-sm"><span class="badge badge-amber shrink-0">${i + 1}</span><span class="flex-1">${esc(r)}</span></li>`).join('')}
+        </ol>
+        ${tips ? `<div class="card-dark text-sm text-sub mt-3">💡 ${esc(tips)}</div>` : ''}
+      </div>
+      <dl class="card facts">
+        ${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+      </dl>
+      ${g.play ? `<div class="play-bar"><button class="btn btn-primary btn-lg w-full" onclick="AudioEngine.play('click');navigateTo('${g.play[0]}'${g.play[1] ? `,'${g.play[1]}'` : ''})">▶ 開始玩</button></div>` : ''}
+    </div>`;
+}
+
+function showRules(id) {
+  const g = gameById(id);
+  Modal.rules(g.name, gameRules(g).rules);
+}
+
+// ---------- 本次露營：日期、人數、名單 ----------
+const Trip = {
+  KEY: 'camping_helper_trip_v1',
+  start: '',
+  end: '',
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY)) || {};
+      const ok = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+      this.start = ok(d.start);
+      this.end = ok(d.end);
+    } catch (e) {}
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify({ start: this.start, end: this.end })); } catch (e) {}
+  },
+  dateText() {
+    const f = v => { const [, m, d] = v.split('-'); return `${Number(m)}/${Number(d)}`; };
+    if (!this.start) return '';
+    return this.end && this.end !== this.start ? `${f(this.start)}–${f(this.end)}` : f(this.start);
+  },
+  summary() {
+    return [this.dateText(), `${AppState.players.length} 人`].filter(Boolean).join('・');
+  },
+  setDate(which, v) {
+    this[which] = v;
+    if (this.start && this.end && this.end < this.start) {
+      if (which === 'start') this.end = this.start; else this.start = this.end;
+    }
+    this.save();
+    this.render();
+  },
+  isBlankName(name) {
+    return /^玩家 ?\d+$/.test(name);
+  },
+  add() {
+    const inp = document.getElementById('trip-new');
+    const names = inp.value.split(/[,，、\n\s]+/).map(s => s.trim().slice(0, 20)).filter(Boolean);
+    if (!names.length) return;
+    names.forEach(name => {
+      // 先填進還沒取名的位置，人數才不會越加越多
+      const blank = AppState.players.findIndex(p => this.isBlankName(p));
+      if (blank >= 0) AppState.players[blank] = name;
+      else if (AppState.players.length < MAX_PLAYERS) AppState.players.push(name);
+    });
+    this.changed();
+    const again = document.getElementById('trip-new');
+    if (again) again.focus();
+  },
+  rename(i, v) {
+    const name = v.trim().slice(0, 20);
+    if (name) AppState.players[i] = name;
+    AppState.savePlayers();
+    this.render();
+  },
+  remove(i) {
+    if (AppState.players.length <= 2) { AudioEngine.play('warn'); return; }
+    AppState.players.splice(i, 1);
+    this.changed();
+  },
+  setCount(d) {
+    const ps = AppState.players;
+    if (d > 0) {
+      if (ps.length >= MAX_PLAYERS) { AudioEngine.play('warn'); return; }
+      let k = ps.length + 1;
+      while (ps.includes(`玩家 ${k}`)) k++;
+      ps.push(`玩家 ${k}`);
+    } else {
+      let i = ps.length - 1;
+      while (i >= 0 && !this.isBlankName(ps[i])) i--;
+      if (ps.length <= 2) { AudioEngine.play('warn'); return; }
+      if (i < 0) {
+        Modal.open('要減少誰？', '<div class="text-sm text-sub">名單上都是有名字的人，請在名單裡按 ✕ 拿掉沒來的人。</div>', '<button class="btn btn-primary btn-sm" onclick="Modal.close()">知道了</button>');
+        return;
+      }
+      ps.splice(i, 1);
+    }
+    this.changed();
+  },
+  changed() {
+    AppState.savePlayers();
+    AudioEngine.play('click');
+    this.render();
+  },
+  render() {
+    const ps = AppState.players;
+    document.getElementById('app-main').innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="card">
+          <div class="font-bold text-base mb-2">日期</div>
+          <div class="grid-2">
+            <label class="text-xs text-muted">開始<input class="input mt-1" type="date" value="${esc(this.start)}" onchange="Trip.setDate('start', this.value)" /></label>
+            <label class="text-xs text-muted">結束<input class="input mt-1" type="date" value="${esc(this.end)}" onchange="Trip.setDate('end', this.value)" /></label>
+          </div>
+        </div>
+        <div class="card flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-base">人數</div>
+            <div class="stepper">
+              <button onclick="Trip.setCount(-1)" aria-label="減少一人">−</button><span>${ps.length}</span><button onclick="Trip.setCount(1)" aria-label="增加一人">＋</button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="trip-new" class="input flex-1 min-w-0" type="text" placeholder="輸入名字，用「、」可一次加多個"
+              onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Trip.add()" />
+            <button class="btn btn-primary btn-sm shrink-0" onclick="Trip.add()">＋ 加入</button>
+          </div>
+          <div class="flex flex-col gap-1">
+            ${ps.map((p, i) => `
+              <div class="flex items-center gap-2">
+                <span class="badge badge-slate shrink-0" style="min-width:1.8rem;justify-content:center;">${i + 1}</span>
+                <input class="input flex-1 min-w-0" type="text" maxlength="20" value="${esc(p)}" aria-label="第 ${i + 1} 位的名字" onchange="Trip.rename(${i}, this.value)" />
+                <button class="cl-del" onclick="Trip.remove(${i})" aria-label="拿掉 ${esc(p)}">✕</button>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary flex-1" onclick="AudioEngine.play('click');navigateTo('draw')">🎫 人名抽籤</button>
+          <button class="btn btn-secondary flex-1" onclick="AudioEngine.play('click');AppState.lastGame=null;navigateTo('wheel')">🎡 轉盤</button>
+        </div>
+        <div class="text-xs text-muted text-center">遊戲、抽籤和轉盤都用這份名單。名單只存在這支手機，不會傳出去。</div>
+      </div>`;
+    const badge = document.getElementById('header-player-count');
+    if (badge) badge.textContent = ps.length + '人';
+  }
+};
+
+// ---------- 人名抽籤 ----------
+const Draw = {
+  KEY: 'camping_helper_draw_v1',
+  count: 1,
+  skip: true,       // 抽過的不再抽
+  drawn: [],        // 抽過的名字，照抽出順序
+  result: [],
+  rolling: false,
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY)) || {};
+      this.skip = d.skip !== false;
+      this.drawn = Array.isArray(d.drawn) ? d.drawn.map(String) : [];
+    } catch (e) {}
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify({ skip: this.skip, drawn: this.drawn })); } catch (e) {}
+  },
+  // 還能抽的人。有人同名時，抽過一次只扣掉一位
+  pool() {
+    if (!this.skip) return [...AppState.players];
+    const used = [...this.drawn];
+    return AppState.players.filter(p => {
+      const i = used.indexOf(p);
+      if (i < 0) return true;
+      used.splice(i, 1);
+      return false;
+    });
+  },
+  setCount(d) {
+    this.count = Math.max(1, Math.min(AppState.players.length, this.count + d));
+    AudioEngine.play('click');
+    this.render();
+  },
+  setSkip(v) {
+    this.skip = v;
+    this.save();
+    this.render();
+  },
+  reset() {
+    this.drawn = [];
+    this.result = [];
+    this.save();
+    AudioEngine.play('click');
+    this.render();
+  },
+  go() {
+    const pool = this.pool();
+    if (this.rolling || !pool.length) return;
+    const picked = shuffle(pool).slice(0, this.count);
+    this.rolling = true;
+    this.result = [];
+    this.render();
+    let ticks = 0;
+    const timer = AppState.addInterval(() => {
+      const el = document.getElementById('draw-result');
+      if (++ticks <= 12) {
+        if (el) el.textContent = pickRandom(pool);
+        AudioEngine.play('wheelTick');
+        return;
+      }
+      AppState.clearTimer(timer);
+      this.rolling = false;
+      this.result = picked;
+      if (this.skip) this.drawn.push(...picked);
+      this.save();
+      AudioEngine.play('fanfare');
+      this.render();
+    }, 90);
+  },
+  render() {
+    if (AppState.activeTimers.size === 0) this.rolling = false;   // 抽到一半離開再回來
+    this.count = Math.min(this.count, AppState.players.length);
+    const pool = this.pool();
+    const n = Math.min(this.count, pool.length);
+    document.getElementById('app-main').innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="card-amber text-center" style="min-height:9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div id="draw-result" class="${this.result.length > 3 ? 'text-2xl' : 'text-4xl'} font-extrabold" style="overflow-wrap:anywhere;" aria-live="polite">${this.result.length ? this.result.map(esc).join('<br>') : this.rolling ? '…' : '<span style="font-size:3rem;">🎫</span>'}</div>
+        </div>
+        ${pool.length ? `<button class="btn btn-primary btn-lg w-full" ${this.rolling ? 'disabled' : ''} onclick="Draw.go()">抽 ${n} 位</button>`
+          : '<button class="btn btn-primary btn-lg w-full" onclick="Draw.reset()">大家都抽過了，重新開始</button>'}
+        <div class="card flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">一次抽幾位</span>
+            <div class="stepper"><button onclick="Draw.setCount(-1)" aria-label="少抽一位">−</button><span>${this.count}</span><button onclick="Draw.setCount(1)" aria-label="多抽一位">＋</button></div>
+          </div>
+          <label class="flex items-center justify-between" style="cursor:pointer;">
+            <span class="font-bold text-sm">抽過的不再抽</span>
+            <input type="checkbox" ${this.skip ? 'checked' : ''} onchange="Draw.setSkip(this.checked)" style="width:1.4rem;height:1.4rem;accent-color:#f59e0b;" />
+          </label>
+        </div>
+        ${this.skip && this.drawn.length ? `
+          <div class="card">
+            <div class="flex items-center justify-between mb-2"><span class="font-bold text-sm">抽過的人，還剩 ${pool.length} 位</span><button class="btn btn-ghost btn-sm" onclick="Draw.reset()">重新開始</button></div>
+            <div class="flex flex-wrap gap-1">${this.drawn.map((p, i) => `<span class="chip">${i + 1}. ${esc(p)}</span>`).join('')}</div>
+          </div>` : ''}
+        <button class="btn btn-ghost" onclick="AudioEngine.play('click');navigateTo('trip')">✏️ 改名單（${AppState.players.length} 人）</button>
+      </div>`;
+  }
+};
 
 const GAMES = {};
 
@@ -1326,7 +1813,7 @@ GAMES.spyfall = function(root) {
           <div class="text-xs text-muted">內建 ${DATA.spyfall.length} 個台灣生活與露營場景，每人各自擁有專屬職業。</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('間諜危機',['系統秘密抽選 1 個場景，所有平民都知道地點與各自職業，唯獨間諜不知道地點。','大家輪流互相提問（例：這裡適合帶小孩嗎？），問太露骨會被間諜猜出地點！','時間到或有人提議投票時，抓出間諜平民勝；若間諜隨時搶先猜對地點則間諜逆轉勝！'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('spyfall')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🕵️ 開始發牌</button>
         </div>
       </div>
@@ -1495,7 +1982,7 @@ GAMES.insider = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('局內人',['系統秘密分派 1 位主持人、1 位局內人，其餘為平民。只有主持人與局內人知道秘密題目！','階段一（猜詞）：所有人向主持人問「是／否／不知道」問題，在限時內猜出題目。局內人要偷偷引導大家猜中，卻不能太明顯！','階段二（抓內鬼）：猜中後立刻進入等時長倒數，大家討論並投票揪出誰是偷帶風向的「局內人」!'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('insider')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">👁️ 發牌開始</button>
         </div>
       </div>
@@ -1660,7 +2147,7 @@ GAMES.bluffer = function(root) {
           <div class="flex gap-2 justify-center mt-2">
             <button class="btn btn-primary btn-sm" onclick="window._g.toggleTimer()">${st.running ? '⏸ 暫停' : '▶ 開始 60 秒盤問'}</button>
             <button class="btn btn-ghost btn-sm" onclick="window._g.resetTimer()">↺ 重置</button>
-            <button class="btn btn-ghost btn-sm" onclick="Modal.rules('誰在唬爛',['撲克模式：每人抽一張撲克牌自己看，依螢幕條件決定自己這局要講真話還是現場唬爛。','大家輪流講故事並互相拷問，最後一起投票抓誰在唬爛，全部亮牌驗證！','純手機冷知識版：只有 1 位唬爛王不知道解釋，其他人輪流講出真實原因，抓出胡說八道的那個人！'])">📖 規則</button>
+            <button class="btn btn-ghost btn-sm" onclick="showRules('bluffer')">📖 規則</button>
           </div>
         </div>
       </div>
@@ -1752,7 +2239,7 @@ GAMES.secret_mission = function(root) {
           <div class="text-sm text-sub">系統會從 ${DATA.secretMissions.length} 個安全有趣的營地任務中，替每位玩家秘密分配 1 個專屬任務（也可搭配撲克牌 1~13 對應編號）。完成任務即可得分！</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('秘密任務大作戰',['每位玩家透過防偷看發牌領取 1 個專屬「秘密營地任務」。','接下來 20~30 分鐘的自由聊天、烤肉或玩其他桌遊期間，偷偷想辦法達成任務！','達成後可向主持人宣告得分（+1分），並立刻補抽下一個新任務；若被別人看穿猜中任務則失敗換新任務！'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('secret_mission')">📖 規則</button>
           <button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🎯 開始秘密派發任務</button>
         </div>
       </div>
@@ -2009,7 +2496,7 @@ GAMES.mini_avalon = function(root) {
           <div class="text-xs text-muted mt-2">✨ 內建「手機秘密任務投票器」，免帶成功/破壞任務卡，防偷看傳一輪直接開票！</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('微縮阿瓦隆',['系統秘密發牌：梅林可以看到所有壞人名單，但不能暴露自己，否則最後會被刺客暗殺逆轉！','每回合由隊長提名指定人數出任務，半數以上同意即出隊。','點擊「秘密任務投票」，讓出隊成員輪流點擊「成功」或「破壞」（好人只能按成功），開票零破壞即任務成功！','五戰三勝：好人先拿 3 勝進入刺客猜梅林階段；壞人先拿 3 敗則直接獲勝。'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('mini_avalon')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">⚔️ 開始秘密發牌</button>
         </div>
       </div>
@@ -2191,7 +2678,7 @@ GAMES.masquerade = function(root) {
         <div class="card">
           <div class="flex justify-between items-center mb-2">
             <span class="font-bold text-sm">🎭 撲克牌角色技能速查表</span>
-            <button class="btn btn-ghost btn-sm" onclick="Modal.rules('假面舞會吹牛版',['用實體撲克牌 A~8 對應下方角色，每人 1 張暗牌蓋在面前，起始各 6 金幣。','輪到你時三選一：① 偷偷看自己牌；② 把自己跟別人的牌拿到桌下「偷換（或不換）」再放回；③ 直接宣告「我是某某角色！」發動技能！','若有人質疑並喊「我才是！」，兩人同時翻牌：是真的就發動技能，吹牛失敗者罰 1 金幣進法院罰金池！'])">📖 規則</button>
+            <button class="btn btn-ghost btn-sm" onclick="showRules('masquerade')">📖 規則</button>
           </div>
           <div class="flex flex-col gap-2">
             ${DATA.masqueradeRoles.map(r => `
@@ -2267,7 +2754,7 @@ GAMES.campfire_king = function(root) {
         <button class="btn btn-primary btn-lg w-full" onclick="window._g.drawAll()">🎲 抽取大王＋幸運星＋指令</button>
         <div class="flex gap-2">
           <button class="btn btn-secondary flex-1" onclick="window._g.drawCmdOnly()">🃏 只換一則指令</button>
-          <button class="btn btn-ghost flex-1" onclick="Modal.rules('營火大王＆幸運星',['點擊抽取按鈕，系統自動從玩家名單抽出 1 位營火大王與 1 位幸運星（不會重複）。','大王可以直接宣讀螢幕上的安全趣味指令，或自行微調讓幸運星完成！','若用實體撲克牌：鬼牌當大王、點數對應座位號，只需按「只換一則指令」即可！'])">📖 規則</button>
+          <button class="btn btn-ghost flex-1" onclick="showRules('campfire_king')">📖 規則</button>
         </div>
       </div>
     `;
@@ -2493,7 +2980,7 @@ GAMES.wavelength = function(root) {
           `}
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-ghost btn-sm flex-1" onclick="Modal.rules('波長 Wavelength',['每回合 1 位隊員擔任「心理師」，偷看紅色 4 分靶心在兩極光譜中的位置（例：冷門 ↔ 熱門）。','心理師說出 1 個提示詞後按「蓋上」，隊友討論並拖曳指針到對應位置！','開牌計分：正中紅心 +4 分、橘區 +3 分、藍區 +2 分，先達 10 分隊伍獲勝！'])">📖 規則</button>
+          <button class="btn btn-ghost btn-sm flex-1" onclick="showRules('wavelength')">📖 規則</button>
           <button class="btn btn-ghost btn-sm flex-1" onclick="window._g.resetScore()">↺ 分數歸零</button>
         </div>
       </div>
@@ -2607,7 +3094,7 @@ GAMES.incan_gold = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('印加寶藏',['共進行 5 回合神廟探險。翻出寶石時，由還在神廟內的玩家平分，餘數留在地上！','每翻開一張牌前，大家同時暗暗決定「繼續探險」或「撤退回營地」（撤退者平分地上所有餘數寶石，若只有 1 人撤退還能獨吞地上神器！）。','若同一種災害（如兩隻毒蛇）在同回合出現第 2 張，神廟立刻崩塌！還沒撤退的人本回合口袋寶石全部歸零！'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('incan_gold')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">💎 進入第 1 座神廟</button>
         </div>
       </div>
@@ -2833,7 +3320,7 @@ GAMES.undercover = function(root) {
           </div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('誰是臥底',['所有人依序防偷看領取自己的秘密詞語；平民拿到相同詞、臥底拿到相近詞、白板沒有詞。','輪流用一句話描述自己的詞（不能直接說出字面，也不能太明顯讓臥底聽懂！）。','每輪發言完一起投票，在螢幕點擊得票最高的人淘汰並驗證身分，直到平民勝或臥底存活到最後！'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('undercover')">📖 規則</button>
           <button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.start()">🎭 開始防偷看發詞</button>
         </div>
       </div>
@@ -3017,7 +3504,7 @@ GAMES.ito = function(root) {
           <input id="ito-custom" class="input" placeholder="或輸入自訂主題（選填）" value="${esc(st.customTheme)}" />
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary flex-1" onclick="Modal.rules('Ito 數字共識',['合作遊戲！每人秘密拿到 1 個 1～100 的數字（不能說出數字）。','依據本局主題，大家各自用一個「比喻」形容自己的數字大小（例：主題是動物大小，拿到 5 說『螞蟻』、拿到 95 說『藍鯨』）。','討論完後在螢幕上把大家「由小到大」排好隊，逐張翻牌驗證！全部遞增就通關成功！'])">📖 規則</button>
+          <button class="btn btn-secondary flex-1" onclick="showRules('ito')">📖 規則</button>
           ${st.mode === 'phone'
             ? `<button class="btn btn-emerald flex-1" style="flex:2;" onclick="window._g.startDeal()">🔢 發 1-100 秘密數字</button>`
             : `<button class="btn btn-primary flex-1" style="flex:2;" onclick="window._g.rollTheme()">🎲 抽下一題（實體牌模式）</button>`}
@@ -3175,7 +3662,7 @@ GAMES.pass_bomb = function(root) {
           <button class="btn btn-rose btn-lg w-full pulse-glow" onclick="window._g.ignite()">🔥 點燃引信，開始傳炸彈！</button>
           <div class="flex gap-2">
             <button class="btn btn-secondary flex-1" onclick="window._g.rollTopic()">🎲 換一個接龍主題</button>
-            <button class="btn btn-ghost flex-1" onclick="Modal.rules('傳炸彈接龍',['先抽出本輪主題（例如：露營用品、兩個字食物），按下「點燃引信」。','拿到手機的人說出 1 個符合主題且不重複的詞，立刻把手機傳給下一位！','越靠近爆炸滴答聲越快、炸彈晃越劇烈！炸彈引爆時手機在誰手上就輸了！'])">📖 規則</button>
+            <button class="btn btn-ghost flex-1" onclick="showRules('pass_bomb')">📖 規則</button>
           </div>
         ` : `
           <button class="btn btn-secondary btn-lg w-full" onclick="window._g.stop()">⏹ 緊急拆彈停止</button>
@@ -3296,7 +3783,7 @@ GAMES.team_chain = function(root) {
         <div class="flex gap-2">
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.openEdit()">✏️ 自訂 AB 詞組</button>
           <button class="btn btn-secondary btn-sm flex-1" onclick="window._g.reshuffle()">🎲 重抽 10 詞開新局</button>
-          <button class="btn btn-ghost btn-sm" onclick="Modal.rules('對抗接龍',['分為 A 隊與 B 隊，系統發給兩隊各 5 個四字目標詞彙。','規則限制：接龍詞語限 4 字（可使用諧音！），每人最多連續答 2 個詞就必須換同隊下一位接棒！','單人倒數 20 秒內未接出即換隊或交棒；先消完己方 5 詞，或 5 分鐘全局時間到時消詞較多的一隊獲勝！'])">📖 規則</button>
+          <button class="btn btn-ghost btn-sm" onclick="showRules('team_chain')">📖 規則</button>
         </div>
       </div>
     `;
@@ -3410,8 +3897,8 @@ GAMES.team_chain = function(root) {
 // ============================================================
 // GAME 15: 經典撲克主持包 (6合1單牌主持工具 + 計分器 + 計時器)
 // ============================================================
-GAMES.poker_kit = function(root) {
-  const st = { activeId: DATA.pokerKit[0].id, sec: 90, running: false, timer: null, scores: {} };
+GAMES.poker_kit = function(root, startId) {
+  const st = { activeId: startId || DATA.pokerKit[0].id, sec: 90, running: false, timer: null, scores: {} };
   AppState.players.forEach(p => { st.scores[p] = 0; });
 
   function render() {
@@ -3504,7 +3991,7 @@ GAMES.wheel = function(root) {
     players: () => [...AppState.players],
     chores: () => ['洗碗大隊', '收天幕帳篷', '倒垃圾分類', '準備宵夜泡麵', '免做！當大爺', '幫大家倒飲料'],
     penalty: () => ['模仿動物叫5秒', '講一個冷笑話', '誇獎右邊的人', '比愛心合照', '單腳站10秒', '平安無事過關'],
-    nextGame: () => ['誰是臥底', '間諜危機', '波長', '印加寶藏', 'Ito 數字共識', '傳炸彈接龍', '對抗接龍', '營火大王']
+    nextGame: () => shuffle(GAME_LIST.filter(g => gameFits(g, AppState.players.length))).slice(0, 8).map(g => g.name)
   };
   const COLORS = ['#f59e0b', '#10b981', '#0ea5e9', '#f43f5e', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#fb923c'];
 
@@ -3656,7 +4143,7 @@ GAMES.wheel = function(root) {
     addItem() {
       const inp = document.getElementById('wh-new');
       const v = (inp?.value || '').trim();
-      if (!v || st.items.length >= 20) return;
+      if (!v || st.items.length >= MAX_PLAYERS) return;
       st.items.push(v);
       AudioEngine.play('click');
       render();
@@ -3904,6 +4391,10 @@ const Checklist = {
           <button class="btn btn-ghost btn-sm flex-1" onclick="Checklist.askUncheck()">全部取消打勾</button>
           <button class="btn btn-ghost btn-sm flex-1" onclick="Checklist.askReset()">恢復預設清單</button>
         </div>
+        <div class="card-dark text-xs text-sub">
+          <div>🔒 這份清單是你自己的，只存在這支手機的這個瀏覽器裡。別人打開同一個網址，看到的是他自己的清單。</div>
+          <div class="mt-1">清除瀏覽器資料後，清單會回到預設。Safari、主畫面圖示和下載版的清單各自分開，請固定用其中一個。</div>
+        </div>
         ${this.removed ? `
           <div class="cl-undo">
             <span class="flex-1 min-w-0">已刪除「${esc(this.removed.item.text)}」</span>
@@ -3914,19 +4405,6 @@ const Checklist = {
   open() {
     this.removed = null;
     this.render();
-  },
-  lobbyCardHtml() {
-    const c = this.count();
-    const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
-    return `
-      <button class="card-emerald text-left w-full" onclick="AudioEngine.play('click');navigateTo('checklist')">
-        <div class="flex items-center justify-between gap-2">
-          <div class="font-extrabold text-lg">📋 露營清單</div>
-          <span class="badge badge-emerald">${c.done} / ${c.total}</span>
-        </div>
-        <div class="text-xs text-sub mt-1">${c.total && c.done === c.total ? '全部準備好了！' : `還有 ${c.total - c.done} 項要準備，點這裡打勾`}</div>
-        <div class="cl-bar mt-2"><div style="width:${pct}%"></div></div>
-      </button>`;
   }
 };
 
@@ -3947,9 +4425,9 @@ const Offline = {
     return `
       <div class="card-sm">
         <div class="font-bold text-sm">📥 帶去沒有訊號的地方</div>
-        <div class="text-xs text-sub mt-2"><strong class="text-main">iPhone：</strong>用 Safari 打開這個網址，按「分享」→「加入主畫面」，有網路時從主畫面打開一次，看到下面的 ✅ 就能離線用。</div>
-        <div class="text-xs text-sub mt-1"><strong class="text-main">電腦：</strong>下載一個網頁檔，點兩下就能打開，清單和遊戲都在裡面。</div>
-        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營桌遊助手.html">⬇️ 下載離線版</a>
+        <div class="text-xs text-sub mt-2"><strong class="text-main">iPhone：</strong>用 Safari 打開這個網址，按「分享」→「加入主畫面」，有網路時從主畫面打開一次，看到 ✅ 就能離線用。</div>
+        <div class="text-xs text-sub mt-1"><strong class="text-main">電腦：</strong>下載一個網頁檔，點兩下就能打開，清單、遊戲、抽籤和轉盤都在裡面。</div>
+        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營幫手.html">⬇️ 下載離線版</a>
         <div class="text-xs text-muted mt-1">iPhone 的「檔案」只能預覽下載的網頁，按鈕不會動，所以 iPhone 請用加入主畫面。</div>
       </div>`;
   },
@@ -4013,7 +4491,11 @@ document.addEventListener('DOMContentLoaded', () => {
   AppState.savePlayers();
   Checklist.load();
   Checklist.save();
-  navigateTo('lobby');
+  Trip.load();
+  Draw.load();
+  let tab = null;
+  try { tab = localStorage.getItem(TAB_KEY); } catch (e) {}
+  navigateTo(TABS.some(t => t.id === tab) ? tab : 'lobby');
   Offline.init();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') Modal.close();

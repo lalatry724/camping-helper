@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "露營桌遊助手",
-  "short_name": "露營助手",
-  "description": "露營清單和團康遊戲，沒有訊號也能用。",
+  "name": "露營幫手",
+  "short_name": "露營幫手",
+  "description": "露營資訊、個人清單和團康遊戲，沒有訊號也能用。",
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "scope": "./",
