@@ -697,6 +697,15 @@ canvas.game-canvas {
 .wh-dot { width: 1.35rem; height: 1.35rem; flex-shrink: 0; border-radius: 50%; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #0f172a; }
 .wh-opt.on .wh-dot { border-color: transparent; }
 .wh-del { min-width: 2.2rem; min-height: 2.5rem; margin-left: -0.5rem; color: var(--text-muted); font-size: 0.8rem; }
+.ord-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.2rem 0.6rem 0.6rem; border-radius: 0.85rem; background: var(--bg-card); border: 1px solid var(--border-soft); }
+.ord-row.moved { border-color: var(--amber); }
+.ord-row.moving { border-color: var(--amber); background: var(--bg-card-hover); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.ord-num { -webkit-appearance: none; appearance: none; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.65rem; border: 1px solid #64748b; background: var(--bg-main); color: var(--amber-light); font-size: 1rem; font-weight: 800; text-align: center; text-align-last: center; padding: 0; }
+.ord-name { overflow-wrap: anywhere; }
+.ord-info { margin-top: 0.2rem; padding-left: 1rem; font-size: 0.75rem; line-height: 1.5; color: var(--text-sub); }
+.ord-btn { width: 2.6rem; height: 2.5rem; border-radius: 0.65rem; background: var(--bg-elev); font-size: 0.8rem; }
+.ord-btn:disabled { opacity: 0.3; }
+.ord-grip { align-self: stretch; width: 2.6rem; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--text-muted); cursor: grab; touch-action: none; -webkit-touch-callout: none; }
 .quick { gap: 0.2rem; padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.78rem; white-space: nowrap; }
 select.pill { -webkit-appearance: none; appearance: none; font-family: inherit; flex-shrink: 0; outline: none; max-width: 9rem; }
 .pill { flex-shrink: 0; }
@@ -768,17 +777,18 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
 //   rules    玩法步驟，一步一句
 //   tips     小撇步（可不寫）
 //   play     搭配的手機功能，['功能代號', '子項目']（可不寫）
-// 玩法和基本資料會顯示在遊戲右上角的 📖 裡；主頁的篩選也是用這份資料。
+// 玩法和基本資料會顯示在遊戲右上角的 📖 裡；主頁的篩選和編輯頁也是用這份資料。
+// 這裡的先後就是主頁的預設順序。使用者可以在編輯頁調整，只存在他自己的手機。
 const GAME_LIST = [
+  { id: 'undercover', name: '誰是臥底', emoji: '🎭', desc: '描述自己的詞，找出拿到不同詞的人', type: '推理',
+    people: [3, 12], minutes: [10, 20], props: [], kids: true, age: 8, phone: '輪流看詞，之後放中間投票', place: '圍坐', quiet: true, host: '不用', level: '簡單',
+    rules: ['所有人依序防偷看領取自己的秘密詞語；平民拿到相同詞、臥底拿到相近詞、白板沒有詞。', '輪流用一句話描述自己的詞（不能直接說出字面，也不能太明顯讓臥底聽懂！）。', '每輪發言完一起投票，在螢幕點擊得票最高的人淘汰並驗證身分，直到平民勝或臥底存活到最後！'], tips: '有「親子簡單」題庫，和小朋友玩時可以選這一類。', play: ['undercover'] },
   { id: 'spyfall', name: '間諜危機', emoji: '🕵️', desc: '找出唯一不知道地點的間諜', type: '推理',
     people: [4, 10], minutes: [10, 15], props: [], kids: false, age: 10, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '不用', level: '普通',
     rules: ['系統秘密抽選 1 個場景，所有平民都知道地點與各自職業，唯獨間諜不知道地點。', '大家輪流互相提問（例：這裡適合帶小孩嗎？），問太露骨會被間諜猜出地點！', '時間到或有人提議投票時，抓出間諜平民勝；若間諜隨時搶先猜對地點則間諜逆轉勝！'], play: ['spyfall'] },
   { id: 'insider', name: '局內人', emoji: '👁️', desc: '一起猜出題目，再抓出偷帶風向的人', type: '推理',
     people: [4, 10], minutes: [10, 15], props: [], kids: true, age: 8, phone: '輪流看身分，之後放中間計時', place: '圍坐', quiet: true, host: '手機會選一位玩家當', level: '普通',
     rules: ['系統秘密分派 1 位主持人、1 位局內人，其餘為平民。只有主持人與局內人知道秘密題目！', '階段一（猜詞）：所有人向主持人問「是／否／不知道」問題，在限時內猜出題目。局內人要偷偷引導大家猜中，卻不能太明顯！', '階段二（抓內鬼）：猜中後立刻進入等時長倒數，大家討論並投票揪出誰是偷帶風向的「局內人」!'], play: ['insider'] },
-  { id: 'undercover', name: '誰是臥底', emoji: '🎭', desc: '描述自己的詞，找出拿到不同詞的人', type: '推理',
-    people: [3, 12], minutes: [10, 20], props: [], kids: true, age: 8, phone: '輪流看詞，之後放中間投票', place: '圍坐', quiet: true, host: '不用', level: '簡單',
-    rules: ['所有人依序防偷看領取自己的秘密詞語；平民拿到相同詞、臥底拿到相近詞、白板沒有詞。', '輪流用一句話描述自己的詞（不能直接說出字面，也不能太明顯讓臥底聽懂！）。', '每輪發言完一起投票，在螢幕點擊得票最高的人淘汰並驗證身分，直到平民勝或臥底存活到最後！'], tips: '有「親子簡單」題庫，和小朋友玩時可以選這一類。', play: ['undercover'] },
   { id: 'wavelength', name: '波長', emoji: '📡', desc: '用一個提示，讓隊友猜中轉盤上的位置', type: '合作',
     people: [2, 12], minutes: [15, 30], props: [], kids: true, age: 8, phone: '出題的人看完，交給隊友拖指針', place: '圍坐', quiet: true, host: '不用', level: '簡單',
     rules: ['每回合 1 位隊員擔任「心理師」，偷看紅色 4 分靶心在兩極光譜中的位置（例：冷門 ↔ 熱門）。', '心理師說出 1 個提示詞後按「蓋上」，隊友討論並拖曳指針到對應位置！', '開牌計分：正中紅心 +4 分、橘區 +3 分、藍區 +2 分，先達 10 分隊伍獲勝！'], play: ['wavelength'] },
@@ -1312,6 +1322,7 @@ const PAGES = {
   checklist: { title: '📋 露營清單', sub: '打勾只存在這支手機', render: () => Checklist.open() },
   info: { title: '🧭 營區和天氣', sub: '外部網站的連結', render: () => renderInfo() },
   draw: { title: '🎫 人名抽籤', sub: '用同一份名單', render: () => Draw.render() },
+  edit: { title: '✏️ 編輯遊戲', sub: '順序只存在這支手機', render: () => GameOrder.render() },
   wheel: { title: '🎡 轉盤', sub: '點選項就能決定誰要轉', render: main => GAMES.wheel(main) }
 };
 
@@ -1455,7 +1466,10 @@ function renderLobby() {
         <button class="btn btn-ghost btn-sm quick" onclick="go('checklist')">📋 清單</button>
         <button class="btn btn-ghost btn-sm quick" onclick="go('info')">🧭 營區天氣</button>
       </div>
-      <input class="input" type="search" placeholder="🔍 搜尋遊戲名稱（例：臥底、阿瓦隆、接龍）" value="${esc(f.search)}" oninput="setLobbySearch(this.value)" />
+      <div class="flex gap-2">
+        <input class="input flex-1 min-w-0" type="search" placeholder="🔍 搜尋（例：臥底）" value="${esc(f.search)}" oninput="setLobbySearch(this.value)" />
+        <button class="btn btn-ghost btn-sm shrink-0" onclick="go('edit')">✏️ 編輯遊戲</button>
+      </div>
       <div id="filter-bar" class="pill-bar">
         <select class="pill ${f.people ? 'active' : ''}" aria-label="人數" onchange="GameFilter.set('people', this.value)">
           ${opt('', '👥 人數', f.people)}${opt('trip', `目前 ${AppState.players.length} 人`, f.people)}${[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16].map(x => opt(x, x + ' 人', f.people)).join('')}
@@ -1474,7 +1488,7 @@ function renderLobby() {
 function renderLobbyGrid() {
   const grid = document.getElementById('lobby-grid');
   if (!grid) return;
-  const list = GAME_LIST.filter(g => GameFilter.match(g));
+  const list = GameOrder.list().filter(g => GameFilter.match(g));
   const badgeClass = { 推理: 'badge-sky', 合作: 'badge-emerald', 吹牛: 'badge-violet', 反應: 'badge-rose', 運氣: 'badge-amber', 互動: 'badge-amber' };
   const head = GameFilter.active() ? `
     <div class="flex items-center justify-between text-xs text-muted" style="grid-column:1/-1;">
@@ -1494,6 +1508,144 @@ function renderLobbyGrid() {
       <div class="text-xs text-amber font-semibold">${gameSummary(g)}${g.props.length ? `<br>要${esc(propsText(g))}` : ''}</div>
     </button>`).join('') + (list.length ? '' : '<div class="card text-center text-sm text-muted" style="grid-column:1/-1;">沒有符合的遊戲，試試放寬人數或時間。</div>');
 }
+
+// ---------- 編輯模式：條列看所有遊戲，調整主頁的順序 ----------
+const GameOrder = {
+  KEY: 'camping_helper_order_v1',
+  ids: null,          // 使用者排的順序；null 是用預設順序
+  saveFailed: false,
+  drag: null,
+  load() {
+    this.ids = null;
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY));
+      if (Array.isArray(d)) this.ids = d.map(String);
+    } catch (e) {}
+  },
+  // 排好順序之後才新增的遊戲，會接在它預設的前一款後面，不會不見
+  list() {
+    if (!this.ids) return [...GAME_LIST];
+    const out = [...new Set(this.ids)].map(gameById).filter(Boolean);
+    GAME_LIST.forEach((g, i) => {
+      if (!out.includes(g)) out.splice(i ? out.indexOf(GAME_LIST[i - 1]) + 1 : 0, 0, g);
+    });
+    return out;
+  },
+  set(ids) {
+    const isDefault = ids.join() === GAME_LIST.map(g => g.id).join();
+    this.ids = isDefault ? null : ids;
+    try {
+      if (isDefault) localStorage.removeItem(this.KEY);
+      else localStorage.setItem(this.KEY, JSON.stringify(ids));
+      this.saveFailed = false;
+    } catch (e) {
+      this.saveFailed = true;
+    }
+  },
+  row(id) {
+    return document.querySelector(`.ord-row[data-id="${id}"]`);
+  },
+  // 移到第 to 個（從 0 開始）。follow：捲動畫面，讓這款留在手指下面，可以連續按
+  moveTo(id, to, follow) {
+    const ids = this.list().map(g => g.id);
+    const from = ids.indexOf(id);
+    if (from < 0 || to < 0 || to >= ids.length) return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    this.set(ids);
+    AudioEngine.play('click');
+    const before = this.row(id).getBoundingClientRect().top;
+    this.render(id);
+    const delta = this.row(id).getBoundingClientRect().top - before;
+    if (follow && delta) window.scrollBy({ top: delta, behavior: 'instant' });
+  },
+  step(id, d) {
+    this.moveTo(id, this.list().findIndex(g => g.id === id) + d, true);
+  },
+  // 按住 ≡ 拖曳。只搬動其他列，被拖的那一列一直留在頁面上，手機才不會中斷拖曳
+  startDrag(e, id) {
+    if (this.drag || e.button > 0) return;
+    e.preventDefault();
+    const row = this.row(id);
+    const d = this.drag = { row, y: e.clientY, pointer: e.pointerId, timer: 0 };
+    row.classList.add('moving');
+    const move = ev => { if (ev.pointerId === d.pointer) { d.y = ev.clientY; this.place(); } };
+    const end = ev => {
+      if (ev && ev.pointerId !== d.pointer) return;
+      clearInterval(d.timer);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      this.drag = null;
+      if (!row.isConnected) return;
+      this.set([...document.querySelectorAll('.ord-row')].map(r => r.dataset.id));
+      this.render(id);
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    // 拖到螢幕上下緣時自動捲動
+    d.timer = setInterval(() => {
+      if (!row.isConnected) return end();
+      const top = 130 - d.y;
+      const bottom = d.y - (window.innerHeight - 90);
+      const speed = top > 0 ? -Math.min(18, 4 + top / 6) : bottom > 0 ? Math.min(18, 4 + bottom / 6) : 0;
+      if (speed) { window.scrollBy({ top: speed, behavior: 'instant' }); this.place(); }
+    }, 16);
+  },
+  place() {
+    const { row, y } = this.drag;
+    const mid = r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+    let other;
+    while ((other = row.previousElementSibling) && y < mid(other)) row.after(other);
+    while ((other = row.nextElementSibling) && y > mid(other)) row.before(other);
+  },
+  askReset() {
+    AudioEngine.play('click');
+    Modal.open('恢復預設順序', '<div class="text-sm text-sub">你排的順序會清掉，換回網頁原本的順序。</div>',
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">先不要</button><button class="btn btn-primary btn-sm" onclick="GameOrder.reset()">恢復預設</button>');
+  },
+  reset() {
+    this.set(GAME_LIST.map(g => g.id));
+    Modal.close();
+    this.render();
+  },
+  render(movedId) {
+    const list = this.list();
+    document.getElementById('app-main').innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="card-sm flex flex-col gap-2">
+          <div class="text-sm text-sub">按住右邊的 ≡ 上下拖，或按 ▲▼ 移一格。要移很遠時，點左邊的數字選第幾個。</div>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm flex-1" ${this.ids ? '' : 'disabled'} onclick="GameOrder.askReset()">恢復預設順序</button>
+            <button class="btn btn-primary btn-sm flex-1" onclick="go('lobby')">完成</button>
+          </div>
+        </div>
+        ${this.saveFailed ? '<div class="card-rose text-sm">這支手機現在存不了資料，關掉網頁後順序會回到原本的。請確認沒有開啟無痕瀏覽，手機也還有空間。</div>' : ''}
+        <div class="flex flex-col gap-2">
+          ${list.map((g, i) => `
+          <div class="ord-row ${g.id === movedId ? 'moved' : ''}" data-id="${g.id}">
+            <select class="ord-num" aria-label="${esc(g.name)}排第幾個" onchange="GameOrder.moveTo('${g.id}', Number(this.value))">
+              ${list.map((_, n) => `<option value="${n}" ${n === i ? 'selected' : ''}>${n + 1}</option>`).join('')}
+            </select>
+            <div class="flex-1 min-w-0">
+              <div class="ord-name font-extrabold text-sm">${g.emoji} ${esc(g.name)}</div>
+              <ul class="ord-info">
+                <li>${rangeText(g.people)} 人，${rangeText(g.minutes)} 分鐘</li>
+                <li>${g.props.length ? '要' : ''}${esc(propsText(g))}</li>
+                <li>${g.kids ? '親子友善' : '比較適合大人'}，${g.age} 歲以上</li>
+                <li>${esc(g.type)}，${esc(g.level)}，${g.quiet ? '安靜可玩' : '會吵'}</li>
+              </ul>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button class="ord-btn" ${i ? '' : 'disabled'} onclick="GameOrder.step('${g.id}', -1)" aria-label="${esc(g.name)}往上移">▲</button>
+              <button class="ord-btn" ${i < list.length - 1 ? '' : 'disabled'} onclick="GameOrder.step('${g.id}', 1)" aria-label="${esc(g.name)}往下移">▼</button>
+            </div>
+            <div class="ord-grip" onpointerdown="GameOrder.startDrag(event, '${g.id}')" aria-hidden="true">≡</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+  }
+};
 
 // ---------- 遊戲的玩法和基本資料 ----------
 function gameRules(g) {
@@ -4447,6 +4599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Checklist.save();
   Trip.load();
   Draw.load();
+  GameOrder.load();
   navigateTo('lobby');
   Offline.init();
   document.addEventListener('keydown', (e) => {
