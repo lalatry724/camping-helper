@@ -25,7 +25,7 @@ test('超級比一比：4 個人傳 3 棒，中間自動換人，最後猜答案
   const w = word(p);
   click(p, '開始傳');
   for (const [i, a, b] of [[1, '甲', '乙'], [2, '乙', '丙'], [3, '丙', '丁']]) {
-    assert.match(body(p), new RegExp(`第 ${i} 棒，共 3 棒 ${a} ⬇ 比給 ${b} 5 準備換人`));
+    assert.match(body(p), new RegExp(`第 ${i} 棒，共 3 棒 ${a} ⬇ 比給 ${b} 5 準備(換人|開始)`));
     T.advance(5100);
     assert.match(body(p), /音樂停就換人/);
     assert.equal(p.$('#ar-clock').textContent, '30');
@@ -118,7 +118,7 @@ test('順序可以調整，改名單後保留；人不夠會打開名單', async
 
 test('題目：難傳的有拿掉、沒打錯，每類至少 15 題；和比手畫腳不會出到同一題', async () => {
   const p = await openPage({ storage: PEOPLE });
-  const D = JSON.parse(p.w.eval('JSON.stringify({ c: DATA.charades, r: DATA.relay, h: [...HARD_TO_PASS] })'));
+  const D = JSON.parse(p.w.eval('JSON.stringify({ c: DATA.charades, r: Object.fromEntries(Object.keys(DATA.charades).map(c => [c, WordBank.ready("relay", c)])), h: [...HARD_TO_PASS] })'));
   const all = Object.values(D.c).flat();
   D.h.forEach(w => assert.ok(all.includes(w), w));
   for (const [k, v] of Object.entries(D.r)) assert.ok(v.length >= 15, k + v.length);

@@ -764,7 +764,7 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
   <div class="app-shell">
     <header class="app-header safe-top">
       <div class="header-left">
-        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="go('lobby')" aria-label="返回">
+        <button id="btn-back" class="icon-btn icon-btn-amber hidden" onclick="goBack()" aria-label="返回">
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
@@ -972,47 +972,120 @@ const HARD_TO_PASS = new Set(`獨角仙 螳螂 刺蝟 松鼠 駱駝 孔雀 蝸�
   搭捷運 搭高鐵 排隊買珍奶 做資源回收 對發票 颱風天撐傘 升旗典禮 學校睡午覺 三太子 戴柚子帽 大掃除
   幫充氣床打氣 溪邊玩水 說鬼故事 半夜找廁所 下雨收東西 手沖咖啡 拍團體照 迷路
   唐僧 七個小矮人 灰姑娘 人魚公主 醜小鴨 拇指姑娘 國王的新衣 傑克與魔豆 放羊的孩子 北風和太陽 虎姑婆 財神爺 土地公 愚公移山 阿拉丁 彼得潘 虎克船長`.split(/\s+/));
-DATA.relay = Object.fromEntries(Object.entries(DATA.charades).map(([k, v]) => [k, v.filter(w => !HARD_TO_PASS.has(w))]));
-WORD_EASY.relay = WORD_EASY.charades;
+// 可以勾好幾類的題庫，題目來自內建題庫加上使用者在「編輯題庫」改的內容。
+// 要讓別的題庫也能編輯：在 DATA 放一份分類題庫，再加到 WORD_EASY 和 BANKS。
+const BANKS = {
+  charades: { name: '比手畫腳、超級比一比', unit: '題' },
+  undercover: { name: '誰是臥底', unit: '組詞', pair: true }
+};
+const wordKey = w => Array.isArray(w) ? w.join('/') : w;
+const wordText = w => Array.isArray(w) ? w.join('／') : w;
 
-// 可以勾好幾類的題庫。同一次打開網頁，題目出完一輪才會重複；比手畫腳和超級比一比也不會出到同一題
 const WordBank = {
-  on: { charades: [...WORD_EASY.charades], undercover: [...WORD_EASY.undercover], relay: [...WORD_EASY.relay] },
+  KEY: 'camping_helper_words_v1',
+  // 只存使用者改的部分，內建題庫更新時不受影響。hide：沒勾的題目；add：每一類自己加的題目，自己加的類別也在裡面
+  edits: { charades: { hide: [], add: {} }, undercover: { hide: [], add: {} } },
+  on: { charades: [...WORD_EASY.charades], undercover: [...WORD_EASY.undercover], relay: [...WORD_EASY.charades] },
   used: { charades: new Set(), undercover: new Set() },
   last: {},
+  saveFailed: false,
+  load() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) {}
+    const str = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x);
+    for (const b in BANKS) {
+      const e = this.edits[b] = { hide: str(d[b] && d[b].hide), add: {} };
+      const add = d[b] && d[b].add;
+      if (!add || typeof add !== 'object') continue;
+      for (const c of Object.keys(add)) {
+        if (c === '__proto__') continue;
+        e.add[c] = str(add[c]).filter(w => !BANKS[b].pair || /^[^/]+\/[^/]+$/.test(w));
+      }
+    }
+  },
+  save() {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(this.edits));
+      this.saveFailed = false;
+    } catch (e) {
+      this.saveFailed = true;
+    }
+  },
+  bank(key) {
+    return key === 'relay' ? 'charades' : key;
+  },
+  isOwnCat(bank, cat) {
+    return !Object.hasOwn(DATA[bank], cat);
+  },
+  cats(key) {
+    const b = this.bank(key);
+    return [...Object.keys(DATA[b]), ...Object.keys(this.edits[b].add).filter(c => this.isOwnCat(b, c))];
+  },
+  // 一類裡的所有題目，包括沒勾的。內建後來也加了同一題時，只算一次
+  items(key, cat) {
+    const b = this.bank(key), e = this.edits[b];
+    const base = this.isOwnCat(b, cat) ? [] : DATA[b][cat];
+    const has = new Set(base.map(wordKey));
+    const mine = (e.add[cat] || []).filter(k => !has.has(k));
+    const hide = new Set(e.hide);
+    const row = own => w => ({ w, key: wordKey(w), own, on: !hide.has(wordKey(w)) });
+    return [...base.map(row(false)), ...mine.map(k => BANKS[b].pair ? k.split('/') : k).map(row(true))];
+  },
+  // 這款遊戲真的會出的題目
+  ready(key, cat) {
+    return this.items(key, cat).filter(x => x.on && !(key === 'relay' && !x.own && HARD_TO_PASS.has(x.key))).map(x => x.w);
+  },
+  picked(key) {
+    const all = this.cats(key);
+    const on = this.on[key].filter(c => all.includes(c));   // 自己加的類別可能已經刪掉
+    return this.on[key] = on.length ? on : [...(WORD_EASY[this.bank(key)])];
+  },
   pool(key) {
-    return this.on[key].flatMap(c => DATA[key][c]);
+    return this.picked(key).flatMap(c => this.ready(key, c));
   },
   // 至少留一類
   toggle(key, cat) {
-    const on = this.on[key];
+    const on = this.picked(key);
     if (!on.includes(cat)) on.push(cat);
     else if (on.length > 1) on.splice(on.indexOf(cat), 1);
     else return false;
     return true;
   },
+  // 開局前檢查。選的分類都沒有題目時，跳出說明並回傳 false
+  check(key) {
+    if (this.pool(key).length) return true;
+    AudioEngine.play('fail');
+    Modal.open('沒有題目可以出', '<div class="text-sm text-sub">選到的分類裡，題目都被取消勾選了。請多選一類，或到「編輯題庫」把題目勾回來。</div>',
+      `<button class="btn btn-ghost btn-sm" onclick="Words.open('${key}')">✏️ 編輯題庫</button><button class="btn btn-primary btn-sm" onclick="Modal.close()">知道了</button>`);
+    return false;
+  },
   draw(key) {
-    const pool = this.pool(key), used = this.used[key === 'relay' ? 'charades' : key];
-    let left = pool.filter(w => !used.has(String(w)));
+    const pool = this.pool(key), used = this.used[this.bank(key)];
+    let left = pool.filter(w => !used.has(wordKey(w)));
     if (!left.length) {
-      pool.forEach(w => used.delete(String(w)));
-      left = pool.filter(w => String(w) !== this.last[key]);
+      pool.forEach(w => used.delete(wordKey(w)));
+      left = pool.filter(w => wordKey(w) !== this.last[key]);
+      if (!left.length) left = pool;
     }
     const w = pickRandom(left);
-    used.add(this.last[key] = String(w));
+    used.add(this.last[key] = wordKey(w));
     return w;
   },
-  html(key, unit) {
+  html(key) {
+    const on = this.picked(key), n = this.pool(key).length;
     return `
       <div>
-        <div class="text-xs text-muted mb-1">題目分類（可以選好幾類）</div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-muted">題目分類（可以選好幾類）</span>
+          <button class="btn btn-ghost btn-sm" onclick="Words.open('${key}')">✏️ 編輯題庫</button>
+        </div>
         <div class="flex flex-wrap gap-1">
-          ${Object.keys(DATA[key]).map(c => {
-            const on = this.on[key].includes(c);
-            return `<button class="pill ${on ? 'active' : ''}" aria-pressed="${on}" onclick="window._g.setCat('${esc(c)}')">${on ? '✓ ' : ''}${esc(c)}</button>`;
+          ${this.cats(key).map((c, i) => {
+            const yes = on.includes(c);
+            return `<button class="pill ${yes ? 'active' : ''}" aria-pressed="${yes}" onclick="window._g.setCat(WordBank.cats('${key}')[${i}])">${yes ? '✓ ' : ''}${esc(c)}${this.ready(key, c).length ? '' : '（沒有題目）'}</button>`;
           }).join('')}
         </div>
-        <div class="text-xs text-sub mt-2">選了 ${this.on[key].length} 類，共 ${this.pool(key).length} ${unit}</div>
+        <div class="text-xs mt-2 ${n ? 'text-sub' : 'text-rose font-bold'}">${n ? `選了 ${on.length} 類，共 ${n} ${BANKS[this.bank(key)].unit}` : '選到的分類沒有題目，請多選一類，或按「編輯題庫」勾回來。'}</div>
       </div>`;
   }
 };
@@ -1557,6 +1630,7 @@ const PAGES = {
   checklist: { title: '📋 露營清單', sub: '打勾只存在這支手機', render: () => Checklist.open() },
   info: { title: '🧭 營區和天氣', sub: '外部網站的連結', render: () => renderInfo() },
   draw: { title: '🎫 人名抽籤', sub: '用同一份名單', render: () => Draw.render() },
+  words: { title: '✏️ 編輯題庫', sub: '改的內容只存在這支手機', back: () => Words.from, render: () => Words.render() },
   edit: { title: '✏️ 編輯遊戲', sub: '順序只存在這支手機', render: () => GameOrder.render() },
   timer: { title: '⏱️ 計時器', sub: '有音樂，快到時會提醒', render: () => Timer.render() },
   wheel: { title: '🎡 轉盤', sub: '點選項就能決定誰要轉', render: main => GAMES.wheel(main) }
@@ -1569,6 +1643,12 @@ function gameById(id) {
 function go(viewId) {
   AudioEngine.play('click');
   if (!GameFrame.confirmLeave(viewId)) navigateTo(viewId);
+}
+
+// 左上角的返回：通常回主頁，頁面可以用 back 指定要回哪裡
+function goBack() {
+  const page = PAGES[AppState.currentView];
+  go(page && page.back ? page.back() : 'lobby');
 }
 
 // viewId：lobby（主頁）、PAGES 裡的頁面，或 GAME_LIST 裡的遊戲 id
@@ -2076,6 +2156,301 @@ const Trip = {
       const el = document.getElementById('trip-' + k);
       if (el) el.value = this[k];
     });
+  }
+};
+
+// ============================================================
+// 編輯題庫：隱藏內建題目、加自己的題目和分類（只存在這支手機）
+// ============================================================
+const Words = {
+  from: 'lobby',     // 從哪款遊戲進來，返回時回去
+  bank: 'charades',
+  cat: '',
+  find: '',
+  note: '',          // 剛剛加了什麼、哪些重複
+  open(key) {
+    this.from = AppState.currentView;
+    this.bank = WordBank.bank(key);
+    this.cat = WordBank.picked(key)[0];
+    this.find = this.note = '';
+    go('words');
+  },
+  get pair() { return !!BANKS[this.bank].pair; },
+  get edit() { return WordBank.edits[this.bank]; },
+  // 列出來的題目：平常是目前這一類，搜尋時是整個題庫
+  rows() {
+    const q = this.find.trim().toLowerCase();
+    if (!q) return WordBank.items(this.bank, this.cat).map(x => ({ ...x, cat: this.cat }));
+    return WordBank.cats(this.bank).flatMap(cat => WordBank.items(this.bank, cat).map(x => ({ ...x, cat }))).filter(x => x.key.toLowerCase().includes(q));
+  },
+  render() {
+    const main = document.getElementById('app-main');
+    const cats = WordBank.cats(this.bank);
+    if (!cats.includes(this.cat)) this.cat = cats[0];
+    const own = WordBank.isOwnCat(this.bank, this.cat);
+    const left = document.getElementById('wd-cats')?.scrollLeft;
+    const draft = ['wd-a', 'wd-b'].map(id => document.getElementById(id)?.value || '');
+    main.innerHTML = `
+      <div class="flex flex-col gap-3">
+        <div class="grid-2">
+          ${Object.entries(BANKS).map(([b, x]) => `<button class="btn btn-sm ${b === this.bank ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${b === this.bank}" onclick="Words.useBank('${b}')">${x.name}</button>`).join('')}
+        </div>
+        <input id="wd-find" class="input" type="search" placeholder="🔍 搜尋所有分類的題目" value="${esc(this.find)}" oninput="Words.search(this.value)" />
+        <div id="wd-cats" class="pill-bar">
+          ${cats.map((c, i) => `<button class="pill ${c === this.cat ? 'active' : ''}" onclick="Words.useCat(${i})">${esc(c)}</button>`).join('')}
+          <button class="pill" onclick="Words.askCat()">＋ 新增分類</button>
+        </div>
+        <div class="card-sm">
+          <div class="text-sm font-bold mb-2">加題目到「${esc(this.cat)}」</div>
+          <div class="flex gap-2">
+            ${this.pair ? `
+              <input id="wd-a" class="input flex-1 min-w-0" maxlength="20" placeholder="例：蘋果" aria-label="第一個詞" onkeydown="Words.enter(event)" />
+              <input id="wd-b" class="input flex-1 min-w-0" maxlength="20" placeholder="例：水梨" aria-label="第二個詞" onkeydown="Words.enter(event)" />`
+            : '<input id="wd-a" class="input flex-1 min-w-0" placeholder="用「、」可以一次加多個" aria-label="新題目" onkeydown="Words.enter(event)" />'}
+            <button class="btn btn-emerald btn-sm shrink-0" onclick="Words.add()">＋ 新增</button>
+          </div>
+          <div id="wd-note" class="text-xs text-amber mt-2" aria-live="polite">${esc(this.note)}</div>
+          ${WordBank.saveFailed ? '<div class="text-xs text-rose mt-2">這支手機沒辦法存檔（可能是無痕模式），關掉網頁後修改會不見。</div>' : ''}
+        </div>
+        <div id="wd-list"></div>
+        ${own ? `<button class="btn btn-ghost" onclick="Words.askDropCat()">🗑️ 刪除「${esc(this.cat)}」這一類</button>` : ''}
+        <div class="grid-2">
+          <button class="btn btn-secondary" onclick="Words.copy()">📋 複製我改的題目</button>
+          <button class="btn btn-ghost" onclick="Words.askReset()">恢復預設</button>
+        </div>
+        <div class="text-xs text-muted text-center">改的內容只存在這支手機，不會影響別人。</div>
+      </div>`;
+    const bar = document.getElementById('wd-cats');
+    if (left !== undefined) bar.scrollLeft = left;
+    else bar.scrollLeft = bar.querySelector('.active').offsetLeft - bar.offsetLeft - 60;
+    ['wd-a', 'wd-b'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.value = draft[i]; });
+    this.list();
+  },
+  // 只重畫題目，搜尋打字時鍵盤才不會收起來
+  list() {
+    const rows = this.rows(), q = this.find.trim();
+    const n = rows.filter(x => x.on).length;
+    document.getElementById('wd-list').innerHTML = `
+      <div class="card-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold">${q ? `找到 ${rows.length} 個` : `有勾的才會出（${n}／${rows.length}）`}</span>
+          ${q || !rows.length ? '' : `
+            <span class="flex gap-1">
+              <button class="btn btn-ghost btn-sm" onclick="Words.setAll(true)">全勾</button>
+              <button class="btn btn-ghost btn-sm" onclick="Words.setAll(false)">全不勾</button>
+            </span>`}
+        </div>
+        <div class="wh-options">
+          ${rows.map((x, i) => `
+            <span class="wh-opt ${x.on ? 'on' : ''}">
+              <button class="wh-toggle" role="checkbox" aria-checked="${x.on}" onclick="Words.toggle(${i})">
+                <span class="wh-dot" style="${x.on ? 'background:var(--emerald)' : ''}">${x.on ? '✓' : ''}</span><span class="wh-name">${esc(wordText(x.w))}${q ? `<span class="text-xs text-muted">（${esc(x.cat)}）</span>` : ''}</span>
+              </button>
+              ${x.own ? `
+                <button class="wh-del" onclick="Words.askEdit(${i})" aria-label="修改 ${esc(wordText(x.w))}">✎</button>
+                <button class="wh-del" onclick="Words.remove(${i})" aria-label="刪除 ${esc(wordText(x.w))}">✕</button>` : ''}
+            </span>`).join('')}
+        </div>
+        ${rows.length ? '' : `<div class="text-sm text-muted text-center p-5">${q ? '沒有這個題目，可以在上面新增。' : '這一類還沒有題目。'}</div>`}
+      </div>`;
+  },
+  changed(note = '') {
+    this.note = note;
+    WordBank.save();
+    AudioEngine.play('click');
+    this.render();
+  },
+  useBank(b) {
+    this.bank = b;
+    this.cat = '';
+    this.find = this.note = '';
+    AudioEngine.play('click');
+    document.getElementById('app-main').innerHTML = '';
+    this.render();
+  },
+  useCat(i) {
+    this.cat = WordBank.cats(this.bank)[i];
+    this.find = this.note = '';
+    AudioEngine.play('click');
+    this.render();
+  },
+  search(v) {
+    this.find = v;
+    this.list();
+  },
+  setHide(keys, hide) {
+    const set = new Set(this.edit.hide);
+    keys.forEach(k => hide ? set.add(k) : set.delete(k));
+    this.edit.hide = [...set];
+  },
+  toggle(i) {
+    const x = this.rows()[i];
+    this.setHide([x.key], x.on);
+    this.changed();
+  },
+  setAll(on) {
+    this.setHide(this.rows().map(x => x.key), !on);
+    this.changed();
+  },
+  enter(e) {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) this.add();
+  },
+  clean(t) {
+    return t.replace(/[/／]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+  },
+  // 整個題庫裡有沒有這一題。臥底兩個詞對調也算同一組
+  same(key) {
+    const norm = k => k.toLowerCase().split('/').sort().join('/');
+    for (const cat of WordBank.cats(this.bank)) {
+      const x = WordBank.items(this.bank, cat).find(y => norm(y.key) === norm(key));
+      if (x) return { ...x, cat };
+    }
+    return null;
+  },
+  put(cat, key) {
+    if (!Object.hasOwn(this.edit.add, cat)) this.edit.add[cat] = [];
+    this.edit.add[cat].push(key);
+    this.setHide([key], false);
+  },
+  add() {
+    const a = document.getElementById('wd-a'), b = document.getElementById('wd-b');
+    let keys;
+    if (this.pair) {
+      const two = [this.clean(a.value), this.clean(b.value)];
+      if (!two[0] || !two[1] || two[0] === two[1]) return this.say(two[0] && two[0] === two[1] ? '兩個詞要不一樣。' : '要填兩個詞。');
+      keys = [two.join('/')];
+    } else {
+      keys = [...new Set(a.value.split(/[,，、;；\n]+/).map(t => this.clean(t)).filter(Boolean))];
+      if (!keys.length) return this.say('請先打題目。');
+    }
+    const done = [], back = [], dup = [];
+    keys.forEach(k => {
+      const old = this.same(k);
+      if (!old) { this.put(this.cat, k); done.push(k); }
+      else if (!old.on) { this.setHide([old.key], false); back.push(old); }
+      else dup.push(old);
+    });
+    const say = list => list.map(x => `「${wordText(x.w)}」（${x.cat}）`).join('');
+    a.value = '';
+    if (b) b.value = '';
+    this.find = '';
+    this.changed([
+      done.length && `加了 ${done.length} ${this.pair ? '組' : '題'}。`,
+      back.length && `本來就有，幫你勾回來了：${say(back)}。`,
+      dup.length && `已經有了，沒有重複加：${say(dup)}。`
+    ].filter(Boolean).join(''));
+    document.getElementById('wd-a').focus();
+  },
+  say(text) {
+    this.note = text;
+    AudioEngine.play('fail');
+    document.getElementById('wd-note').textContent = text;
+  },
+  remove(i) {
+    const x = this.rows()[i];
+    this.edit.add[x.cat] = this.edit.add[x.cat].filter(k => k !== x.key);
+    if (!this.edit.add[x.cat].length && !WordBank.isOwnCat(this.bank, x.cat)) delete this.edit.add[x.cat];
+    this.setHide([x.key], false);
+    this.changed(`刪掉「${wordText(x.w)}」了。`);
+  },
+  askEdit(i) {
+    const x = this.rows()[i];
+    this.editing = x;
+    const two = [].concat(x.w);
+    Modal.open('修改題目', `
+      <div class="flex gap-2">${two.map((w, j) => `<input id="wd-edit-${j}" class="input flex-1 min-w-0" maxlength="20" value="${esc(w)}" aria-label="題目" />`).join('')}</div>
+      <div id="wd-edit-note" class="text-xs text-rose mt-2"></div>`,
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">取消</button><button class="btn btn-primary btn-sm" onclick="Words.saveEdit()">改好了</button>');
+  },
+  saveEdit() {
+    const x = this.editing;
+    const two = [].concat(x.w).map((_, j) => this.clean(document.getElementById('wd-edit-' + j).value));
+    const key = two.join('/');
+    const old = this.same(key);
+    const bad = two.some(t => !t) ? '不能空白。' : this.pair && two[0] === two[1] ? '兩個詞要不一樣。' : old && old.key !== x.key ? `「${wordText(old.w)}」已經在「${old.cat}」裡了。` : '';
+    if (bad) { document.getElementById('wd-edit-note').textContent = bad; return; }
+    const list = this.edit.add[x.cat];
+    list[list.indexOf(x.key)] = key;
+    this.setHide([x.key], false);
+    this.setHide([key], !x.on);
+    Modal.close();
+    this.changed('改好了。');
+  },
+  askCat() {
+    Modal.open('新增分類', `
+      <input id="wd-cat-new" class="input" maxlength="10" placeholder="例：我們家的梗" aria-label="分類名稱" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)Words.addCat()" />
+      <div id="wd-cat-note" class="text-xs text-rose mt-2"></div>`,
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">取消</button><button class="btn btn-primary btn-sm" onclick="Words.addCat()">新增</button>');
+    document.getElementById('wd-cat-new').focus();
+  },
+  addCat() {
+    const name = this.clean(document.getElementById('wd-cat-new').value).slice(0, 10);
+    const bad = !name || name === '__proto__' ? '請打分類名稱。' : WordBank.cats(this.bank).includes(name) ? '已經有這一類了。' : '';
+    if (bad) { document.getElementById('wd-cat-note').textContent = bad; return; }
+    this.edit.add[name] = [];
+    this.cat = name;
+    this.find = '';
+    // 新的分類直接勾選，回遊戲就能玩
+    Object.keys(WordBank.on).filter(k => WordBank.bank(k) === this.bank).forEach(k => WordBank.picked(k).push(name));
+    Modal.close();
+    document.getElementById('wd-cats').remove();
+    this.changed('分類加好了，在這裡加題目。');
+  },
+  askDropCat() {
+    const n = this.edit.add[this.cat].length;
+    Modal.open(`刪除「${this.cat}」？`, `<div class="text-sm text-sub">${n ? `裡面的 ${n} ${this.pair ? '組' : '題'}也會一起刪掉，不能復原。` : '這一類沒有題目。'}</div>`,
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">取消</button><button class="btn btn-rose btn-sm" onclick="Words.dropCat()">刪除</button>');
+  },
+  dropCat() {
+    this.setHide(this.edit.add[this.cat], false);
+    delete this.edit.add[this.cat];
+    Modal.close();
+    document.getElementById('wd-cats').remove();
+    const name = this.cat;
+    this.cat = '';
+    this.changed(`刪掉「${name}」了。`);
+  },
+  askReset() {
+    const e = this.edit;
+    const n = Object.values(e.add).flat().length;
+    if (!n && !e.hide.length && !Object.keys(e.add).length) return this.say('這個題庫沒有改過。');
+    Modal.open('恢復預設？', `<div class="text-sm text-sub">「${BANKS[this.bank].name}」會變回原本的題目：取消勾選的全部勾回來${n ? `，自己加的 ${n} ${this.pair ? '組' : '題'}會刪掉，不能復原` : ''}。</div>`,
+      '<button class="btn btn-ghost btn-sm" onclick="Modal.close()">取消</button><button class="btn btn-rose btn-sm" onclick="Words.reset()">恢復預設</button>');
+  },
+  reset() {
+    WordBank.edits[this.bank] = { hide: [], add: {} };
+    Modal.close();
+    document.getElementById('wd-cats').remove();
+    this.changed('已經恢復成原本的題目。');
+  },
+  // 兩個題庫改過的地方，整理成文字
+  text() {
+    const out = [];
+    for (const b in BANKS) {
+      const lines = [];
+      const join = list => list.map(x => wordText(x.w)).join('、');
+      for (const cat of WordBank.cats(b)) {
+        const items = WordBank.items(b, cat);
+        const add = items.filter(x => x.own), hide = items.filter(x => !x.own && !x.on);
+        const name = cat + (WordBank.isOwnCat(b, cat) ? '（新分類）' : '');
+        if (add.length) lines.push(`${name} 新增：${join(add)}`);
+        if (hide.length) lines.push(`${name} 隱藏：${join(hide)}`);
+      }
+      if (lines.length) out.push(`【${BANKS[b].name}】`, ...lines);
+    }
+    return out.join('\n');
+  },
+  async copy() {
+    const text = this.text();
+    if (!text) return this.say('還沒有改過題目，沒有東西可以複製。');
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    AudioEngine.play(ok ? 'success' : 'click');
+    Modal.open(ok ? '✅ 複製好了' : '請自己複製', `
+      <div class="text-sm text-sub mb-2">${ok ? '到聊天裡貼上就可以了。' : '長按下面的文字，選「全選」再「拷貝」。'}</div>
+      <textarea id="wd-copy" class="input" rows="8" readonly>${esc(text)}</textarea>`,
+      '<button class="btn btn-primary btn-sm" onclick="Modal.close()">好</button>');
+    if (!ok) document.getElementById('wd-copy').select();
   }
 };
 
@@ -4229,7 +4604,7 @@ GAMES.charades = function(root) {
     root.innerHTML = `
       <div class="fade-in flex flex-col gap-3">
         <div class="card flex flex-col gap-3">
-          ${WordBank.html('charades', '題')}
+          ${WordBank.html('charades')}
           <div class="divider"></div>
           <div>
             <div class="text-xs text-muted mb-1">每個人表演多久</div>
@@ -4305,6 +4680,7 @@ GAMES.charades = function(root) {
     setCat(c) { AudioEngine.play(WordBank.toggle('charades', c) ? 'click' : 'fail'); renderSetup(); },
     setSec(t) { AudioEngine.play('click'); st.sec = t; renderSetup(); },
     start() {
+      if (!WordBank.check('charades')) return;
       AppState.clearAllActive();
       AudioEngine.play('bell');
       st.log = [];
@@ -4356,7 +4732,7 @@ GAMES.act_relay = function(root) {
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(3)}
         <div class="card flex flex-col gap-3">
-          ${WordBank.html('relay', '題')}
+          ${WordBank.html('relay')}
           <div class="divider"></div>
           <div>
             <div class="text-xs text-muted mb-1">每個人比多久</div>
@@ -4374,7 +4750,7 @@ GAMES.act_relay = function(root) {
           </div>
           ${st.order.map((n, i) => `
             <div class="list-row">
-              <span class="font-bold text-sm">${i + 1}. ${esc(n)}${i === 0 ? '<span class="badge badge-amber ml-1">看題目</span>' : i === st.order.length - 1 ? '<span class="badge badge-emerald ml-1">猜答案</span>' : ''}</span>
+              <span class="font-bold text-sm">${i + 1}. ${esc(n)}${i === 0 ? '<span class="badge badge-amber" style="margin-left:0.4rem;">看題目</span>' : i === st.order.length - 1 ? '<span class="badge badge-emerald" style="margin-left:0.4rem;">猜答案</span>' : ''}</span>
               <span class="flex gap-1">
                 <button class="btn btn-ghost btn-sm" aria-label="${esc(n)} 往前" ${i ? '' : 'disabled'} onclick="window._g.move(${i}, -1)">▲</button>
                 <button class="btn btn-ghost btn-sm" aria-label="${esc(n)} 往後" ${i < st.order.length - 1 ? '' : 'disabled'} onclick="window._g.move(${i}, 1)">▼</button>
@@ -4412,7 +4788,7 @@ GAMES.act_relay = function(root) {
           <div class="text-lg font-extrabold text-amber my-1">⬇ 比給</div>
           <div class="text-4xl font-extrabold text-main" style="overflow-wrap:anywhere;">${esc(st.order[st.leg + 1])}</div>
           <div id="ar-clock" class="timer-big font-mono">${st.clock ? st.clock.clock.left : Math.ceil(st.rest / 1000)}</div>
-          <div class="text-lg font-bold ${act ? 'text-main' : 'text-amber'}">${!st.clock ? '⏸ 暫停中' : act ? '🎵 音樂停就換人' : '準備換人，其他人背對'}</div>
+          <div class="text-lg font-bold ${act ? 'text-main' : 'text-amber'}">${!st.clock ? '⏸ 暫停中' : act ? '🎵 音樂停就換人' : (st.leg ? '準備換人' : '準備開始') + '，其他人背對'}</div>
         </div>
         <div class="grid-2">
           <button class="btn btn-secondary btn-lg" onclick="window._g.pause()">${st.clock ? '⏸ 暫停' : '▶ 繼續'}</button>
@@ -4501,6 +4877,7 @@ GAMES.act_relay = function(root) {
       halt();
       if (st.phase === 'done') { GameFrame.setup(); syncOrder(); }
       if (st.order.length < 3) { openRosterModal(); return; }
+      if (!WordBank.check('relay')) return;
       AudioEngine.play('click');
       GameFrame.begin();
       st.phase = 'look';
@@ -4546,7 +4923,7 @@ GAMES.undercover = function(root) {
       <div class="fade-in flex flex-col gap-3">
         ${renderRosterBarHtml(3)}
         <div class="card flex flex-col gap-3">
-          ${WordBank.html('undercover', '組詞')}
+          ${WordBank.html('undercover')}
           <div class="flex items-center justify-between">
             <span class="font-bold text-sm">🕵️ 臥底人數</span>
             <div class="stepper">
@@ -4663,6 +5040,7 @@ GAMES.undercover = function(root) {
       if (c1 && c2) {
         st.pair = [c1, c2];
       } else {
+        if (!WordBank.check('undercover')) return;
         const raw = WordBank.draw('undercover');
         st.pair = Math.random() < 0.5 ? [raw[0], raw[1]] : [raw[1], raw[0]];
       }
@@ -5813,6 +6191,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Trip.load();
   Draw.load();
   GameOrder.load();
+  WordBank.load();
   GameFrame.load();
   Music.load();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Clock.refresh(); });
