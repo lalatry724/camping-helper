@@ -20,7 +20,7 @@ test('一打開就是主頁：上面是名單，下面是遊戲；其他頁按�
     p.$$('.quick').find(b => b.textContent.includes(label)).click();
     assert.ok(p.$('#header-title').textContent.includes(title));
     p.$('#btn-back').click();
-    assert.match(p.$('#header-title').textContent, /露營桌遊助手/);
+    assert.match(p.$('#header-title').textContent, /露營助手/);
     assert.ok(p.$('#btn-back').classList.contains('hidden'));
   }
   assert.ok(main.indexOf('轉盤') < main.indexOf('間諜危機'));

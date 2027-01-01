@@ -65,7 +65,7 @@ function phone() {
   }
   return { net, start, told, stores };
 }
-const newer = () => read('index.html').replace('<title>露營桌遊助手</title>', '<title>露營桌遊助手 新版</title>');
+const newer = () => read('index.html').replace('<title>露營助手</title>', '<title>露營助手 新版</title>');
 
 test('打開過一次之後，沒有網路也打得開，內容完整，圖示也在', async () => {
   const ph = phone();
@@ -133,7 +133,7 @@ test('切回網頁時檢查新版，沒有新版就不提醒；不動別的專�
 });
 
 test('下載版：從磁碟直接打開，沒有網路，清單和遊戲都在，打勾重開還在', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'camp-')), '露營桌遊助手.html');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'camp-')), '露營助手.html');
   fs.copyFileSync(path.join(ROOT, 'index.html'), file);
   const opts = { html: fs.readFileSync(file, 'utf8'), url: pathToFileURL(file).href,
     before(w) {
@@ -167,7 +167,7 @@ test('線上版有下載按鈕，網頁沒有用到外部網站的檔案', async
   p.w.go('info');
   const a = p.$('a[download]');
   assert.equal(a.getAttribute('href'), 'index.html');
-  assert.equal(a.getAttribute('download'), '露營桌遊助手.html');
+  assert.equal(a.getAttribute('download'), '露營助手.html');
   const refs = p.$$('[src],link[href]').map(e => e.getAttribute('src') || e.getAttribute('href'));
   refs.forEach(r => { assert.doesNotMatch(r, /^(https?:)?\/\//); assert.ok(fs.existsSync(path.join(ROOT, r)), r); });
   const m = JSON.parse(read('manifest.webmanifest'));

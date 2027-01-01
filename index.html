@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>露營桌遊助手</title>
+  <title>露營助手</title>
   <meta name="camping-helper-page" content="1" />
   <meta name="description" content="露營團康遊戲、名單抽籤和個人清單，沒有訊號也能用。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="露營桌遊助手" />
+  <meta name="apple-mobile-web-app-title" content="露營助手" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -770,7 +770,7 @@ input[type="date"].input { min-height: 2.75rem; -webkit-appearance: none; appear
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
-          <div id="header-title" class="header-title">🏕️ 露營桌遊助手</div>
+          <div id="header-title" class="header-title">🏕️ 露營助手</div>
           <div id="header-sub" class="header-sub"></div>
         </div>
       </div>
@@ -1666,7 +1666,7 @@ function navigateTo(viewId) {
   const isLobby = viewId === 'lobby';
   const page = PAGES[viewId];
   const game = gameById(viewId);
-  let title = '🏕️ 露營桌遊助手';
+  let title = '🏕️ 露營助手';
   let sub = `${GAME_LIST.length} 款遊戲・沒訊號也能玩`;
   Roster.applyPending();
   if (!game) GameFrame.hide();
@@ -6204,7 +6204,7 @@ const Offline = {
         <div class="font-bold text-sm">📥 帶去沒有訊號的地方</div>
         <div class="text-xs text-sub mt-2"><strong class="text-main">iPhone：</strong>用 Safari 打開這個網址，按「分享」→「加入主畫面」，有網路時從主畫面打開一次，看到 ✅ 就能離線用。</div>
         <div class="text-xs text-sub mt-1"><strong class="text-main">電腦：</strong>下載一個網頁檔，點兩下就能打開，清單、遊戲、抽籤和轉盤都在裡面。</div>
-        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營桌遊助手.html">⬇️ 下載離線版</a>
+        <a class="btn btn-secondary btn-sm w-full mt-2" style="text-decoration:none;" href="index.html" download="露營助手.html">⬇️ 下載離線版</a>
         <div class="text-xs text-muted mt-1">iPhone 的「檔案」只能預覽下載的網頁，按鈕不會動，所以 iPhone 請用加入主畫面。</div>
       </div>`;
   },
